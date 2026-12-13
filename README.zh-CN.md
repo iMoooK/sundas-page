@@ -14,6 +14,23 @@
 | 电商商品图 | [商品图模型对比](https://lonemade.com/zh-cn/compare/product-image-models/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_products) | [1,000 张商品图](https://t2do.cc/zh-cn/cost/1000-product-images/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_batch) | [参考图编辑](https://lonemade.cn/guides/reference-image-editing/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_edit) |
 | AI 漫剧 | [分镜工作流](https://lonemade.com/zh-cn/guides/ai-comics/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_story) | [一分钟漫剧](https://t2do.cc/zh-cn/cost/one-minute-comic/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_minute) | [漫剧实战](https://lonemade.cn/guides/ai-comics/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_comic) |
 
+## 生成可运行的请求代码
+
+在浏览器中配置参数并下载脚本。页面不会收集提示词，也不需要输入密钥。下面的命令只打印请求体，不联网。
+
+| 模型 | 在线工具 | 源码 |
+| --- | --- | --- |
+| Seedance 2.5 | [生成请求](https://t2do.cc/zh-cn/tools/video-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_video_builder#request-builder) | [Python](examples/video/request.py) · [Node.js](examples/video/request.mjs) · [cURL](examples/video/request.sh) · [JSON](examples/video/request.json) |
+| GPT Image 2 Fast | [生成请求](https://t2do.cc/zh-cn/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_image_builder#request-builder) | [Python](examples/image/request.py) · [Node.js](examples/image/request.mjs) · [cURL](examples/image/request.sh) · [JSON](examples/image/request.json) |
+
+```sh
+python3 examples/image/request.py
+node examples/video/request.mjs
+sh examples/video/request.sh
+```
+
+仅在确定要付费生成时追加 `--send`。请在服务端设置 `EVA_API_KEY`。视频还需设置每个镜头唯一的 `REQUEST_ID`，并保存返回的任务编号。超时后先核对记录，避免重复提交。
+
 ## 下载生视频和生图 API 报价
 
 [视频 CSV](https://t2do.cc/datasets/video-pricing.csv) · [图片 CSV](https://t2do.cc/datasets/image-pricing.csv) · [当前报价 JSON](https://t2do.cc/datasets/pricing.json) · [每日历史 JSON](https://t2do.cc/datasets/history.json)
@@ -21,6 +38,18 @@
 仅收录计费规则明确、可直接核价的模型。默认分组，不含参考素材，单位为人民币。比较前先区分按秒、按次和按张计费，部分模型一次请求会输出多张。用 `checkedAt` 和 `validUntil` 核对时效。历史文件按北京时间保留每天最后一份有效快照，最多展示最近 90 个有记录的日期。
 
 在[视频计算器](https://t2do.cc/zh-cn/tools/video-cost/?utm_source=github&utm_campaign=sundas_page&utm_medium=referral&utm_content=zh-cn_video)里点 **复制预算链接**，对方打开后会用相同参数和最新报价重新计算。
+
+## 用 CSV 算一整批素材的费用
+
+[漫剧分镜表](examples/budgets/comic.csv)包含 20 张分镜图和 10 个视频镜头，其中两个镜头各重做一次。[电商清单](examples/budgets/commerce.csv)包含 200 张主图、800 张详情图和 10 条短片。把第一列改成唯一的镜头号或 SKU。`attempts` 含首次生成。图片的秒数填 0。
+
+```sh
+curl -fsS https://t2do.cc/datasets/pricing.json -o .sundas-rates.json
+node examples/budgets/estimate.mjs examples/budgets/comic.csv .sundas-rates.json
+node examples/budgets/estimate.mjs examples/budgets/commerce.csv .sundas-rates.json
+```
+
+只下载公开报价，清单在本地计算。使用不带引号的模板格式，仅支持按张生图及已知时长范围的视频，不计参考素材费用。报价过期或无法匹配时会停止计算。
 
 ## Seedance 2.5 算例：成片 80 秒，为什么要按 96 秒预算？
 

@@ -54,7 +54,7 @@ export async function serve({ domain, port, host='127.0.0.1', root, events, live
         const input=JSON.parse(body);
         if(!input||!values.test(input.page)||!values.test(input.lang)||!/^[-a-f0-9]{36}$/i.test(input.session)) return send(res,400,'Invalid event');
         const value=(value)=>typeof value==='string'&&values.test(value)?value:'';
-        if(event==='action' && !['calculate','copy-code','share-budget','email','whatsapp','telegram','wechat','qq','download-prices'].includes(input.slot)) return send(res,400,'Invalid action');
+        if(event==='action' && !['calculate','copy-code','share-budget','email','whatsapp','telegram','wechat','qq','download-prices','download-code'].includes(input.slot)) return send(res,400,'Invalid action');
         const via=typeof input.via==='string'&&hosts.test(input.via)?input.via:'';
         add.run(new Date().toISOString().slice(0,10),domain,input.page,input.lang,input.session,event,value(input.slot),value(input.model),via);
         return send(res,204,'');

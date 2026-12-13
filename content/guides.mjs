@@ -1,12 +1,12 @@
 import { links } from '../src/lib/catalog.mjs';
 
 export const guides = [
-  { slug:'text-to-image', title:'文生图 API 接入', desc:'确认单次张数、输出尺寸和结果字段，把批量图片保存到可控的存储。', kind:'image', target:links.imageDocs,
-    steps:['在模型页确认模型 ID、尺寸和单次出图张数。首次在项目中先保留一份独立的请求模板。','按所选线路使用 images/generations 或专项接口。提交前验证提示词长度和尺寸字段。','检查响应中提供的是地址、Base64 数据还是任务 ID。按接口文档保存成品，避免把临时地址当永久素材。'], sample:{model:'YOUR_IMAGE_MODEL',prompt:'商品主图，单色背景',size:'1024x1024',n:1}, path:'/v1/images/generations' },
+  { slug:'text-to-image', title:'GPT Image 2 Fast 文生图 API 接入', desc:'用一张白底商品图跑通请求、识别图片返回格式，并为批量生成保留本地记录。', kind:'image', target:links.imageDocs, modified:'2026-12-14',
+    steps:['先选 1024 × 1024、1 张。输入商品的颜色、材质和背景要求。要保留真实商品的准确外观，请改用参考图编辑。','下载一种脚本。以 Python 为例，在下载目录运行 python3 request.py，检查终端输出的 model、size、n 和 prompt。此时不会联网。','核对报价后，在自己的终端设置 EVA_API_KEY。只选一种语言提交一次。运行 python3 request.py --send > result.json 会产生费用，不能把其他语言版本再运行一遍当作查询。'],path:'/v1/images/generations' },
   { slug:'reference-image-editing', title:'参考图与局部修改', desc:'区分参考图合成和带遮罩的局部编辑，并核对上传格式和数量限制。', kind:'image', target:links.imageDocs,
     steps:['准备参考图。需要改局部时，先标记要替换的范围并检查遮罩尺寸与原图匹配。','根据线路选择公开 URL、上传文件或兼容字段。某些图片编辑线路需要 multipart 上传。','将参考素材和输出尺寸记入任务。重复同一业务任务前检查上一次结果是否已经保存。'], sample:{model:'YOUR_IMAGE_MODEL',prompt:'保留主体，替换背景',reference_images:['https://example.com/reference.png']}, path:'/v1/images/generations' },
-  { slug:'text-to-video', title:'文生视频 API 接入', desc:'从任务创建到结果轮询，核对时长、分辨率与计费条件。', kind:'video', target:links.videoDocs,
-    steps:['在官网确认目标线路的成片时长、画幅、分辨率与计费单位。使用实际模型 ID。','提交任务后记录返回的任务 ID。状态不明确时先恢复查询，不直接重发创建请求。','成功后按文档下载成片，保存文件和任务元数据。失败时分类记录错误，分别处理余额、参数、权限与限流。'], sample:{model:'YOUR_VIDEO_MODEL',prompt:'镜头缓慢向商品推进',seconds:5,resolution:'720p',ratio:'16:9'}, path:'/v1/videos' },
+  { slug:'text-to-video', title:'Seedance 2.5 文生视频 API 接入', desc:'用一个 5 秒商品镜头演示如何创建任务、保存编号，并在连接中断时继续查询。',kind:'video',target:links.videoReference,modified:'2026-12-14',
+    steps:['先拍一个能验收的镜头。示例要求推近蓝色马克杯，杯柄保持朝右。只改变一个变量，方便判断重做原因。','选 720p、5 秒、16:9，下载脚本。运行 python3 request.py 或 node request.mjs 检查请求。模型 ID 中的线路标识需要原样保留。','在服务端设置 EVA_API_KEY 和本次镜头唯一的 REQUEST_ID。确认预算后，运行 python3 request.py --send > result.json 付费创建一次任务，保留请求文件和返回的编号。'],path:'/v1/videos' },
   { slug:'image-to-video', title:'图生视频与首尾帧', desc:'核对参考图、首帧、首尾帧与素材上传参数，再开展批量生成。', kind:'video', target:links.videoReference,
     steps:['先区分约束。参考图用于辅助主体外观，首帧用于固定开场画面。尾帧通常要求同时提供首帧，按线路确认。','固定单镜头的输入尺寸、时长与分辨率。不同线路的素材字段不同，按官网说明选择其中一种模式。','将原图、镜头编号和任务 ID 关联。输出缺少所需细节时只重做相关镜头，保留其余成品。'], sample:{model:'YOUR_VIDEO_MODEL',prompt:'保留商品外形，缓慢运镜',seconds:5,resolution:'720p'}, path:'/v1/videos' },
   { slug:'async-recovery', title:'异步任务轮询与超时恢复', desc:'保存原任务 ID，区分暂时不可查、失败与完成，避免重复创建。', kind:'video', target:links.async,

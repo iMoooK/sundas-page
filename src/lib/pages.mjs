@@ -46,7 +46,7 @@ export function topics(site) {
     { slug:'video', key:'video', type:'docIndex', kind:'video' },
     { slug:'image', key:'image', type:'docIndex', kind:'image' },
     ...guides.map(guide=>({ slug:'guides/'+guide.slug, title:guide.title, desc:guide.desc, type:'guide', guide,
-      published:guide.published||editorialDate, modified:guideDetails[guide.slug] ? editorialDate : undefined })),
+      published:guide.published||editorialDate, modified:guide.modified || (guideDetails[guide.slug] ? editorialDate : undefined) })),
   ];
 }
 

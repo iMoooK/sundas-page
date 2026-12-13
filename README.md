@@ -14,6 +14,23 @@ How much will ten Seedance clips cost if two need a second take? Which image mod
 | Product photography | [Product image models](https://lonemade.com/en/compare/product-image-models/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_products) | [1,000 product images](https://t2do.cc/en/cost/1000-product-images/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_batch) | [Edit a reference image](https://lonemade.cn/guides/reference-image-editing/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_edit) |
 | AI comics | [Storyboard workflow](https://lonemade.com/en/guides/ai-comics/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_story) | [One-minute episode](https://t2do.cc/en/cost/one-minute-comic/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_minute) | [Production guide](https://lonemade.cn/guides/ai-comics/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_comic) |
 
+## Generate runnable API requests
+
+Choose a prompt and output settings, then download a script. The builder runs locally in your browser. No API key is needed to preview the JSON.
+
+| Model | Browser tool | Source |
+| --- | --- | --- |
+| Seedance 2.5 | [Build request](https://t2do.cc/en/tools/video-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_video_builder#request-builder) | [Python](examples/video/request.py) · [Node.js](examples/video/request.mjs) · [cURL](examples/video/request.sh) · [JSON](examples/video/request.json) |
+| GPT Image 2 Fast | [Build request](https://t2do.cc/en/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_image_builder#request-builder) | [Python](examples/image/request.py) · [Node.js](examples/image/request.mjs) · [cURL](examples/image/request.sh) · [JSON](examples/image/request.json) |
+
+```sh
+python3 examples/image/request.py
+node examples/video/request.mjs
+sh examples/video/request.sh
+```
+
+Add `--send` only for a paid request. Set `EVA_API_KEY` on the server. For video, set a unique `REQUEST_ID` per job and keep the returned task ID. Check the original submission before retrying after a timeout.
+
 ## Download video and image API prices
 
 [Video CSV](https://t2do.cc/datasets/video-pricing.csv) · [Image CSV](https://t2do.cc/datasets/image-pricing.csv) · [Current JSON](https://t2do.cc/datasets/pricing.json) · [Daily history](https://t2do.cc/datasets/history.json)
@@ -21,6 +38,18 @@ How much will ten Seedance clips cost if two need a second take? Which image mod
 The files cover models with a verified calculation rule and a direct pricing page. Rates are in CNY for the default group with no reference inputs. Check the unit before comparing models. A request can produce multiple images. Use `checkedAt` and `validUntil` to check freshness. History retains the last observation per Shanghai day for up to 90 observed days.
 
 Share a budget from the [video calculator](https://t2do.cc/en/tools/video-cost/?utm_source=github&utm_campaign=sundas_page&utm_medium=referral&utm_content=en_video) with **Copy budget link**. The link keeps the inputs and recalculates with the latest rates when opened.
+
+## Price a storyboard or product catalog from CSV
+
+The [comic template](examples/budgets/comic.csv) includes 20 storyboard images and ten shots, two with retakes. The [commerce template](examples/budgets/commerce.csv) includes 200 covers, 800 detail images and ten clips. Give each line a unique item ID. Attempts include the first generation. Use zero seconds for images.
+
+```sh
+curl -fsS https://t2do.cc/datasets/pricing.json -o .sundas-rates.json
+node examples/budgets/estimate.mjs examples/budgets/comic.csv .sundas-rates.json
+node examples/budgets/estimate.mjs examples/budgets/commerce.csv .sundas-rates.json
+```
+
+Only the public rates are downloaded. The plan stays on your device. Keep the simple unquoted CSV format. Supports per-image pricing and videos with known duration limits, without reference inputs. Expired or missing rates stop the calculation.
 
 ## Seedance 2.5 example: 80 seconds on screen, 96 seconds generated
 

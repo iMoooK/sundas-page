@@ -73,7 +73,7 @@ function render(){
  table(el('discovery'),['站点','快照日期','收录 / 总页','净变化','未知网址','本机','国际主机','国内主机'],discovery.map(r=>[
    r.site,r.date||'—',r.total?r.indexed+' / '+r.total:'—',r.delta==null?'—':(r.delta>0?'+':'')+r.delta,r.unknown??'—',r.local??'—',r.global??'—',r.cn??'—'
  ]));
- const labels={'copy-code':'复制代码','calculate':'调整参数并算出报价','share-budget':'复制预算链接','download-prices':'价格下载点击',email:'邮箱',whatsapp:'WhatsApp',telegram:'Telegram'};
+ const labels={'copy-code':'复制代码','calculate':'调整参数并算出报价','share-budget':'复制预算链接','download-prices':'价格下载点击','download-code':'下载示例代码',email:'邮箱',whatsapp:'WhatsApp',telegram:'Telegram'};
  el('tables').replaceChildren();
  for(const [dimension,title] of [['source','首次外部来源'],['action','关键动作与后续 EVA 点击'],['github','GitHub 链接位与入口页'],['ai','AI 引荐入口与会话内 EVA 点击'],['crawler','爬虫请求 · UA / 资源 / 状态码'],['page','热门页面'],['language','语言分布'],['model','模型引流'],['button','按钮位置']]){
   const group=new Map(),onlyClicks=['model','button'].includes(dimension);

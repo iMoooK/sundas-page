@@ -19,3 +19,5 @@ ops/verification.md
 *.key
 deepseek.json
 coverage/
+
+.sundas-rates.json

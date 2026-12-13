@@ -1,4 +1,5 @@
 ---
+import RequestLab from '../components/RequestLab.astro';
 import Question from '../components/Question.astro';
 import {questions} from '../../content/questions.mjs';
 import StoryCosts from '../components/StoryCosts.astro';
@@ -42,6 +43,7 @@ const storyModel=page.story&&data.models.find(m=>m.id===page.story.modelId);
 const isResolution=page.story?.feature==='resolution';
 const detail=guideDetails[page.guide?.slug];
 const videoGuide=page.guide?.slug==='image-to-video';
+const builder=page.guide && ['text-to-image','text-to-video'].includes(page.guide.slug);
 const guideSample=videoGuide?imageVideoRequest:page.guide?.sample;
 const command = page.guide?.path.startsWith('/v1/')
   ? [
@@ -145,7 +147,7 @@ const command = page.guide?.path.startsWith('/v1/')
       {!['calculator','story'].includes(page.type)&&<div class="actions"><EvaLink site={site} lang={lang} page={page.slug} url={primary}>{t(page.type==='guide'||page.type==='docIndex'?'docs':page.type==='model'?'showModel':'open')}</EvaLink>{site.type==='studio'&&page.kind&&<a class="button secondary" href={href('compare/'+page.kind)}>{t(page.kind==='video'?'videoCompare':'imageCompare')}</a>}</div>}
     </section>
     {page.type==='question'&&<Question {site} {lang} {page} {data}/>}
-    {page.type==='calculator' && <section class="shell inner-section"><Calculator site={site} lang={lang} page={page} data={data}/>{page.mode!=='usage'&&<WorkedExample site={site} lang={lang} page={page} data={data} mode={page.mode}/>}<div class="section-head related"><h2>{t('seeTools')}</h2></div><div class="tool-choices">{tools.filter(x=>x.slug!==page.slug).map(item=><a class="model-tile" href={href(item.slug)}><strong>{t(item.key)}</strong><Icon name="right"/></a>)}</div></section>}
+    {page.type==='calculator' && <section class="shell inner-section"><Calculator site={site} lang={lang} page={page} data={data}/>{page.mode!=='usage'&&<WorkedExample site={site} lang={lang} page={page} data={data} mode={page.mode}/>}{['image','video'].includes(page.mode)&&<RequestLab {site} {page} {lang} kind={page.mode}/>}<div class="section-head related"><h2>{t('seeTools')}</h2></div><div class="tool-choices">{tools.filter(x=>x.slug!==page.slug).map(item=><a class="model-tile" href={href(item.slug)}><strong>{t(item.key)}</strong><Icon name="right"/></a>)}</div></section>}
     {page.type==='catalog'&&<section class="shell inner-section"><div class="section-head"><h2>{t('all')}</h2><span class="date-label">{t('checked')} <time datetime={data.checkedAt}>{date}</time></span></div><ModelTable site={site} lang={lang} page={page} models={kindModels(page.kind)}/></section>}
     {page.type==='model'&&<section class="shell inner-section">
       <div class="section-head"><h2>{t('details')}</h2><span class="date-label">{t('checked')} <time datetime={data.checkedAt}>{date}</time></span></div>
@@ -171,12 +173,12 @@ const command = page.guide?.path.startsWith('/v1/')
       <article class="doc-body">
         <p class="docs-meta date-label">{site.brand} · <time datetime={page.modified||page.published}>{page.modified||page.published}</time>{page.modified?' 核验':' 发布'}</p>
         {detail&&<p>{detail.summary}</p>}
-        <h2>操作步骤</h2><ol>{page.guide.steps.map(step=><li>{step}</li>)}</ol><div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.path}</span><button type="button" class="copy-code" data-copy-code>复制示例</button></div><pre><code>{JSON.stringify(guideSample,null,2)}</code></pre><span class="terminal-foot">参数或记录示例 · 按实际线路替换字段与值</span></div>
+        <h2>操作步骤</h2><ol>{page.guide.steps.map(step=><li>{step}</li>)}</ol>{builder?<RequestLab {site} {page} {lang} kind={page.guide.kind}/>:<div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.path}</span><button type="button" class="copy-code" data-copy-code>复制示例</button></div><pre><code>{JSON.stringify(guideSample,null,2)}</code></pre><span class="terminal-foot">参数或记录示例 · 按实际线路替换字段与值</span></div>}
         {page.guide.code&&<>
           <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.codeLabel}</span><button type="button" class="copy-code" data-copy-code>复制代码</button></div><pre><code>{page.guide.code}</code></pre></div>
           <a class="textlink" href={href('guides/'+page.guide.next)}>{page.guide.nextTitle}</a>
         </>}
-        {command&&<>
+        {!builder&&command&&<>
           <h2>用 cURL 发起请求</h2>
           <p>{page.guide.slug==='async-recovery'?'把原任务编号替换到网址中，使用创建任务时的密钥。':'把上方参数保存为 request.json，按官方文档填写线路支持的模型 ID 和参数。'}在终端通过环境变量 EVA_API_KEY 提供密钥。</p>
           {videoGuide&&<p>设置 REQUEST_ID 为该业务任务的唯一幂等键。发起真实生成会按线路计费。</p>}
@@ -189,6 +191,7 @@ const command = page.guide?.path.startsWith('/v1/')
           {section.examples?.map(([label,sample])=><div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{label}</span></div><pre><code>{JSON.stringify(sample,null,2)}</code></pre></div>)}
         </section>)}
         {detail&&<section><h2>文档来源</h2><ul>{detail.sources.map(([label,url])=><li><a class="textlink" href={url}>{label}</a></li>)}</ul></section>}
+        {builder&&<p><a class="textlink" href={page.guide.kind==='image'?'https://t2do.cc/zh-cn/tools/image-cost/?imageModel=gpt-image-2-fast&imageSize=1024x1024&imageCount=1':'https://t2do.cc/zh-cn/tools/video-cost/?videoModel=seedance-2-5&videoSize=720p&videoCount=1&videoSeconds=5'}>按示例规格核算费用</a> · <a class="textlink" href={page.guide.kind==='image'?'/guides/ecommerce/':'/guides/seedance-node/'}>{page.guide.kind==='image'?'批量处理商品图':'用任务编号恢复查询'}</a></p>}
         <h2>继续接入</h2><p>在 EVA API 核对当前线路、密钥分组和接口参数后，再提交真实任务。</p><div class="actions"><EvaLink site={site} lang={lang} page={page.slug} url={page.guide.target}>{t('docs')}</EvaLink><EvaLink site={site} lang={lang} page={page.slug} url={links.signup} place="registration" class="button secondary">{t('signup')}</EvaLink></div>
       </article>
     </section>}
@@ -226,13 +229,13 @@ for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-cod
     try {
       await navigator.clipboard.writeText(code.textContent);
       document.dispatchEvent(new CustomEvent('sundas-action',{detail:'copy-code'}));
-      button.textContent='已复制';
+      button.textContent=button.dataset.copied||'已复制';
     } catch {
       const range=document.createRange();
       range.selectNodeContents(code);
       window.getSelection()?.removeAllRanges();
       window.getSelection()?.addRange(range);
-      button.textContent='已选中';
+      button.textContent=button.dataset.selected||'已选中';
     }
     setTimeout(()=>{button.textContent=label},1600);
   });

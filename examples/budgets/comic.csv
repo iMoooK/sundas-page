@@ -1,0 +1,4 @@
+item,model,size,quantity,seconds,attempts
+storyboard,gpt-image-2-fast,1024x1536,20,0,1
+shots-01-08,seedance-2-5,720p,8,8,1
+shots-09-10,seedance-2-5,720p,2,8,2

@@ -1,0 +1,4 @@
+item,model,size,quantity,seconds,attempts
+catalog-200-hero,gpt-image-2-fast,1024x1024,200,0,1
+catalog-200-details,gpt-image-2-fast,1536x1024,800,0,1
+promo-shortlist,seedance-2-5,720p,10,5,1

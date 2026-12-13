@@ -13,6 +13,22 @@ const submittedExample={id:'task_example',object:'video',status:'queued',progres
 const completionExample={id:'task_example',object:'video',status:'completed',progress:100,url:'https://example.com/video.mp4'};
 
 export const guideDetails = {
+  'text-to-image':{
+    summary:'假设你要为 200 款杯子各做 5 张图，先用一张样图验证背景、光线和保存流程。下面的生成器只在浏览器内拼装请求，无需在网页填写密钥。',
+    sections:[
+      {title:'怎么知道图片在哪里？',body:['打开 result.json，找 data 数组。下面是模拟结构，链接和编码片段仅用于说明。拿到 url 时应及时把文件下载到自己的存储，下载请求不要携带 EVA 密钥。拿到 b64_json 时需要先解码，再按实际图片格式保存。','如果返回 error 或没有可用图片，先查响应和请求记录。网络中断不代表生成失败，重新提交可能再次计费。'],
+       examples:[['图片地址 · 模拟',{data:[{url:'https://example.com/cup.png'}]}],['编码内容 · 模拟',{data:[{b64_json:'iVBORw0KGgo…'}]}]]},
+      {title:'怎样把一张扩展到 1,000 张？',body:['每款商品建一个目录，用 SKU 和图片序号记录已保存的文件。200 款各 5 张等于 1,000 张。即使每次请求 5 张，按张计费的预算仍按 1,000 张计算。','按返回的数组逐张核对。若本地只有四张，先检查原响应有没有第五张的链接，优先补下载，缺图确认后再生成。']}
+    ],sources:[['EVA 图片生成接口',links.imageDocs],['GPT Image 2 Fast 报价',links.pricing+'/gpt-image-2-fast']]},
+  'text-to-video':{
+    summary:'提交成功时先找任务编号。成片通常要等一段时间，拿到编号后就可以只查询进度，不必重复创建视频。',
+    sections:[
+      {title:'收到 queued，下一步怎么做？',body:['从 result.json 读取 id，和这次的 REQUEST_ID 分开保存。前者由平台返回，用来查进度。后者由你生成，用来识别同一笔提交。','在终端将 TASK_ID 设为返回的 id。下面的 GET 只查询原任务。看到 completed 后，尽快保存结果链接中的视频。'],
+       examples:[['创建响应 · 模拟',submittedExample],['完成响应 · 模拟',completionExample]],
+       command:'curl --fail-with-body "https://api.eveapis.com/v1/videos/$TASK_ID" -H "Authorization: Bearer $EVA_API_KEY"'},
+      {title:'断网后是重试还是等待？',body:['已经拿到 id 就继续查询。若创建请求超时且没有编号，先核对平台任务记录。确需重放时，保持原始请求体和原幂等键不变，不要改用另一种语言重新序列化。','收到 409 时先等待原请求完成。若确认需要调整提示词再拍一次，那是一个新镜头，应当分配新的 REQUEST_ID 并单独计算成本。']}
+    ],sources:[['EVA 统一视频接口',links.videoReference],['Seedance 2.5 报价',links.pricing+'/seedance-2-5-second-line-l']]},
+
   'image-to-video': {
     summary:'用 Seedance 2.5 把一张可公开访问的参考图做成 5 秒、720p 的商品短片。先提交请求并保存任务编号，再查询状态，成功后下载成片。示例中的素材与响应专供演示。',
     sections:[
