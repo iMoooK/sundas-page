@@ -22,6 +22,10 @@ export async function feeds(site,root,paths){
  }
  const brief=['# '+site,'','- [Sitemap]('+base+'/sitemap.xml)','- [Full index]('+base+'/llms-full.txt)'];
  const full=['# '+site,'','Source: '+base+' · EVA API prices are dated estimates in CNY. Check current terms before use.'];
+ if(site==='t2do.cc') for(const list of [brief,full]){
+   list.push('- [Default rates, no reference inputs](https://t2do.cc/datasets/pricing.json)',
+     '- [Daily rates in CNY](https://t2do.cc/datasets/history.json)');
+ }
  for(const [lang,pages] of groups){
    pages.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||a.url.localeCompare(b.url));
    const feed=base+(cn?'/':'/'+lang+'/')+'rss.xml';

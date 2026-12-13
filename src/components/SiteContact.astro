@@ -14,9 +14,9 @@ const channels = [
 <section class="shell site-contact" aria-labelledby="site-contact-heading">
   <h2 id="site-contact-heading">{labels('Contact|联系方式|Contact|Контакты|お問い合わせ|Liên hệ|聯絡方式')}</h2>
   <dl>
-    {channels.map(({label,value,href})=><div>
+    {channels.map(({label,value,href},index)=><div>
       <dt>{label}</dt>
-      <dd>{href?<a class="textlink" href={href}>{value}</a>:<bdi>{value}</bdi>}</dd>
+      <dd>{href?<a class="textlink" data-action={["email","wechat","whatsapp","telegram","qq"][index]} href={href}>{value}</a>:<bdi>{value}</bdi>}</dd>
     </div>)}
   </dl>
 </section>

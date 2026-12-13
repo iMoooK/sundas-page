@@ -14,6 +14,14 @@ How much will ten Seedance clips cost if two need a second take? Which image mod
 | Product photography | [Product image models](https://lonemade.com/en/compare/product-image-models/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_products) | [1,000 product images](https://t2do.cc/en/cost/1000-product-images/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_batch) | [Edit a reference image](https://lonemade.cn/guides/reference-image-editing/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_edit) |
 | AI comics | [Storyboard workflow](https://lonemade.com/en/guides/ai-comics/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_story) | [One-minute episode](https://t2do.cc/en/cost/one-minute-comic/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_minute) | [Production guide](https://lonemade.cn/guides/ai-comics/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_comic) |
 
+## Download video and image API prices
+
+[Video CSV](https://t2do.cc/datasets/video-pricing.csv) · [Image CSV](https://t2do.cc/datasets/image-pricing.csv) · [Current JSON](https://t2do.cc/datasets/pricing.json) · [Daily history](https://t2do.cc/datasets/history.json)
+
+The files cover models with a verified calculation rule and a direct pricing page. Rates are in CNY for the default group with no reference inputs. Check the unit before comparing models. A request can produce multiple images. Use `checkedAt` and `validUntil` to check freshness. History retains the last observation per Shanghai day for up to 90 observed days.
+
+Share a budget from the [video calculator](https://t2do.cc/en/tools/video-cost/?utm_source=github&utm_campaign=sundas_page&utm_medium=referral&utm_content=en_video) with **Copy budget link**. The link keeps the inputs and recalculates with the latest rates when opened.
+
 ## Seedance 2.5 example: 80 seconds on screen, 96 seconds generated
 
 Plan ten 8-second shots. If you regenerate two full shots once each, you pay for 12 generations at a flat per-second rate. Counting two attempts for every shot would budget for 160 seconds.

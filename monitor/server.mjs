@@ -1,3 +1,4 @@
+import {indexStats,runProbes} from './discovery.mjs';
 import hosts from '../ops/hosts.mjs';
 import {createServer} from 'node:http';
 import {networkInterfaces} from 'node:os';
@@ -22,7 +23,10 @@ function load(source){
   child.stdin.end(query);
  });
 }
-let last=0,fetching;
+let last=0,fetching,probes={};
+const check=async()=>{probes=await runProbes(hosts)};
+check().catch(()=>{});
+setInterval(()=>check().catch(()=>{}),3600000).unref();
 function probe(site){
  return new Promise(resolve=>{
    execFile('/usr/bin/curl',['-sSL','--max-time','10','-o','/dev/null','-w','%{http_code}','https://'+site+'/'],(err,code)=>resolve([site,err?'连接失败':code]));
@@ -42,7 +46,9 @@ async function data(){
   fetching??=refresh().finally(()=>fetching=null);
   await fetching;
  }
- return sources.map(({sites,rows=[],time,error,health})=>({sites,rows,time,error,health}));
+ const stats=await indexStats();
+ return sources.map(({sites,rows=[],time,error,health})=>({sites,rows,time,error,health,
+  discovery:sites.map(site=>({site,...stats[site],...probes[site]}))}));
 }
 const port=18680;
 function listen(address,prefix){

@@ -1,0 +1,50 @@
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {selectModels} from '../src/lib/model-selection.mjs';
+import {MAX_AGE_MS} from '../src/lib/pricing.mjs';
+
+export function snapshot(catalog){
+  const rates=[];
+  for(const m of selectModels(catalog.models)){
+    if(!m.rule || !m.direct) continue;
+    for(const tier of m.rule.tiers){
+      if(!Number.isFinite(tier.rate)||tier.rate<=0) continue;
+      rates.push({id:m.id,kind:m.kind,size:tier.size,
+        unit:m.rule.outputsPerRequest?'request':m.rule.unit,
+        outputs:m.rule.outputsPerRequest||1,cny:tier.rate,
+        minSeconds:m.rule.min??null,maxSeconds:m.rule.max??null,source:m.url});
+    }
+  }
+  return {checkedAt:catalog.checkedAt,rates};
+}
+
+export function recordPrices(db,catalog,now=Date.now()){
+  db.exec('CREATE TABLE IF NOT EXISTS price_daily(day TEXT PRIMARY KEY, checked TEXT, data TEXT)');
+  const stamp=Date.parse(catalog.checkedAt);
+  if(!Number.isFinite(stamp)||stamp>now||now-stamp>MAX_AGE_MS)return;
+  const entry=snapshot(catalog);
+  if(!entry.rates.length)return;
+  const day=new Date(stamp+8*3600000).toISOString().slice(0,10);
+  db.prepare(`INSERT INTO price_daily VALUES(?,?,?) ON CONFLICT(day) DO UPDATE SET
+    checked=excluded.checked,data=excluded.data WHERE excluded.checked>price_daily.checked`)
+    .run(day,new Date(stamp).toISOString(),JSON.stringify(entry));
+}
+
+const csvCell=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
+export async function datasets(root,config){
+  const folder=resolve(root,'datasets');
+  await mkdir(folder,{recursive:true});
+  const file=config.CATALOG_FILE||process.env.CATALOG_FILE||'data/seed.json';
+  const current=snapshot(JSON.parse(await readFile(file,'utf8')));
+  const history=config.PRICE_HISTORY_FILE?JSON.parse(await readFile(config.PRICE_HISTORY_FILE,'utf8')):[current];
+  const meta={currency:'CNY',basis:'Default group, no reference inputs. Only directly calculable models. Per-request rates cover the indicated outputs. Check source for terms.',source:'https://www.eveapis.com/pricing'};
+  await writeFile(resolve(folder,'pricing.json'),JSON.stringify({...meta,...current,validUntil:new Date(Date.parse(current.checkedAt)+MAX_AGE_MS).toISOString()})+'\n');
+  await writeFile(resolve(folder,'history.json'),JSON.stringify({...meta,period:'Last observation per Asia/Shanghai day, up to 90 observations',days:history})+'\n');
+  for(const kind of ['image','video']){
+    const rows=['checked_at_utc,model,size,unit,outputs_per_unit,cny_per_unit_no_reference,min_seconds,max_seconds,source'];
+    for(const r of current.rates.filter(r=>r.kind===kind)){
+      rows.push([current.checkedAt,r.id,r.size,r.unit,r.outputs,r.cny,r.minSeconds,r.maxSeconds,r.source].map(csvCell).join(','));
+    }
+    await writeFile(resolve(folder,kind+'-pricing.csv'),rows.join('\r\n')+'\r\n');
+  }
+}

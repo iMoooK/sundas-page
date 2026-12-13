@@ -17,6 +17,16 @@ export async function verifySite(site, folder) {
   assert(robots.includes('OAI-SearchBot')&&robots.includes(origin+'/sitemap.xml'));
   const listed=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
   assert.equal(listed.length,routes.length);
+  if(bilingual){
+    const index=await readFile(resolve(root,'sitemap-index.xml'),'utf8');
+    assert(robots.includes(origin+'/sitemap-index.xml'));
+    for(const lang of Object.keys(languageCodes)){
+      const file='sitemap-'+lang+'.xml';
+      assert(index.includes('<loc>'+origin+'/'+file+'</loc>'));
+      const xml=await readFile(resolve(root,file),'utf8');
+      assert.deepEqual([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]),listed.filter(url=>url.startsWith(origin+'/'+lang+'/')));
+    }
+  }
   const assetChecks=new Set();
   for(const route of routes) {
     const content=await readFile(resolve(root,'.'+route,'index.html'),'utf8');
@@ -37,6 +47,10 @@ export async function verifySite(site, folder) {
     for(const ref of references) {
       if(ref.startsWith('/')) {
         const path=new URL(ref,origin).pathname;
+        if(site==='t2do.cc' && /^\/datasets\/(?:video-pricing\.csv|image-pricing\.csv|pricing\.json|history\.json)$/.test(path)){
+          assetChecks.add(path);
+          continue;
+        }
         assert(routeSet.has(path),'Missing internal link '+path+' from '+route);
       }
       if(ref.includes('utm_campaign=eva_generation')) {

@@ -1,3 +1,4 @@
+import {datasets} from './prices.mjs';
 import {feeds} from "./feeds.mjs";
 import {prepareDiscovery} from './discovery.mjs';
 import { cp, mkdir, mkdtemp, readdir, rename, rm, writeFile } from 'node:fs/promises';
@@ -39,7 +40,7 @@ async function addSearchFiles(site,root) {
   const isLocal=site==='lonemade.cn';
   await prepareDiscovery(site,root,paths);
   await feeds(site,root,paths);
-  await writeFile(resolve(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /_events/\n\nUser-agent: OAI-SearchBot\nAllow: /\nDisallow: /_events/\n\nSitemap: '+origin+'/sitemap.xml\n');
+  await writeFile(resolve(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /_events/\n\nUser-agent: OAI-SearchBot\nAllow: /\nDisallow: /_events/\n\nSitemap: '+origin+'/sitemap.xml\n'+(isLocal?'':'Sitemap: '+origin+'/sitemap-index.xml\n'));
   if (!isLocal) {
     await writeFile(resolve(root,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/en/"><link rel="canonical" href="'+origin+'/en/"><title>'+site+'</title></head><body><a href="/en/">Continue to English</a></body></html>\n');
   }
@@ -55,6 +56,7 @@ export async function build(site, output, config = {}) {
   let stage;
   try{
     await render(site,local,config);
+    if(site==='t2do.cc') await datasets(local,config);
     const paths=await addSearchFiles(site,local);
     await mkdir(dirname(root),{recursive:true});
     stage=await mkdtemp(resolve(dirname(root),'.'+basename(root)+'-'));

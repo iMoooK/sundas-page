@@ -1,3 +1,4 @@
+import { recordPrices } from './prices.mjs';
 import { mkdir, readFile, writeFile, rename, readdir } from 'node:fs/promises';
 import { resolve, relative } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -56,7 +57,7 @@ async function atomicJSON(path,value){
 async function sourceFingerprint(){
   const hash=createHash('sha256');
   const entries=(await Promise.all(['src','content','public'].map(async dir=>(await readdir(dir,{recursive:true,withFileTypes:true})).filter(x=>x.isFile()).map(x=>relative('.',resolve(x.parentPath,x.name)))))).flat().sort();
-  for(const file of [...entries,'astro.config.mjs','package-lock.json','scripts/build.mjs','scripts/discovery.mjs','scripts/feeds.mjs','scripts/update.mjs']){
+  for(const file of [...entries,'astro.config.mjs','package-lock.json','scripts/build.mjs','scripts/discovery.mjs','scripts/feeds.mjs','scripts/prices.mjs','scripts/update.mjs']){
     hash.update(file);
     hash.update(await readFile(file));
   }
@@ -73,6 +74,12 @@ async function update(run){
     }
     if(!catalog) throw Error('Public model catalog unavailable');
     if(values.offline || catalog===prior) await atomicJSON(catalogPath,catalog);
+    const historyPath=resolve(state,'price-history.json');
+    if(siteFilter.includes('t2do.cc')){
+      recordPrices(db,catalog);
+      const days=db.prepare('SELECT data FROM price_daily ORDER BY day DESC LIMIT 90').all();
+      await atomicJSON(historyPath,days.map(row=>JSON.parse(row.data)));
+    }
     let existing=await readJSON(articlesPath,[]);
     if(!values.offline && catalog!==prior){
       try{
@@ -91,7 +98,7 @@ async function update(run){
         const released=await publish({
           root:releaseRoot,site,fingerprint,
           render:async(site,path)=>{
-            const paths=await build(site,path,{CATALOG_FILE:catalogPath,STORIES_FILE:articlesPath});
+            const paths=await build(site,path,{CATALOG_FILE:catalogPath,STORIES_FILE:articlesPath,PRICE_HISTORY_FILE:historyPath});
             pages=await prepareDiscovery(site,path,paths,db,secret);
           },
           verify:verifySite,
@@ -119,5 +126,9 @@ else if(values.watch) {
     try{await update(randomUUID());}catch(error){console.error(error.message);}
     if(!stopping) timer=setTimeout(run,interval);
   };
-  await run();
+  // A deployment restart must not trigger an extra paid writing cycle.
+  const latest=db.prepare("SELECT max(time) ts FROM runs WHERE event='sync'").get().ts;
+  const remaining=Date.parse(latest)+interval-Date.now();
+  if(remaining>0 && remaining<=interval) timer=setTimeout(run,remaining);
+  else await run();
 } else await update(randomUUID());

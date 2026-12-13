@@ -106,3 +106,12 @@ docker compose exec selection node scripts/report.mjs
 ## 首版素材
 
 [素材说明](ops/media.md)记录了三个站内示意图的生成方式和提示词。
+
+## 访问、抓取和收录
+
+- 站点按 UTC 日和会话统计首次可识别外部来源，单独列出 GitHub 入口、计算、复制、联系方式点击和报价下载点击。点击不表示实际注册或付款。每个动作在同一页面和会话中去重。
+- 服务端在事件库的 crawl_daily 表按站点、日期、UA 类别、资源类型和 HTTP 状态码聚合 GET 与 HEAD 请求。请求未到达页面服务时不会被计入。UA 可伪造。
+- 两个国际站保留 sitemap.xml，另提供 sitemap-index.xml 和七份语言地图。看板启动后每小时从本机和两台部署主机分别读取主地图。
+- 看板从 .runtime/review/google-index-YYYY-MM-DD.csv 读取最近两份完整的 Search Console 检查结果，列名为 url,google_status,last_crawl_utc,google_canonical。数据行四列均使用双引号。按站点统计快照的收录净变化。没有登录凭据时保留上次数据。
+- t2do.cc 的默认分组无参考素材报价由更新进程写入 operations 卷中的 price_daily 表。记录以同步时间为准，离线构建不会把旧报价标记为今天的价格。历史 JSON 最多展示 90 个有数据的日期。
+- 更新容器的 watch 模式根据上次成功同步时间推算下一轮。更换镜像后需要立即发布本地修改时，先使用对应项目的 docker compose run --rm --no-deps updater node scripts/update.mjs --offline。

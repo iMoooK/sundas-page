@@ -53,11 +53,24 @@ export async function notify(site,db){
 export async function prepareDiscovery(site,root,paths,db,secret){
   const prior=db?JSON.parse(db.prepare('SELECT pages FROM discovery WHERE site=?').get(site).pages):{};
   const pages=db?await manifest(root,paths,prior):{};
-  const xml='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(path=>{
+  const header='<?xml version="1.0" encoding="UTF-8"?>\n';
+  const namespace='xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+  const urlset=routes=>header+'<urlset '+namespace+'>\n'+routes.map(path=>{
     if(!/^\/[a-z0-9./_-]*$/i.test(path)) throw Error('Invalid sitemap path');
     return '<url><loc>https://'+site+path+'</loc>'+(db?'<lastmod>'+pages[path].day+'</lastmod>':'')+'</url>';
   }).join('\n')+'\n</urlset>\n';
-  await writeFile(resolve(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n'+xml);
+  await writeFile(resolve(root,'sitemap.xml'),urlset(paths));
+  if(site!=='lonemade.cn'){
+    const locales=new Set(paths.map(path=>path.split('/')[1]));
+    const entries=[];
+    for(const lang of locales){
+      if(!/^[a-z]{2}(-[a-z]{2})?$/.test(lang)) throw Error('Invalid sitemap locale');
+      const name='sitemap-'+lang+'.xml';
+      await writeFile(resolve(root,name),urlset(paths.filter(path=>path.startsWith('/'+lang+'/'))));
+      entries.push('<sitemap><loc>https://'+site+'/'+name+'</loc></sitemap>');
+    }
+    await writeFile(resolve(root,'sitemap-index.xml'),header+'<sitemapindex '+namespace+'>\n'+entries.join('\n')+'\n</sitemapindex>\n');
+  }
   if(secret) await writeFile(resolve(root,secret+'.txt'),secret);
   return pages;
 }

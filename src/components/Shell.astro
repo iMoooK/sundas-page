@@ -93,38 +93,31 @@ const json = (value) => JSON.stringify(value).replaceAll('<','\\u003c');
 for(const row of document.querySelectorAll<HTMLElement>('tr[data-quote-expiry]')){
  if(Number(row.dataset.quoteExpiry)<Date.now()) row.remove();
 }
-      document.addEventListener('click', (event) => {
-        const target = event.target instanceof Element ? event.target.closest('a') : null;
-        if (!target) return;
-        if (target.hasAttribute('data-locale') && document.querySelector('[data-calculator]') && location.search) {
-          const rewritten = new URL(target.href);
-          rewritten.search = location.search;
-          rewritten.searchParams.delete('utm_source');
-          target.href = rewritten.href;
-        }
-        if (!target.hasAttribute('data-eva')) return;
+      import {acquisition} from '../lib/acquisition.mjs';
+      function report(event:string,slot='',model='',via=''){
         try {
-          if (localStorage.getItem('eva-analytics-excluded') === '1') return;
-          const storageKey = 'eva-session';
-          let session = sessionStorage.getItem(storageKey);
-          if (!session) { session = crypto.randomUUID(); sessionStorage.setItem(storageKey, session); }
-          const payload = { session, lang: document.body.dataset.lang, page: document.body.dataset.page, slot: target.dataset.placement, model: target.dataset.model };
-          navigator.sendBeacon('/_events/click', new Blob([JSON.stringify(payload)],{type:'application/json'}));
-        } catch { /* The destination link is usable independently. */ }
-      }, { passive:true });
-      document.addEventListener('keydown', (e) => {
-        if(e.key==='Escape') document.querySelector('details.language[open]')?.removeAttribute('open');
-      });
-      function recordPageView() {
-        if (localStorage.getItem('eva-analytics-excluded') === '1') return;
-        let session = sessionStorage.getItem('eva-session');
-        if (!session) { session = crypto.randomUUID(); sessionStorage.setItem('eva-session', session); }
-        const source=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();
-        const via = ['chatgpt.com','chatgpt'].includes(source) ? 'chatgpt.com' : document.referrer ? new URL(document.referrer).hostname : '';
-        const payload = { session, lang: document.body.dataset.lang, page: document.body.dataset.page, via };
-        navigator.sendBeacon('/_events/view', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+          if(localStorage.getItem('eva-analytics-excluded')==='1') return;
+          let session=sessionStorage.getItem('eva-session');
+          if(!session){session=crypto.randomUUID();sessionStorage.setItem('eva-session',session)}
+          const payload={session,lang:document.body.dataset.lang,page:document.body.dataset.page,slot,model,via};
+          navigator.sendBeacon('/_events/'+event,new Blob([JSON.stringify(payload)],{type:'application/json'}));
+        } catch { /* Storage restrictions must not block navigation. */ }
       }
-      try { recordPageView(); } catch { /* Storage unavailable */ }
+      document.addEventListener('click',event=>{
+        const target=event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a') : null;
+        if(!target) return;
+        if(target.hasAttribute('data-locale') && document.querySelector('[data-calculator]') && location.search){
+          const url=new URL(target.href);
+          url.search=location.search;
+          for(const key of [...url.searchParams.keys()]) if(key.startsWith('utm_')) url.searchParams.delete(key);
+          target.href=url.href;
+        }
+        if(target.dataset.action) report('action',target.dataset.action);
+        if(target.hasAttribute('data-eva')) report('click',target.dataset.placement,target.dataset.model);
+      });
+      document.addEventListener('sundas-action',e=>report('action',(e as CustomEvent).detail));
+      const {via,slot}=acquisition(location.search,document.referrer);
+      report('view',slot,'',via);
     </script>
   </body>
 </html>

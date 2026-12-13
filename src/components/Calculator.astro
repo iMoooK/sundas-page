@@ -1,5 +1,5 @@
 ---
-import { translate, locales } from '../lib/i18n.mjs';
+import { translate, locales, fromRow } from '../lib/i18n.mjs';
 import { links, trackedLink } from '../lib/catalog.mjs';
 import EvaLink from './EvaLink.astro';
 import Icon from './Icon.astro';
@@ -7,6 +7,7 @@ import CostBenchmarks from './CostBenchmarks.astro';
 const {site,lang,page,data,compact=false} = Astro.props;
 const t = key=>translate(lang,key);
 const mode = page.mode;
+const label=(row)=>fromRow(lang,row);
 const project = ['comic','commerce'].includes(mode);
 const selectSets = mode==='usage'?[]:project?['image','video']:[mode==='compare'?'video':mode];
 const initialId = { video:'seedance-2-5', image:'gemini-3.1-flash-image' };
@@ -72,11 +73,31 @@ const imageSize = ['512','1K','1.5K','2K','3K','4K'];
     {mode!=='usage'&&<small>{t('checked')} <time datetime={data.checkedAt}>{catalogDate}</time></small>}
     {!project && <EvaLink site={site} lang={lang} page={page.slug} place="quote" url={links[page.kind] || links.pricing}>{t('checkPrice')}</EvaLink>}
     {project && selectSets.map(kind=><a class="button secondary" data-quote={kind} data-eva data-placement="quote" href={trackedLink(links[kind],site.domain,lang,page.slug,'quote')}>{t(kind)} <Icon name="diagonal" size={15}/></a>)}
+    {mode!=='usage' && <div class="budget-links">
+      <button type="button" data-share-budget data-done={label('Copied|已复制|Copié|Скопировано|コピーしました|Đã sao chép|已複製')}>{label('Copy budget link|复制预算链接|Copier le lien du devis|Скопировать ссылку на расчёт|見積もりリンクをコピー|Sao chép liên kết dự toán|複製預算連結')}</button>
+      <input hidden readonly data-share-fallback aria-label="URL"/>
+      <small>{label('Opens with the latest prices|打开时按最新价格重算|Recalcul aux tarifs en vigueur|Пересчёт по текущим ценам|最新料金で再計算|Tính lại theo giá mới|開啟時按最新價格重算')}</small>
+    </div>}
   </aside>
   {mode==='compare' && <div class="calc-comparison"><h2>{t('compare')}</h2><p>{t('sameSpecs')}</p><div class="models-table"><table><thead><tr><th>{t('model')}</th><th>{t('estimate')}</th><th>EVA API</th></tr></thead><tbody data-comparison></tbody></table></div></div>}
 </section>
 {!compact && ['video','image','compare'].includes(mode) && <CostBenchmarks {site} {lang} {page} {data}/>}
+{!compact && ['video','image','compare'].includes(mode) && <div class="price-files">
+  <span>{label('Rates without references · CNY|无参考素材单价 · 人民币|Tarifs sans référence · CNY|Цены без референсов · CNY|参照素材なしの単価 · CNY|Đơn giá không có tham chiếu · CNY|無參考素材單價 · 人民幣')}</span>
+  <a download data-action="download-prices" href={mode==='image'?'/datasets/image-pricing.csv':'/datasets/video-pricing.csv'}>CSV</a>
+  <a download data-action="download-prices" href="/datasets/pricing.json">JSON</a>
+  <a download data-action="download-prices" href="/datasets/history.json">{label('Daily history|每日历史|Historique journalier|История по дням|日別履歴|Lịch sử theo ngày|每日歷史')} JSON</a>
+</div>}
+<style>
+.budget-links{display:grid;gap:.45rem;margin-top:1rem}
+.budget-links button,.price-files a{color:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.budget-links button{font:inherit;border:0;background:none;padding:0;text-align:start}
+.budget-links button:disabled{opacity:.5;cursor:default}
+.budget-links input{width:100%;min-width:0}
+.price-files{display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem;margin-block:1rem}
+</style>
 <script>
+import {budgetURL} from '../lib/acquisition.mjs';
 import { estimateFresh, estimateSequence } from '../lib/pricing.mjs';
 import { modelKey } from '../lib/model-selection.mjs';
 
@@ -100,6 +121,22 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
       : field.type==='text' ? /^[\d\s,x×*，、]{0,1200}$/.test(value) : /^\d{1,15}(?:\.\d{1,10})?$/.test(value))) field.value=value;
   }
   const initialDefaults = new Map(Array.from(form.querySelectorAll<HTMLSelectElement>('select')).map(select=>[select.name,Array.from(select.options).find(o=>o.defaultSelected)?.value || '']));
+  const action=(detail:string)=>document.dispatchEvent(new CustomEvent('sundas-action',{detail}));
+  const share=node.querySelector<HTMLButtonElement>('[data-share-budget]');
+  const fallback=node.querySelector<HTMLInputElement>('[data-share-fallback]');
+  let counted=false;
+  if(share && fallback){
+    const original=share.textContent;
+    share.addEventListener('click',async()=>{
+      const link=budgetURL(location,new FormData(form));
+      try {
+        await navigator.clipboard.writeText(link);
+        share.textContent=share.dataset.done||original;
+        action('share-budget');
+        setTimeout(()=>share.textContent=original,1800);
+      } catch {fallback.hidden=false;fallback.value=link;fallback.select()}
+    });
+  }
   function recalculate(sync=false) {
     const values = new FormData(form);
     const numeric = (key:string) => {
@@ -173,6 +210,9 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
         }));
       }
     }
+    if(share) share.disabled=total===null;
+    if(fallback) fallback.hidden=true;
+    if(sync && total!==null && !counted){counted=true;action('calculate')}
     put('[data-total]',total===null?'—':money.format(total));
     put('[data-calc-status]',total===null?node.dataset.unavailable||'':'');
     if(sync) {

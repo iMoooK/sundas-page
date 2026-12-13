@@ -1,3 +1,4 @@
+import { crawlerCounter } from './traffic.mjs';
 import { createServer } from 'node:http';
 import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, realpath, stat } from 'node:fs/promises';
@@ -6,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { domains, languageCodes } from './build.mjs';
 
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.ico':'image/x-icon','.webp':'image/webp','.png':'image/png','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff'};
+const types={'.csv':'text/csv; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.ico':'image/x-icon','.webp':'image/webp','.png':'image/png','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff'};
 const values = /^[a-zA-Z0-9_./-]{1,155}$/;
 const hosts = /^(?:[a-z0-9](?:[a-z0-9.-]{0,180}[a-z0-9])?)?$/i;
 
@@ -27,6 +28,7 @@ export async function serve({ domain, port, host='127.0.0.1', root, events, live
     res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8',...extra});
     res.end(body);
   };
+  const countCrawler=crawlerCounter(database,domain);
   const server=createServer(async (req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
@@ -40,7 +42,7 @@ export async function serve({ domain, port, host='127.0.0.1', root, events, live
       if(url.pathname.startsWith('/_events/')) {
         if(req.method!=='POST') return send(res,405,'Method not allowed',{Allow:'POST'});
         const event=url.pathname.split('/').at(-1);
-        if(!['click','view'].includes(event)||!database) return send(res,404,'Not found');
+        if(!['click','view','action'].includes(event)||!database) return send(res,404,'Not found');
         const origin=req.headers.origin;
         if (req.headers['sec-fetch-site']==='cross-site' || (origin&&origin!=='https://'+domain&&origin!==('http://'+req.headers.host))) return send(res,403,'Not allowed');
         if(/bot|crawler|spider|headless/i.test(req.headers['user-agent']||'')) return send(res,204,'');
@@ -52,11 +54,13 @@ export async function serve({ domain, port, host='127.0.0.1', root, events, live
         const input=JSON.parse(body);
         if(!input||!values.test(input.page)||!values.test(input.lang)||!/^[-a-f0-9]{36}$/i.test(input.session)) return send(res,400,'Invalid event');
         const value=(value)=>typeof value==='string'&&values.test(value)?value:'';
+        if(event==='action' && !['calculate','copy-code','share-budget','email','whatsapp','telegram','wechat','qq','download-prices'].includes(input.slot)) return send(res,400,'Invalid action');
         const via=typeof input.via==='string'&&hosts.test(input.via)?input.via:'';
         add.run(new Date().toISOString().slice(0,10),domain,input.page,input.lang,input.session,event,value(input.slot),value(input.model),via);
         return send(res,204,'');
       }
       if(!['GET','HEAD'].includes(req.method)) return send(res,405,'Method not allowed',{Allow:'GET, HEAD'});
+      countCrawler(req,res,url.pathname);
       const name=decodeURIComponent(url.pathname);
       if(name.includes('\\')||name.includes('\0')) return send(res,400,'Invalid path');
       if(name==='/'&&domain!=='lonemade.cn') return send(res,308,'',{Location:'/en/'+url.search});
