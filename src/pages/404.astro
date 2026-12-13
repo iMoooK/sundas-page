@@ -1,0 +1,12 @@
+---
+import Shell from '../components/Shell.astro';
+import { currentSite, pathFor } from '../lib/pages.mjs';
+import { translate } from '../lib/i18n.mjs';
+const site=currentSite();
+const lang=site.defaultLang;
+const t = key=>translate(lang,key);
+const page={title:t('notFound'),desc:t('notFound'),slug:'404'};
+---
+<Shell site={site} lang={lang} page={page}>
+<section class="shell sub-hero"><p>404</p><h1>{t('notFound')}</h1><div class="actions"><a class="button primary" href={pathFor(site,lang)}>{t('home')}</a></div></section>
+</Shell>

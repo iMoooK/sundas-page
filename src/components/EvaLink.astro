@@ -1,0 +1,6 @@
+---
+import { trackedLink } from '../lib/catalog.mjs';
+import Icon from './Icon.astro';
+const { url, site, lang, page, place = 'main', model, class: style = 'button primary', icon = true } = Astro.props;
+---
+<a class={style} href={trackedLink(url,site.domain,lang,page,place,model)} data-eva data-placement={place} data-model={model}><slot />{icon && <Icon name="diagonal" size={16}/>}</a>

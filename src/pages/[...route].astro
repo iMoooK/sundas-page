@@ -1,0 +1,239 @@
+---
+import Question from '../components/Question.astro';
+import {questions} from '../../content/questions.mjs';
+import StoryCosts from '../components/StoryCosts.astro';
+import SeedanceRecovery from '../components/SeedanceRecovery.astro';
+import Shell from '../components/Shell.astro';
+import EvaLink from '../components/EvaLink.astro';
+import Icon from '../components/Icon.astro';
+import Calculator from '../components/Calculator.astro';
+import ModelTable from '../components/ModelTable.astro';
+import WorkedExample from '../components/WorkedExample.astro';
+import { currentSite, topics, pathFor, titleFor, descFor, targetFor, tools } from '../lib/pages.mjs';
+import { translate, fromRow, locales } from '../lib/i18n.mjs';
+import { series, links } from '../lib/catalog.mjs';
+import { data, stories } from '../lib/data.mjs';
+import { notes, scenarios } from '../../content/editorial.mjs';
+import { guides } from '../../content/guides.mjs';
+import { guideDetails, imageVideoRequest } from '../../content/workflows.mjs';
+import { exampleCopy, scenarioDecisions } from '../../content/search-content.mjs';
+
+export function getStaticPaths() {
+  const site=currentSite();
+  const generated=stories.map(story=>({slug:story.slug,type:'story',story,modified:story.modified,kind:story.kind,published:story.published}));
+  const utility=site.locales.length>1?[{slug:'404',key:'notFound',type:'error'}]:[];
+  return site.locales.flatMap(lang=>[...topics(site),...generated,...utility].map(original=>{
+    const translation=original.story?.translations[lang];
+    const page=translation ? {...original,title:translation.title,desc:translation.summary} : original;
+    return {params:{route:pathFor(site,lang,page.slug).slice(1,-1)||undefined},props:{site,lang,page}};
+  }));
+}
+const { site,lang,page } = Astro.props;
+const t=(key)=>translate(lang,key);
+const href=(slug='')=>pathFor(site,lang,slug);
+const title=titleFor(page,site,lang);
+const description=descFor(page,site,lang);
+const date = new Intl.DateTimeFormat(locales[lang][2],{dateStyle:'medium', timeZone:'Asia/Shanghai'}).format(new Date(data.checkedAt));
+const kindModels = (kind)=>data.models.filter(m=>m.kind===kind);
+const picks=Object.entries(series).filter(([,m])=>page.kind ? m.kind===page.kind : true);
+const primary=targetFor(page,data);
+const article = page.story?.translations[lang];
+const storyModel=page.story&&data.models.find(m=>m.id===page.story.modelId);
+const isResolution=page.story?.feature==='resolution';
+const detail=guideDetails[page.guide?.slug];
+const videoGuide=page.guide?.slug==='image-to-video';
+const guideSample=videoGuide?imageVideoRequest:page.guide?.sample;
+const command = page.guide?.path.startsWith('/v1/')
+  ? [
+      'curl --fail-with-body "https://api.eveapis.com'+page.guide.path+'"',
+      '  -H "Authorization: Bearer $EVA_API_KEY"',
+      ...(videoGuide?['  -H "Idempotency-Key: $REQUEST_ID"']:[]),
+      ...(page.guide.slug === 'async-recovery' ? [] : [
+        "  -H 'Content-Type: application/json'",
+        '  --data-binary @request.json',
+      ]),
+    ].join(' '+String.fromCharCode(92)+'\n')
+  : null;
+---
+<Shell site={site} lang={lang} page={page}>
+  {page.type==='error'&&<section class="shell sub-hero"><p>404</p><h1>{t('notFound')}</h1><div class="actions"><a class="button primary" href={href()}>{t('home')}</a></div></section>}
+  {page.type==='studioHome' && <>
+    <section class="studio-stage">
+      <figure class="hero-art">
+        <img src="/media/canyon.webp" alt="" width="1320" height="880" fetchpriority="high"/>
+        <figcaption>{t('illustration')}</figcaption>
+      </figure>
+      <div class="shell studio-stage-content">
+        <div class="hero-copy">
+          <h1>{title}</h1>
+          <p>{description}</p>
+        </div>
+        <div class="studio-stage-links">
+          {['video','image'].map(kind=><a href={href('models/'+kind)}>
+            <Icon name={kind==='video'?'film':'image'} size={21}/>
+            <span><strong>{t(kind)}</strong><small>{kindModels(kind).length} {t('routes')}</small></span>
+            <Icon name="diagonal" size={16}/>
+          </a>)}
+        </div>
+      </div>
+    </section>
+    <section class="shell section studio-index">
+      <div class="section-head"><div><h2>{t('featured')}</h2><p>{t('featuredNote')}</p></div><span class="date-label">{t('checked')} <time datetime={data.checkedAt}>{date}</time></span></div>
+      <div class="studio-index-columns">{['video','image'].map(kind=><div class="studio-model-group">
+        <h3>{t(kind)}</h3>
+        <ul>{picks.filter(([,item])=>item.kind===kind).map(([slug,item])=><li><a href={href('models/'+slug)}><strong>{item.label}</strong><Icon name="diagonal" size={17}/></a></li>)}</ul>
+      </div>)}</div>
+    </section>
+    <section class="shell section studio-workflows">
+      <div class="section-head"><h2>{t('scenarios')}</h2></div>
+      <div class="scenario-grid">{[['comic','ai-comics','storyboard'],['commerce','ecommerce','studio']].map(([kind,slug,image])=><a class="scenario-card" href={href('guides/'+slug)}>
+        <img src={'/media/'+image+'.webp'} alt="" width="720" height="400" loading="lazy"/><div><strong>{t(kind)}</strong><Icon name="diagonal" size={19}/></div>
+      </a>)}</div>
+    </section>
+  </>}
+
+  {page.type==='toolHome' && <>
+    <section class="shell tool-intro">
+      <h1>{title}</h1><p>{description}</p>
+    </section>
+    <section class="shell tool-workspace" id="calculators">
+      <div class="tool-workbench">
+        <h2>{t('videoTool')}</h2>
+        <Calculator site={site} lang={lang} page={{...tools[0],slug:''}} data={data} compact={true}/>
+      </div>
+      <nav class="tool-rail" aria-label={t('tools')}>
+        <h2>{t('tools')}</h2>
+        {tools.map((item,index)=><a href={href(item.slug)} class:list={{'tool-current':index===0}}>
+          <Icon name={item.kind==='video'?'film':item.kind==='image'?'image':'calc'} size={18}/>
+          <span>{t(item.key)}</span>
+        </a>)}
+      </nav>
+    </section>
+  </>}
+
+  {page.type==='docsHome' && <>
+    <section class="shell docs-cover">
+      <div class="docs-cover-copy">
+        <h1>生视频与生图 API<br/>开发实战</h1>
+        <p>{description}</p>
+        <div class="actions"><a class="button primary" href="/guides/image-to-video/">从图生视频开始</a><a class="button secondary" href="/guides/text-to-image/">阅读文生图教程</a></div>
+      </div>
+      <div class="terminal docs-request">
+        <div class="docs-request-heading"><strong>POST</strong><code>/v1/videos</code></div>
+        <pre><code>{JSON.stringify({...imageVideoRequest,prompt:'保持 @图片1 中的商品外观，镜头缓慢向前'},null,2).split('\n').map(line=><span class="request-line">{line}{'\n'}</span>)}</code></pre>
+        <a class="docs-request-link" href="/guides/image-to-video/">查看请求、轮询和结果处理 <Icon name="diagonal" size={17}/></a>
+      </div>
+    </section>
+    <section class="shell section docs-articles">
+      <div class="section-head"><h2>按任务阅读</h2></div>
+      <div class="docs-topic-columns">
+        {['video','image'].map(kind=><section class="docs-topic-list">
+          <h3><a href={href(kind)}><Icon name={kind==='video'?'film':'image'} size={21}/>{t(kind)}接入</a></h3>
+          <ul>{guides.filter(guide=>guide.kind===kind).map(guide=><li><a href={href('guides/'+guide.slug)}>
+            <span><strong>{guide.title}</strong><small>{guide.desc}</small></span><Icon name="diagonal" size={17}/>
+          </a></li>)}</ul>
+        </section>)}
+      </div>
+    </section>
+  </>}
+
+  {['question','catalog','model','compare','scenario','calculator','docIndex','guide','story'].includes(page.type)&&<>
+    <section class:list={['shell sub-hero',{brief:page.type==='calculator'}]}>
+      <div class="breadcrumbs"><a href={href()}>{t('home')}</a><span>›</span><span>{title}</span></div>
+      <h1>{title}</h1>
+      {page.type==='calculator' ? <p>{page.mode==='usage'?t('usageNote'):t(page.mode==='compare'?'sameSpecs':'assumptions')}</p> : <p>{page.type==='model'?fromRow(lang,notes[page.model]):page.type==='scenario'?fromRow(lang,scenarios[page.mode][0]):description}</p>}
+      {!['calculator','story'].includes(page.type)&&<div class="actions"><EvaLink site={site} lang={lang} page={page.slug} url={primary}>{t(page.type==='guide'||page.type==='docIndex'?'docs':page.type==='model'?'showModel':'open')}</EvaLink>{site.type==='studio'&&page.kind&&<a class="button secondary" href={href('compare/'+page.kind)}>{t(page.kind==='video'?'videoCompare':'imageCompare')}</a>}</div>}
+    </section>
+    {page.type==='question'&&<Question {site} {lang} {page} {data}/>}
+    {page.type==='calculator' && <section class="shell inner-section"><Calculator site={site} lang={lang} page={page} data={data}/>{page.mode!=='usage'&&<WorkedExample site={site} lang={lang} page={page} data={data} mode={page.mode}/>}<div class="section-head related"><h2>{t('seeTools')}</h2></div><div class="tool-choices">{tools.filter(x=>x.slug!==page.slug).map(item=><a class="model-tile" href={href(item.slug)}><strong>{t(item.key)}</strong><Icon name="right"/></a>)}</div></section>}
+    {page.type==='catalog'&&<section class="shell inner-section"><div class="section-head"><h2>{t('all')}</h2><span class="date-label">{t('checked')} <time datetime={data.checkedAt}>{date}</time></span></div><ModelTable site={site} lang={lang} page={page} models={kindModels(page.kind)}/></section>}
+    {page.type==='model'&&<section class="shell inner-section">
+      <div class="section-head"><h2>{t('details')}</h2><span class="date-label">{t('checked')} <time datetime={data.checkedAt}>{date}</time></span></div>
+      <p class="intro-copy">{t('limits')}</p>
+      <ModelTable site={site} lang={lang} page={page} models={data.models.filter(model=>series[page.model].match.test(model.id))}/>
+      {page.model==='seedance'&&<>
+        <div class="editorial-detail"><h2>{fromRow(lang,exampleCopy.choose)}</h2><p>{fromRow(lang,exampleCopy.budgetAdvice)}</p></div>
+        <WorkedExample site={site} lang={lang} page={page} data={data} mode="compare"/>
+      </>}
+    </section>}
+    {page.type==='compare'&&<section class="shell inner-section">
+      <div class="reference-list">{picks.map(([slug,item])=><article><h2><a href={href('models/'+slug)}>{item.label}</a></h2><p>{fromRow(lang,notes[item.topic])}</p></article>)}</div>
+      <ModelTable site={site} lang={lang} page={page} models={kindModels(page.kind)}/>
+    </section>}
+    {page.type==='scenario'&&<section class="shell inner-section scenario-story">
+      <div><h2>{t('takeaway')}</h2><p>{fromRow(lang,scenarios[page.mode][1])}</p><p>{t('limits')}</p><div class="actions"><a class="button secondary" href={href('compare/video')}>{t('videoCompare')}</a><a class="button secondary" href={href('compare/image')}>{t('imageCompare')}</a><a class="textlink" href={`https://t2do.cc/${lang}/tools/${page.mode==='comic'?'ai-comic':'ecommerce'}-cost/`}>{t(page.mode==='comic'?'comicTool':'commerceTool')} <Icon name="diagonal" size={15}/></a></div></div>
+      <figure><img src={page.mode==='comic'?'/media/storyboard.webp':'/media/studio.webp'} width="720" height="480" loading="lazy" alt=""/><figcaption>{t('illustration')}</figcaption></figure>
+      <div class="editorial-detail"><h2>{fromRow(lang,exampleCopy.choose)}</h2><p>{fromRow(lang,scenarioDecisions[page.mode])}</p></div>
+    </section>}
+    {page.type==='docIndex'&&<section class="shell inner-section guide-grid">{guides.filter(g=>g.kind===page.kind).map(guide=><a class="guide-card" href={href('guides/'+guide.slug)}><Icon name="code"/><strong>{guide.title}</strong><p>{guide.desc}</p><Icon name="right"/></a>)}</section>}
+    {page.type==='guide'&&<section class="shell inner-section docs-layout">
+      <aside class="docs-sidebar"><strong>相关教程</strong>{guides.map(g=><a href={href('guides/'+g.slug)} aria-current={g.slug===page.guide.slug?'page':undefined}>{g.title}</a>)}</aside>
+      <article class="doc-body">
+        <p class="docs-meta date-label">{site.brand} · <time datetime={page.modified||page.published}>{page.modified||page.published}</time>{page.modified?' 核验':' 发布'}</p>
+        {detail&&<p>{detail.summary}</p>}
+        <h2>操作步骤</h2><ol>{page.guide.steps.map(step=><li>{step}</li>)}</ol><div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.path}</span><button type="button" class="copy-code" data-copy-code>复制示例</button></div><pre><code>{JSON.stringify(guideSample,null,2)}</code></pre><span class="terminal-foot">参数或记录示例 · 按实际线路替换字段与值</span></div>
+        {page.guide.code&&<>
+          <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.codeLabel}</span><button type="button" class="copy-code" data-copy-code>复制代码</button></div><pre><code>{page.guide.code}</code></pre></div>
+          <a class="textlink" href={href('guides/'+page.guide.next)}>{page.guide.nextTitle}</a>
+        </>}
+        {command&&<>
+          <h2>用 cURL 发起请求</h2>
+          <p>{page.guide.slug==='async-recovery'?'把原任务编号替换到网址中，使用创建任务时的密钥。':'把上方参数保存为 request.json，按官方文档填写线路支持的模型 ID 和参数。'}在终端通过环境变量 EVA_API_KEY 提供密钥。</p>
+          {videoGuide&&<p>设置 REQUEST_ID 为该业务任务的唯一幂等键。发起真实生成会按线路计费。</p>}
+          <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>cURL</span><button type="button" class="copy-code" data-copy-code>复制命令</button></div><pre><code>{command}</code></pre></div>
+        </>}
+        {detail?.sections.map(section=><section class="editorial-detail">
+          <h2>{section.title}</h2>
+          {section.body.map(text=><p>{text}</p>)}
+          {section.command&&<div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>查询命令</span><button type="button" class="copy-code" data-copy-code>复制查询命令</button></div><pre><code>{section.command}</code></pre></div>}
+          {section.examples?.map(([label,sample])=><div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{label}</span></div><pre><code>{JSON.stringify(sample,null,2)}</code></pre></div>)}
+        </section>)}
+        {detail&&<section><h2>文档来源</h2><ul>{detail.sources.map(([label,url])=><li><a class="textlink" href={url}>{label}</a></li>)}</ul></section>}
+        <h2>继续接入</h2><p>在 EVA API 核对当前线路、密钥分组和接口参数后，再提交真实任务。</p><div class="actions"><EvaLink site={site} lang={lang} page={page.slug} url={page.guide.target}>{t('docs')}</EvaLink><EvaLink site={site} lang={lang} page={page.slug} url={links.signup} place="registration" class="button secondary">{t('signup')}</EvaLink></div>
+      </article>
+    </section>}
+    {page.type==='story'&&article&&<section class="shell inner-section"><article class="doc-body story-body">
+      {page.story.curated?<div class="story-prose"><SeedanceRecovery paragraphs={article.paragraphs}/></div>:<>
+        {isResolution&&<div class="story-prose"><h2>{t('takeaway')}</h2><ul>{article.choices.map(s=><li>{s}</li>)}</ul></div>}
+        {site.type!=='docs'&&<StoryCosts {site} {lang} {page} model={storyModel}/>}
+        <div class="story-prose">
+        {article.paragraphs.map((text,i)=><>
+          {article.headings?.[i]&&<h2>{article.headings[i]}</h2>}{text.split(/\n+/).map(line=><p>{line}</p>)}
+        </>)}
+        </div>
+        {site.type==='docs'&&<p><a class="textlink" href={href(page.kind)}>{t(page.kind)}接入教程</a></p>}
+      </>}
+      {isResolution&&<div class="actions"><a class="button secondary" href={href('models/seedance')}>Seedance · {t('details')}</a></div>}
+      <div class="actions">
+        <EvaLink {site} {lang} page={page.slug} url={page.story.curated?links.videoReference:storyModel?.url||links.pricing} place="article-end" model={storyModel?.id}>{page.story.curated?'查看 EVA 视频接口文档':t('showModel')}</EvaLink>
+        {site.type==='studio'&&<EvaLink {site} {lang} page={page.slug} url={page.kind==='image'?links.imageDocs:links.videoReference} place="article-docs" class="button secondary">{t('docs')}</EvaLink>}
+      </div>
+    </article></section>}
+  </>}
+  {site.type!=='docs'&&page.type!=='error'&&<section class="shell section"><h2>{t('guides')}</h2><div class="guide-grid">
+  {questions.filter(q=>q.site===site.type&&q.slug!==page.slug).map(q=><a class="guide-card" href={href(q.slug)}><strong>{titleFor(q,site,lang)}</strong><p>{descFor(q,site,lang)}</p></a>)}
+  </div></section>}
+  {page.key==='home'&&stories.length>0&&<section class="shell section"><h2>{t(site.type==='docs'?'allTopics':'guides')}</h2><div class="guide-grid">{stories.slice().reverse().map(s=><a class="guide-card" href={href(s.slug)}><strong>{s.translations[lang].title}</strong><p>{s.translations[lang].summary}</p></a>)}</div></section>}
+  {site.type==='studio'&&<section class="shell method"><h2>{t('method')}</h2><p>{t('methodBody')}</p><EvaLink site={site} lang={lang} page={page.slug} url={links.pricing} place="catalog" class="textlink">{t('open')}</EvaLink></section>}
+</Shell>
+
+<script>
+for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-code]')) {
+  const label=button.textContent;
+  button.addEventListener('click', async()=>{
+    const code=button.closest('.terminal')?.querySelector('code');
+    if(!code?.textContent) return;
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent='已复制';
+    } catch {
+      const range=document.createRange();
+      range.selectNodeContents(code);
+      window.getSelection()?.removeAllRanges();
+      window.getSelection()?.addRange(range);
+      button.textContent='已选中';
+    }
+    setTimeout(()=>{button.textContent=label},1600);
+  });
+}
+</script>

@@ -1,0 +1,39 @@
+---
+import { MAX_AGE_MS } from '../lib/pricing.mjs';
+import { workedExample } from '../lib/worked-examples.mjs';
+import { fromRow, translate, locales } from '../lib/i18n.mjs';
+import { exampleCopy } from '../../content/search-content.mjs';
+import EvaLink from './EvaLink.astro';
+const {site,lang,page,data,mode}=Astro.props;
+const example=workedExample(mode,data);
+const t=(key)=>translate(lang,key);
+const copy=(key)=>fromRow(lang,exampleCopy[key]);
+const money=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:4});
+const localNumber=new Intl.NumberFormat(locales[lang][2]);
+const date=example?new Intl.DateTimeFormat(locales[lang][2],{dateStyle:'medium',timeZone:'Asia/Shanghai'}).format(new Date(example.checkedAt)):'';
+const price=(amount)=>money.format(amount);
+---
+<section data-quote-expiry={example?Math.min(...example.rows.map(row=>Date.parse(row.model.checkedAt)))+MAX_AGE_MS:undefined} data-expired={t("unavailable")} class="worked-example" aria-labelledby="example-heading">
+  <h2 id="example-heading">{exampleCopy[mode]?copy(mode):copy('caseTitle')}</h2>
+  {example ? <>
+    <p>{copy('exampleNote')}</p>
+    <div class="models-table"><table>
+      <thead><tr><th scope="col">{t('model')}</th><th scope="col">{copy('formula')}</th><th scope="col">{t('estimate')}</th><th scope="col">EVA API</th></tr></thead>
+      <tbody>
+      {example.rows.map(row=><tr>
+        <th scope="row">{row.model.name} <small>{row.size.toUpperCase()}</small></th>
+        <td>{localNumber.format(row.count)} × {row.seconds&&<>{localNumber.format(row.seconds)} s × </>}{price(row.rate)}</td>
+        <td><strong>{price(row.total)}</strong></td>
+        <td><EvaLink site={site} lang={lang} page={page.slug} url={row.model.url} model={row.model.id} place="worked-example" class="textlink">{copy('sourcePrice')}</EvaLink></td>
+      </tr>)}
+      </tbody>
+      {example.total!==null&&<tfoot><tr><th scope="row" colspan="2">{t('total')}</th><td><strong>{price(example.total)}</strong></td><td></td></tr></tfoot>}
+    </table></div>
+    <p class="date-label">{copy('verified')} <time datetime={example.checkedAt}>{date}</time></p>
+  </>:<p>{t('unavailable')}</p>}
+</section>
+<script>
+for(const section of document.querySelectorAll<HTMLElement>('section[data-quote-expiry]')){
+  if(Number(section.dataset.quoteExpiry)<Date.now()) section.textContent=section.dataset.expired || '—';
+}
+</script>

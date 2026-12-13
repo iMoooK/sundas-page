@@ -1,0 +1,100 @@
+{
+  "en": {
+    "headings": [
+      "Start with one action, not camera moves",
+      "Pause at the start, middle, and end",
+      "Cup handle warped: what to change first?",
+      "When is it worth switching to 1080P?"
+    ],
+    "paragraphs": [
+      "Suppose you are making a short video for a coffee shop to introduce a new product, and you want people to see the freshly brewed coffee steaming. For the first version, choose 720P and set the duration to six seconds. You can try this description directly: “A white porcelain cup sits on a wooden table, handle facing right. The camera is fixed, and only one wisp of steam rises slowly.”",
+      "First, don't stare at sharpness. Pause three times to see whether the rim of the cup changes shape and whether the handle stays on the right. Then play it again from the start and notice whether the steam rises continuously or suddenly disappears and reappears. Looking only at the first frame makes it easy to miss later problems.",
+      "If the original description says “the camera circles the cup,” first change only that sentence to “the camera is fixed,” keeping the original resolution and duration. Generate another version and compare the middle frame of both. A higher resolution cannot guarantee that a half-missing cup handle will be restored.",
+      "If the cup does not warp from start to finish and only the small text on the cup looks blurry, then try 1080P. Put both versions on a phone screen that customers will actually use and play them at the same size. If you cannot see a difference, keep the original version; when the shop name must be accurate, overlay the original logo during editing."
+    ]
+  },
+  "zh-cn": {
+    "headings": [
+      "先拍一个动作，别急着推镜头",
+      "把视频停在开头、中间和结尾",
+      "杯把变形了，先改哪里？",
+      "什么时候值得换成 1080P？"
+    ],
+    "paragraphs": [
+      "假设你要给咖啡店做一条新品短片，想让人看到刚冲好的咖啡在冒热气。第一版选 720P，时长设为六秒。可以直接试这句描述：“白瓷杯放在木桌上，杯把朝右。镜头固定，只有一缕热气缓慢上升。”",
+      "先别盯着清晰度。暂停三次，看看杯口的形状有没有变、杯把是不是一直在右边。再从头播放一次，注意热气是连续往上飘，还是突然消失又冒出来。只看第一帧，很容易漏掉后面的问题。",
+      "假如原来的描述里写了“镜头绕着杯子转”，先只把这句话换成“镜头固定”，保留原来的分辨率和时长。再生成一版，比较两版中间那一帧。提高分辨率不能保证把缺了一半的杯把补回来。",
+      "如果杯子从头到尾都没变形，只有杯身的小字发虚，再试 1080P。把两版放到顾客实际会看的手机屏幕上，按相同大小播放。看不出差别就留用原版；店名必须准确时，用原始标志在剪辑时叠加。"
+    ]
+  },
+  "fr": {
+    "headings": [
+      "Filmez d'abord un mouvement, ne précipitez pas le travelling",
+      "Arrêtez la vidéo au début, au milieu et à la fin",
+      "L'anse est déformée : que changer en premier ?",
+      "Quand vaut-il la peine de passer au 1080P ?"
+    ],
+    "paragraphs": [
+      "Supposez que vous prépariez une petite vidéo pour une boutique de café et que vous vouliez montrer la vapeur qui s'échappe d'un café fraîchement préparé. Pour la première version, choisissez le 720P et réglez la durée sur six secondes. Vous pouvez essayer cette description : « Une tasse en porcelaine blanche posée sur une table en bois, anse vers la droite. Caméra fixe, seule une volute de vapeur monte lentement. »",
+      "Ne regardez pas d'abord la netteté. Mettez trois fois en pause pour vérifier la forme du bord de la tasse et si l'anse reste bien à droite. Relisez ensuite la vidéo depuis le début en observant si la vapeur monte de façon continue ou si elle disparaît puis réapparaît soudainement. En regardant seulement la première image, on rate facilement les problèmes qui arrivent ensuite.",
+      "Si votre description initiale indiquait « la caméra tourne autour de la tasse », remplacez d'abord cette phrase par « caméra fixe », en gardant la résolution et la durée d'origine. Générez une nouvelle version et comparez l'image du milieu des deux versions. Une résolution plus élevée ne garantit pas de retrouver une anse à moitié manquante.",
+      "Si la tasse ne se déforme pas d'un bout à l'autre et que seuls les petits caractères sur le corps de la tasse sont flous, essayez le 1080P. Affichez les deux versions sur le téléphone que les clients utiliseront réellement, à la même taille. Si vous ne voyez pas de différence, gardez la version d'origine ; si le nom de la boutique doit être exact, superposez le logo d'origine au montage."
+    ]
+  },
+  "ru": {
+    "headings": [
+      "Сначала один жест, не спешите с движением камеры",
+      "Остановите видео в начале, середине и конце",
+      "Ручка чашки деформировалась — что менять первым?",
+      "Когда стоит перейти на 1080P?"
+    ],
+    "paragraphs": [
+      "Представьте, что вы делаете для кофейни короткий ролик о новинке и хотите показать, как только что заваренный кофе выпускает пар. Для первой версии выберите 720P и длительность шесть секунд. Можно сразу попробовать такое описание: «Белая фарфоровая чашка стоит на деревянном столе, ручка направлена вправо. Камера неподвижна, только одна струйка пара медленно поднимается».",
+      "Сначала не смотрите на чёткость. Поставьте на паузу три раза и проверьте, не изменилась ли форма края чашки и остаётся ли ручка справа. Затем проиграйте с начала и обратите внимание, поднимается ли пар непрерывно или внезапно исчезает и появляется снова. Если смотреть только на первый кадр, легко пропустить проблемы дальше.",
+      "Если в исходном описании было «камера облетает чашку», сначала замените только эту фразу на «камера неподвижна», сохранив прежнее разрешение и длительность. Сгенерируйте ещё одну версию и сравните средний кадр в обеих версиях. Повышение разрешения не гарантирует, что недостающую половину ручки удастся восстановить.",
+      "Если чашка от начала до конца не деформировалась, а мелкий текст на ней расплывается, попробуйте 1080P. Покажите обе версии на экране телефона, на котором покупатели действительно будут смотреть, и воспроизведите их в одинаковом размере. Если разницы не видно, оставьте исходную версию; если название кофейни должно быть точным, наложите оригинальный логотип при монтаже."
+    ]
+  },
+  "ja": {
+    "headings": [
+      "まずは一つの動作を撮り、カメラを動かすのは急がない",
+      "動画を最初・中間・最後で止める",
+      "取っ手が変形したら、まずどこを直す？",
+      "いつ1080Pに切り替える価値がある？"
+    ],
+    "paragraphs": [
+      "コーヒー店の新商品ショート動画で、淹れたてのコーヒーから湯気が立つ様子を見せたいとします。最初の版は720P、長さは六秒にします。次の説明文をそのまま試せます。「白い磁器のカップを木のテーブルに置き、取っ手は右向き。カメラは固定し、一筋の湯気だけがゆっくり上がる。」",
+      "まずは解像度を気にせず、三回一時停止して、カップの縁の形が変わっていないか、取っ手がずっと右にあるかを見ます。そのあと最初から再生し、湯気が途切れずに上がるのか、急に消えてまた出るのかに注目します。最初のフレームだけ見ると、後半の問題を見逃しやすいです。",
+      "元の説明文に「カメラがカップの周りを回る」と書いてあるなら、まずその一文だけを「カメラは固定」に変え、解像度と長さはそのままにします。もう一版生成して、二つの版の中間フレームを比べます。解像度を上げても、半分欠けた取っ手が補われる保証はありません。",
+      "カップが最初から最後まで変形せず、カップの小さな文字だけがぼやけるなら、1080Pを試します。二つの版を、客が実際に見るスマートフォンの画面で同じ大きさにして再生します。違いが分からなければ元の版を使い、店名を正確に見せる必要があるときは、元のロゴを編集時に重ねます。"
+    ]
+  },
+  "vi": {
+    "headings": [
+      "Quay một động tác trước, đừng vội đẩy máy",
+      "Dừng video ở đầu, giữa và cuối",
+      "Tay cốc bị biến dạng, sửa ở đâu trước?",
+      "Khi nào đáng đổi sang 1080P?"
+    ],
+    "paragraphs": [
+      "Giả sử bạn làm một đoạn phim ngắn cho món mới của quán cà phê, muốn khách thấy ly cà phê vừa pha đang bốc khói. Bản đầu chọn 720P, thời lượng đặt sáu giây. Có thể thử ngay mô tả này: “Cốc sứ trắng đặt trên bàn gỗ, tay cầm hướng sang phải. Máy cố định, chỉ có một làn hơi nước bay lên chậm rãi.”",
+      "Trước hết đừng chỉ nhìn độ nét. Tạm dừng ba lần, xem miệng cốc có bị đổi hình dạng không và tay cầm có luôn ở bên phải không. Rồi phát lại từ đầu, chú ý hơi nước bay lên liên tục hay đột nhiên biến mất rồi lại xuất hiện. Chỉ xem khung hình đầu rất dễ bỏ sót vấn đề về sau.",
+      "Nếu mô tả ban đầu có câu “máy quay quanh cốc”, trước tiên chỉ đổi câu đó thành “máy cố định”, giữ nguyên độ phân giải và thời lượng. Tạo thêm một bản nữa, so sánh khung hình ở giữa của hai bản. Tăng độ phân giải không bảo đảm khôi phục được tay cầm bị thiếu mất một nửa.",
+      "Nếu cốc không bị biến dạng từ đầu đến cuối, chỉ có dòng chữ nhỏ trên thân cốc bị mờ, hãy thử 1080P. Đặt hai bản lên màn hình điện thoại mà khách thực sự sẽ xem, phát với cùng kích thước. Không thấy khác biệt thì giữ bản cũ; khi tên quán phải chính xác, hãy chèn logo gốc khi dựng phim."
+    ]
+  },
+  "zh-tw": {
+    "headings": [
+      "先拍一個動作，別急著推鏡頭",
+      "把影片停在開頭、中間和結尾",
+      "杯把變形了，先改哪裡？",
+      "什麼時候值得換成 1080P？"
+    ],
+    "paragraphs": [
+      "假設你要給咖啡店做一條新品短片，想讓人看到剛沖好的咖啡在冒熱氣。第一版選 720P，時長設為六秒。可以直接試這句描述：「白瓷杯放在木桌上，杯把朝右。鏡頭固定，只有一縷熱氣緩慢上升。」",
+      "先別盯著清晰度。暫停三次，看看杯口的形狀有沒有變、杯把是不是一直在右邊。再從頭播放一次，注意熱氣是連續往上飄，還是突然消失又冒出來。只看第一幀，很容易漏掉後面的問題。",
+      "假如原來的描述裡寫了「鏡頭繞著杯子轉」，先只把這句話換成「鏡頭固定」，保留原來的解析度和時長。再生成一版，比較兩版中間那一幀。提高解析度不能保證把缺了一半的杯把補回來。",
+      "如果杯子從頭到尾都沒變形，只有杯身的小字發虛，再試 1080P。把兩版放到顧客實際會看的手機螢幕上，按相同大小播放。看不出差別就留用原版；店名必須準確時，用原始標誌在剪輯時疊加。"
+    ]
+  }
+}

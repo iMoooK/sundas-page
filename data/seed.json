@@ -1,0 +1,2024 @@
+{
+  "checkedAt": "2026-12-12T05:54:18.894Z",
+  "schema": 1,
+  "currency": "CNY",
+  "models": [
+    {
+      "id": "doubao-seedance-2-5-flash-261115",
+      "kind": "video",
+      "name": "doubao-seedance-2-5-flash-261115",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/doubao-seedance-2-5-flash-261115",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gemini-2.5-flash-image",
+      "kind": "image",
+      "name": "Gemini 2.5 Flash Image",
+      "vendor": "Google",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gemini-2.5-flash-image",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gemini-3-pro-image",
+      "kind": "image",
+      "name": "Nano Banana Pro",
+      "vendor": "Google",
+      "sizes": [
+        "1K",
+        "2K",
+        "4K"
+      ],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gemini-3-pro-image",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "sizes": [
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "maxRefs": 14,
+        "maxBatch": 1,
+        "tiers": [
+          {
+            "size": "1K",
+            "rate": 0.144,
+            "input": 0
+          },
+          {
+            "size": "2K",
+            "rate": 0.144,
+            "input": 0
+          },
+          {
+            "size": "4K",
+            "rate": 0.144,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gemini-3.1-flash-image",
+      "kind": "image",
+      "name": "Nano Banana 2",
+      "vendor": "Google",
+      "sizes": [
+        "1K",
+        "2K",
+        "4K"
+      ],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gemini-3.1-flash-image",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "sizes": [
+          "512",
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "maxRefs": 14,
+        "maxBatch": 1,
+        "tiers": [
+          {
+            "size": "512",
+            "rate": 0.12,
+            "input": 0
+          },
+          {
+            "size": "1K",
+            "rate": 0.12,
+            "input": 0
+          },
+          {
+            "size": "2K",
+            "rate": 0.12,
+            "input": 0
+          },
+          {
+            "size": "4K",
+            "rate": 0.12,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gemini-3.1-flash-lite-image",
+      "kind": "image",
+      "name": "Nano Banana Lite",
+      "vendor": "Google",
+      "sizes": [
+        "1K"
+      ],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gemini-3.1-flash-lite-image",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "sizes": [
+          "512",
+          "1K"
+        ],
+        "maxRefs": 14,
+        "maxBatch": 1,
+        "tiers": [
+          {
+            "size": "512",
+            "rate": 0.072,
+            "input": 0
+          },
+          {
+            "size": "1K",
+            "rate": 0.072,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gemini-nano-banana-2.1",
+      "kind": "image",
+      "name": "Nano Banana 2.1",
+      "vendor": "Google",
+      "sizes": [
+        "1K",
+        "2K",
+        "4K"
+      ],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gemini-nano-banana-2.1",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "sizes": [
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "maxRefs": 14,
+        "maxBatch": 1,
+        "tiers": [
+          {
+            "size": "1K",
+            "rate": 0.12,
+            "input": 0
+          },
+          {
+            "size": "2K",
+            "rate": 0.12,
+            "input": 0
+          },
+          {
+            "size": "4K",
+            "rate": 0.12,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gemini-nano-banana-3",
+      "kind": "image",
+      "name": "Nano Banana 3",
+      "vendor": "Google",
+      "sizes": [
+        "1K",
+        "2K",
+        "4K",
+        "8K"
+      ],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gemini-nano-banana-3",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "maxRefs": 14,
+        "maxBatch": 1,
+        "tiers": [
+          {
+            "size": "1K",
+            "rate": 0.12,
+            "input": 0
+          },
+          {
+            "size": "2K",
+            "rate": 0.12,
+            "input": 0
+          },
+          {
+            "size": "4K",
+            "rate": 0.12,
+            "input": 0
+          },
+          {
+            "size": "8K",
+            "rate": 0.18,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gemini-omni-1.2-flash",
+      "kind": "video",
+      "name": "Gemini Omni 1.2 Flash",
+      "vendor": "Google",
+      "sizes": [
+        "360P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        3,
+        15
+      ],
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gemini-omni-1.2-flash",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "360p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "min": 3,
+        "max": 15,
+        "reference": "included",
+        "unit": "request",
+        "tiers": [
+          {
+            "size": "360p",
+            "rate": 1,
+            "input": 0,
+            "meter": "videos"
+          },
+          {
+            "size": "720p",
+            "rate": 1,
+            "input": 0,
+            "meter": "videos"
+          },
+          {
+            "size": "1080p",
+            "rate": 1,
+            "input": 0,
+            "meter": "videos"
+          },
+          {
+            "size": "4k",
+            "rate": 1.5,
+            "input": 0,
+            "meter": "videos"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gpt-image-2",
+      "kind": "image",
+      "name": "gpt-image-2",
+      "vendor": "OpenAI",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gpt-image-2",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "maxRefs": 0,
+        "maxBatch": 10,
+        "tiers": [
+          {
+            "size": "≤1536 px",
+            "rate": 0.03,
+            "input": 0
+          },
+          {
+            "size": "1537–2048 px",
+            "rate": 0.033,
+            "input": 0
+          },
+          {
+            "size": ">2048 px",
+            "rate": 0.0375,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gpt-image-2-fast",
+      "kind": "image",
+      "name": "gpt-image-2-fast",
+      "vendor": "OpenAI",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gpt-image-2-fast",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "sizes": [
+          "1024x1024",
+          "1536x1024",
+          "1024x1536"
+        ],
+        "maxRefs": 0,
+        "maxBatch": 10,
+        "tiers": [
+          {
+            "size": "1024x1024",
+            "rate": 0.08,
+            "input": 0
+          },
+          {
+            "size": "1536x1024",
+            "rate": 0.08,
+            "input": 0
+          },
+          {
+            "size": "1024x1536",
+            "rate": 0.08,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gpt-image-2.5",
+      "kind": "image",
+      "name": "gpt-image-2.5",
+      "vendor": "OpenAI",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gpt-image-2.5",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "maxRefs": 0,
+        "maxBatch": 10,
+        "tiers": [
+          {
+            "size": "≤1536 px",
+            "rate": 0.03,
+            "input": 0
+          },
+          {
+            "size": "1537–2048 px",
+            "rate": 0.033,
+            "input": 0
+          },
+          {
+            "size": ">2048 px",
+            "rate": 0.0375,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gpt-image-2.5-flare",
+      "kind": "image",
+      "name": "gpt-image-2.5-flare",
+      "vendor": "OpenAI",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gpt-image-2.5-flare",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "maxRefs": 0,
+        "maxBatch": 10,
+        "tiers": [
+          {
+            "size": "≤1536 px",
+            "rate": 0.03,
+            "input": 0
+          },
+          {
+            "size": "1537–2048 px",
+            "rate": 0.033,
+            "input": 0
+          },
+          {
+            "size": ">2048 px",
+            "rate": 0.0375,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gpt-image-2.5-sunburst",
+      "kind": "image",
+      "name": "gpt-image-2.5-sunburst",
+      "vendor": "OpenAI",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gpt-image-2.5-sunburst",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "maxRefs": 0,
+        "maxBatch": 10,
+        "tiers": [
+          {
+            "size": "≤1536 px",
+            "rate": 0.03,
+            "input": 0
+          },
+          {
+            "size": "1537–2048 px",
+            "rate": 0.033,
+            "input": 0
+          },
+          {
+            "size": ">2048 px",
+            "rate": 0.0375,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gpt-image-2.6",
+      "kind": "image",
+      "name": "gpt-image-2.6",
+      "vendor": "OpenAI",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gpt-image-2.6",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "maxRefs": 0,
+        "maxBatch": 10,
+        "tiers": [
+          {
+            "size": "≤1536 px",
+            "rate": 0.03,
+            "input": 0
+          },
+          {
+            "size": "1537–2048 px",
+            "rate": 0.033,
+            "input": 0
+          },
+          {
+            "size": ">2048 px",
+            "rate": 0.0375,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gpt-image-2.6-flare",
+      "kind": "image",
+      "name": "gpt-image-2.6-flare",
+      "vendor": "OpenAI",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gpt-image-2.6-flare",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "maxRefs": 0,
+        "maxBatch": 10,
+        "tiers": [
+          {
+            "size": "≤1536 px",
+            "rate": 0.03,
+            "input": 0
+          },
+          {
+            "size": "1537–2048 px",
+            "rate": 0.033,
+            "input": 0
+          },
+          {
+            "size": ">2048 px",
+            "rate": 0.0375,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "gpt-image-2.6-sunburst",
+      "kind": "image",
+      "name": "gpt-image-2.6-sunburst",
+      "vendor": "OpenAI",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/gpt-image-2.6-sunburst",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "maxRefs": 0,
+        "maxBatch": 10,
+        "tiers": [
+          {
+            "size": "≤1536 px",
+            "rate": 0.03,
+            "input": 0
+          },
+          {
+            "size": "1537–2048 px",
+            "rate": 0.033,
+            "input": 0
+          },
+          {
+            "size": ">2048 px",
+            "rate": 0.0375,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "h3-video",
+      "kind": "video",
+      "name": "h3-video",
+      "vendor": "MiniMax",
+      "sizes": [
+        "480P",
+        "720P",
+        "768P",
+        "960P",
+        "1080P"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/h3-video",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "480p",
+          "720p",
+          "768p",
+          "960p",
+          "1080p"
+        ],
+        "min": 4,
+        "max": 30,
+        "reference": "disabled",
+        "unit": "second",
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 0.036,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "720p",
+            "rate": 0.084,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "768p",
+            "rate": 0.084,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "960p",
+            "rate": 0.18,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "1080p",
+            "rate": 0.204,
+            "input": 0,
+            "meter": "seconds"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "h3-video-flex",
+      "kind": "video",
+      "name": "h3-video-flex",
+      "vendor": "MiniMax",
+      "sizes": [
+        "480P",
+        "720P",
+        "768P",
+        "960P",
+        "1080P"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/h3-video-flex",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "h3-video-frames",
+      "kind": "video",
+      "name": "h3-video-frames",
+      "vendor": "MiniMax",
+      "sizes": [
+        "480P",
+        "720P",
+        "768P",
+        "960P",
+        "1080P"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/h3-video-frames",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "h3-video-full",
+      "kind": "video",
+      "name": "h3-video-full",
+      "vendor": "MiniMax",
+      "sizes": [
+        "480P",
+        "608P",
+        "768P",
+        "1088P"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/h3-video-full",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "h3-video-prism",
+      "kind": "video",
+      "name": "h3-video-prism",
+      "vendor": "MiniMax",
+      "sizes": [
+        "480P",
+        "720P",
+        "768P",
+        "960P",
+        "1080P"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/h3-video-prism",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "happywan",
+      "kind": "video",
+      "name": "HappyWan",
+      "vendor": "阿里巴巴",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P"
+      ],
+      "duration": [
+        4,
+        45
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/happywan",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "min": 4,
+        "max": 45,
+        "reference": "seconds",
+        "unit": "second",
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 0.14,
+            "input": 0.14,
+            "meter": "seconds"
+          },
+          {
+            "size": "720p",
+            "rate": 0.25,
+            "input": 0.25,
+            "meter": "seconds"
+          },
+          {
+            "size": "1080p",
+            "rate": 0.44,
+            "input": 0.44,
+            "meter": "seconds"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "happywan-nv",
+      "kind": "video",
+      "name": "HappyWan NV",
+      "vendor": "阿里巴巴",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P"
+      ],
+      "duration": [
+        5,
+        30
+      ],
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/happywan-nv",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "happywan-prime",
+      "kind": "video",
+      "name": "HappyWan Prime",
+      "vendor": "阿里巴巴",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P"
+      ],
+      "duration": [
+        4,
+        45
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/happywan-prime",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "happywan-request",
+      "kind": "video",
+      "name": "HappyWan",
+      "vendor": "阿里巴巴",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P"
+      ],
+      "duration": [
+        4,
+        45
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/happywan-request",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "min": 4,
+        "max": 45,
+        "reference": "seconds",
+        "unit": "request",
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 4,
+            "input": 0.14,
+            "meter": "videos"
+          },
+          {
+            "size": "720p",
+            "rate": 8,
+            "input": 0.25,
+            "meter": "videos"
+          },
+          {
+            "size": "1080p",
+            "rate": 15,
+            "input": 0.44,
+            "meter": "videos"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "midjourney",
+      "kind": "image",
+      "name": "Midjourney V8.2",
+      "vendor": "Midjourney",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/midjourney",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "image",
+        "unit": "image",
+        "maxRefs": 4,
+        "maxBatch": 1,
+        "outputsPerRequest": 4,
+        "tiers": [
+          {
+            "size": "1K",
+            "rate": 0.3,
+            "input": 0
+          },
+          {
+            "size": "2K",
+            "rate": 0.3,
+            "input": 0
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "midjourney-fast",
+      "kind": "image",
+      "name": "Midjourney V8.2",
+      "vendor": "Midjourney",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/midjourney-fast",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "midjourney-turbo",
+      "kind": "image",
+      "name": "Midjourney V8.2",
+      "vendor": "Midjourney",
+      "sizes": [],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/midjourney-turbo",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-cn-token-480p",
+      "kind": "video",
+      "name": "Seedance 2.0",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-cn-token-480p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-cn-token-720p-1080p",
+      "kind": "video",
+      "name": "Seedance 2.0",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-cn-token-720p-1080p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-fast-cn-token-480p",
+      "kind": "video",
+      "name": "Seedance 2.0 Fast",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-fast-cn-token-480p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-fast-cn-token-720p",
+      "kind": "video",
+      "name": "Seedance 2.0 Fast",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-fast-cn-token-720p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-fast-second-line-l",
+      "kind": "video",
+      "name": "Seedance 2.0 Fast",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P"
+      ],
+      "duration": [
+        5,
+        15
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-fast-second-line-l",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "480p",
+          "720p"
+        ],
+        "min": 5,
+        "max": 15,
+        "reference": "included",
+        "unit": "second",
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 0.11,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "720p",
+            "rate": 0.15,
+            "input": 0,
+            "meter": "seconds"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-fast-second-line-v",
+      "kind": "video",
+      "name": "Seedance 2.0 Fast",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P"
+      ],
+      "duration": [
+        4,
+        15
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-fast-second-line-v",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-fast-token-720p",
+      "kind": "video",
+      "name": "Seedance 2.0 Fast",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-fast-token-720p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-mini-cn-token-480p",
+      "kind": "video",
+      "name": "Seedance 2.0 Mini",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-mini-cn-token-480p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-mini-cn-token-720p",
+      "kind": "video",
+      "name": "Seedance 2.0 Mini",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-mini-cn-token-720p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-mini-second-line-l",
+      "kind": "video",
+      "name": "Seedance 2.0 Mini",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P"
+      ],
+      "duration": [
+        5,
+        15
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-mini-second-line-l",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "480p",
+          "720p"
+        ],
+        "min": 5,
+        "max": 15,
+        "reference": "included",
+        "unit": "second",
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 0.06,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "720p",
+            "rate": 0.12,
+            "input": 0,
+            "meter": "seconds"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-mini-second-line-v",
+      "kind": "video",
+      "name": "Seedance 2.0 Mini",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P"
+      ],
+      "duration": [
+        4,
+        15
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-mini-second-line-v",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-mini-token-720p",
+      "kind": "video",
+      "name": "Seedance 2.0 Mini",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-mini-token-720p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-second-line-l",
+      "kind": "video",
+      "name": "Seedance 2.0",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        5,
+        15
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-second-line-l",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "min": 5,
+        "max": 15,
+        "reference": "included",
+        "referenceSizes": [
+          "480p",
+          "720p"
+        ],
+        "unit": "second",
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 0.143,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "720p",
+            "rate": 0.26,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "1080p",
+            "rate": 0.85,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "4k",
+            "rate": 1.7,
+            "input": 0,
+            "meter": "seconds"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-second-line-v",
+      "kind": "video",
+      "name": "Seedance 2.0",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        4,
+        15
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-second-line-v",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-0-token-720p-1080p",
+      "kind": "video",
+      "name": "Seedance 2.0",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-0-token-720p-1080p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-cn-token-480p",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-cn-token-480p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-cn-token-720p-1080p",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-cn-token-720p-1080p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-flash-second-line-j",
+      "kind": "video",
+      "name": "Seedance 2.5 Flash",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "360P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-flash-second-line-j",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-flash-second-line-l",
+      "kind": "video",
+      "name": "Seedance 2.5 Flash",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "360P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-flash-second-line-l",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "480p",
+          "720p"
+        ],
+        "min": 4,
+        "max": 30,
+        "reference": "included",
+        "unit": "second",
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 0.145,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "720p",
+            "rate": 0.26,
+            "input": 0,
+            "meter": "seconds"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-flash-second-line-v",
+      "kind": "video",
+      "name": "Seedance 2.5 Flash",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "360P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-flash-second-line-v",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-request-line-a",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "720P",
+        "1080P",
+        "2K",
+        "4K",
+        "480P"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-request-line-a",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "720p"
+        ],
+        "min": 4,
+        "max": 30,
+        "reference": "included",
+        "unit": "request",
+        "tiers": [
+          {
+            "size": "720p",
+            "rate": 5.2,
+            "input": 0,
+            "meter": "videos"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-request-line-b",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-request-line-b",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-request-line-p",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "4K"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-request-line-p",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-request-line-u",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "720P",
+        "1080P",
+        "2K",
+        "4K",
+        "480P"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-request-line-u",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-second-line-cc",
+      "kind": "video",
+      "name": "seedance-2-5-second-line-cc",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K",
+        "360P"
+      ],
+      "duration": [
+        5,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-second-line-cc",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-second-line-j",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-second-line-j",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "min": 4,
+        "max": 30,
+        "reference": "seconds",
+        "unit": "second",
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 0.26,
+            "input": 0.26,
+            "meter": "seconds"
+          },
+          {
+            "size": "720p",
+            "rate": 0.47,
+            "input": 0.47,
+            "meter": "seconds"
+          },
+          {
+            "size": "1080p",
+            "rate": 1.4,
+            "input": 1.4,
+            "meter": "seconds"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-second-line-l",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-second-line-l",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "min": 4,
+        "max": 30,
+        "reference": "included",
+        "referenceSizes": [
+          "480p",
+          "720p"
+        ],
+        "unit": "second",
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 0.26,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "720p",
+            "rate": 0.46,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "1080p",
+            "rate": 0.95,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "4k",
+            "rate": 2,
+            "input": 0,
+            "meter": "seconds"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-second-line-u",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-second-line-u",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-second-line-v",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-second-line-v",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "sizes": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "min": 4,
+        "max": 30,
+        "reference": "tier",
+        "unit": "second",
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 0.27,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "720p",
+            "rate": 0.33,
+            "input": 0,
+            "meter": "seconds"
+          },
+          {
+            "size": "1080p",
+            "rate": 0.79,
+            "input": 0,
+            "refRate": 1.29,
+            "meter": "seconds"
+          },
+          {
+            "size": "4k",
+            "rate": 2.17,
+            "input": 0,
+            "refRate": 3.5,
+            "meter": "seconds"
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-second-line-w",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": [
+        4,
+        30
+      ],
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-second-line-w",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedance-2-5-token-720p-1080p",
+      "kind": "video",
+      "name": "Seedance 2.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "480P",
+        "720P",
+        "1080P",
+        "4K"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/seedance-2-5-token-720p-1080p",
+      "direct": true,
+      "group": null,
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedream-5.0-pro",
+      "kind": "image",
+      "name": "Seedream 5.0 Pro",
+      "vendor": "字节跳动",
+      "sizes": [
+        "1K",
+        "2K"
+      ],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/seedream-5.0-pro",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "seedream-5.5",
+      "kind": "image",
+      "name": "Seedream 5.5",
+      "vendor": "字节跳动",
+      "sizes": [
+        "1K",
+        "2K"
+      ],
+      "duration": null,
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/seedream-5.5",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "veo3.1-fast",
+      "kind": "video",
+      "name": "Veo 3.1 Fast",
+      "vendor": "Google",
+      "sizes": [
+        "480P",
+        "720P",
+        "768P",
+        "1080P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/veo3.1-fast",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "unit": "request",
+        "reference": "disabled",
+        "sizes": [
+          "720p",
+          "1080p"
+        ],
+        "fixedDuration": true,
+        "tiers": [
+          {
+            "size": "720p",
+            "rate": 0.6
+          },
+          {
+            "size": "1080p",
+            "rate": 0.6
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "veo3.1-lite",
+      "kind": "video",
+      "name": "Veo 3.1 Lite",
+      "vendor": "Google",
+      "sizes": [
+        "480P",
+        "720P",
+        "768P",
+        "1080P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/veo3.1-lite",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "unit": "request",
+        "reference": "disabled",
+        "sizes": [
+          "720p",
+          "1080p"
+        ],
+        "fixedDuration": true,
+        "tiers": [
+          {
+            "size": "720p",
+            "rate": 0.6
+          },
+          {
+            "size": "1080p",
+            "rate": 0.6
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "veo3.1-lite-hd",
+      "kind": "video",
+      "name": "Veo 3.1 Lite HD",
+      "vendor": "Google",
+      "sizes": [
+        "480P",
+        "720P",
+        "768P",
+        "1080P"
+      ],
+      "duration": null,
+      "preview": true,
+      "url": "https://www.eveapis.com/pricing/veo3.1-lite-hd",
+      "direct": true,
+      "group": "default",
+      "rule": null,
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    },
+    {
+      "id": "viduq4-preview",
+      "kind": "video",
+      "name": "Vidu Q4",
+      "vendor": "Vidu",
+      "sizes": [
+        "360P",
+        "540P",
+        "720P",
+        "1080P",
+        "2K",
+        "4K",
+        "480P"
+      ],
+      "duration": [
+        2,
+        16
+      ],
+      "preview": false,
+      "url": "https://www.eveapis.com/pricing/viduq4-preview",
+      "direct": true,
+      "group": "default",
+      "rule": {
+        "kind": "video",
+        "unit": "request",
+        "reference": "disabled",
+        "sizes": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "min": 2,
+        "max": 16,
+        "tiers": [
+          {
+            "size": "480p",
+            "rate": 1
+          },
+          {
+            "size": "720p",
+            "rate": 1
+          },
+          {
+            "size": "1080p",
+            "rate": 1
+          }
+        ]
+      },
+      "checkedAt": "2026-12-12T05:54:18.894Z"
+    }
+  ]
+}

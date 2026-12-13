@@ -1,0 +1,195 @@
+---
+import { translate, locales } from '../lib/i18n.mjs';
+import { links, trackedLink } from '../lib/catalog.mjs';
+import EvaLink from './EvaLink.astro';
+import Icon from './Icon.astro';
+import CostBenchmarks from './CostBenchmarks.astro';
+const {site,lang,page,data,compact=false} = Astro.props;
+const t = key=>translate(lang,key);
+const mode = page.mode;
+const project = ['comic','commerce'].includes(mode);
+const selectSets = mode==='usage'?[]:project?['image','video']:[mode==='compare'?'video':mode];
+const initialId = { video:'seedance-2-5', image:'gemini-3.1-flash-image' };
+const catalogDate = new Intl.DateTimeFormat(locales[lang][2], {dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Shanghai'}).format(new Date(data.checkedAt));
+const selectedKinds = Object.fromEntries(selectSets.map(kind=>[kind,data.models.filter(m=>m.kind===kind).sort((a,b)=>Number(!!b.rule)-Number(!!a.rule) || a.id.localeCompare(b.id))]));
+const priceData = JSON.stringify(Object.values(selectedKinds).flat().map(m=>({
+  id:m.id, kind:m.kind, label:m.name, checkedAt:m.checkedAt, rule:m.rule, url:trackedLink(m.url,site.domain,lang,page.slug,'quote',m.id)
+}))).replaceAll('<','\\u003c');
+const videoSize = ['360p','480p','720p','768p','960p','1080p','4k'];
+const imageSize = ['512','1K','1.5K','2K','3K','4K'];
+---
+<section class:list={['calculator',{'compact':compact}]} data-calculator data-mode={mode} data-locale={locales[lang][2]} data-unavailable={t('unavailable')} data-estimate={t('estimate')} data-check={t('checkPrice')}>
+  <script type="application/json" data-records set:html={priceData}/>
+  <div class="calc-input">
+    <form>
+      {mode==='usage' && <div class="input-grid">
+        <label>{t('units')}<input type="number" name="units" value="10000" min="0" max="1000000000000" step="1" required/></label>
+        <label>{t('rate')}<input type="number" name="rate" value="0.15" min="0" max="1000000" step="any" required/></label>
+      </div>}
+      {project && <div class="input-grid project-input">
+        <label>{t('shots')}<input type="number" name="items" value={mode==='comic'?12:20} min="1" max="1000" required/></label>
+        <label>{t('perItem')}<input type="number" name="imagesEach" value={mode==='comic'?2:5} min="1" max="100" required/></label>
+        <label>{t('clipsPerItem')}<input type="number" name="clipsEach" value="1" min="1" max="100" required/></label>
+      </div>}
+      {selectSets.map(kind=><fieldset data-kind={kind}>
+        <legend><Icon name={kind==='video'?'film':'image'} size={17}/>{t(kind)}</legend>
+        {selectedKinds[kind]?.length ? <>
+          <label class="route-select">{t('model')}<select name={kind+'Model'}>
+            {selectedKinds[kind].map(model=><option value={model.id} selected={model.id===initialId[kind]}>{model.name}</option>)}
+          </select></label>
+          <div class="input-grid">
+            <label>{t('resolution')}<select name={kind+'Size'}>
+              {(kind==='video'?videoSize:imageSize).map(size=><option value={size} selected={size===(kind==='video'?'720p':'1K')}>{size.toUpperCase()}</option>)}
+            </select></label>
+            {!project && <label>{t(kind==='video'?'clips':'images')}<input type="number" name={kind+'Count'} value={kind==='video'?10:100} min="1" max="100000" required/></label>}
+            {kind==='video'?<>
+              <label>{t('seconds')}<input type="number" name="videoSeconds" value="5" min="1" max="120" required/></label>
+              <label>{t('refSeconds')}<input type="number" name="videoReferenceSeconds" value="0" min="0" max="120" step="any" required/></label>
+            </>:<>
+              <label>{t('refImages')}<input type="number" name="imageReferenceImages" value="0" min="0" max="50" required/></label>
+              <label>{t('batch')}<input type="number" name="imageBatch" value="1" min="1" max="50" required/></label>
+            </>}
+            <label>{t('attempts')}<input type="number" name={kind+'Attempts'} value="1" min="1" max="20" required/></label>
+          </div>
+          {mode==='comic'&&kind==='video'&&<label class="sequence-field">{t('sequence')}
+            <input type="text" name="videoSequence" placeholder="5, 8×2, 5…" maxlength="1200" spellcheck="false" autocomplete="off"/>
+            <small>{t('sequenceHelp')}</small>
+          </label>}
+        </> : <p>{t('unavailable')}</p>}
+      </fieldset>)}
+      <button class="textlink reset" type="reset">{t('reset')}</button>
+    </form>
+  </div>
+  <aside class="calc-result" aria-live="polite">
+    <span class="result-label">{t('total')}</span>
+    <output data-total>—</output>
+    {project && <div class="calc-breakdown">
+      <div><span>{t('images')} <strong data-image-count></strong></span><output data-image-result>—</output></div>
+      <div><span>{t('clips')} <strong data-video-count></strong></span><output data-video-result>—</output></div>
+    </div>}
+    <p data-calc-status></p>
+    <p class="muted">{t(mode==='usage'?'usageNote':'assumptions')}</p>
+    {mode!=='usage'&&<small>{t('checked')} <time datetime={data.checkedAt}>{catalogDate}</time></small>}
+    {!project && <EvaLink site={site} lang={lang} page={page.slug} place="quote" url={links[page.kind] || links.pricing}>{t('checkPrice')}</EvaLink>}
+    {project && selectSets.map(kind=><a class="button secondary" data-quote={kind} data-eva data-placement="quote" href={trackedLink(links[kind],site.domain,lang,page.slug,'quote')}>{t(kind)} <Icon name="diagonal" size={15}/></a>)}
+  </aside>
+  {mode==='compare' && <div class="calc-comparison"><h2>{t('compare')}</h2><p>{t('sameSpecs')}</p><div class="models-table"><table><thead><tr><th>{t('model')}</th><th>{t('estimate')}</th><th>EVA API</th></tr></thead><tbody data-comparison></tbody></table></div></div>}
+</section>
+{!compact && ['video','image','compare'].includes(mode) && <CostBenchmarks {site} {lang} {page} {data}/>}
+<script>
+import { estimateFresh, estimateSequence } from '../lib/pricing.mjs';
+import { modelKey } from '../lib/model-selection.mjs';
+
+for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) {
+  type Record = { id:string; kind:string; label:string; url:string; checkedAt:string; rule:null|{kind:string; unit:string; fixedDuration?:boolean; tiers:Array<{size:string;rate:number;input:number}>} };
+  const models:Record[] = JSON.parse(node.querySelector('[data-records]')?.textContent || '[]');
+  const form = node.querySelector('form')!;
+  const mode = node.dataset.mode;
+  const countFormat = new Intl.NumberFormat(node.dataset.locale);
+  const money = new Intl.NumberFormat(node.dataset.locale, { style:'currency', currency:'CNY', maximumFractionDigits:4 });
+  const put = (selector:string, value:string) => {
+    const target=node.querySelector(selector);
+    if (target) target.textContent=value;
+  };
+  const saved = new URLSearchParams(location.search);
+  for (const field of form.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[name]')) {
+    const raw=saved.get(field.name);
+    const value=raw && field.name.endsWith('Model') ? modelKey(raw) : raw;
+    if (value!==null && (field instanceof HTMLSelectElement
+      ? Array.from(field.options).some(o=>o.value===value)
+      : field.type==='text' ? /^[\d\s,x×*，、]{0,1200}$/.test(value) : /^\d{1,15}(?:\.\d{1,10})?$/.test(value))) field.value=value;
+  }
+  const initialDefaults = new Map(Array.from(form.querySelectorAll<HTMLSelectElement>('select')).map(select=>[select.name,Array.from(select.options).find(o=>o.defaultSelected)?.value || '']));
+  function recalculate(sync=false) {
+    const values = new FormData(form);
+    const numeric = (key:string) => {
+      const field = form.elements.namedItem(key);
+      return field instanceof HTMLInputElement ? field.valueAsNumber : Number(values.get(key));
+    };
+    const project = mode==='comic'||mode==='commerce';
+    const kinds = mode==='usage'?[]:project?['image','video']:[mode==='compare'?'video':mode!];
+    let total:number|null = 0;
+    if (mode==='usage') {
+      const units=numeric('units'), rate=numeric('rate');
+      total=form.checkValidity() && Number.isInteger(units) && Number.isFinite(rate) ? units*rate/1000 : null;
+    }
+    for (const kind of kinds) {
+      const record=models.find(model=>model.id===values.get(kind+'Model'));
+      if (kind==='video') {
+        const seconds=form.elements.namedItem('videoSeconds');
+        if(seconds instanceof HTMLInputElement) {
+          seconds.disabled=Boolean(record?.rule?.fixedDuration);
+          const label=seconds.closest('label');
+          if(label) label.hidden=seconds.disabled;
+        }
+      }
+      const select = form.elements.namedItem(kind+'Size');
+      if (select instanceof HTMLSelectElement) {
+        const key=select.value;
+        for (const added of select.querySelectorAll('[data-size]')) added.remove();
+        for (const tier of record?.rule?.tiers||[]) {
+          if(Array.from(select.options).some(option=>option.value===tier.size)) continue;
+          const option=new Option(tier.size,tier.size);
+          option.dataset.size='';
+          select.append(option);
+        }
+        const preferred=(!sync && saved.get(kind+'Size')) || key;
+        if(preferred&&Array.from(select.options).some(option=>option.value===preferred)) select.value=preferred;
+        for (const option of select.options) option.disabled=Boolean(record?.rule&&!record.rule.tiers.some(tier=>tier.size===option.value));
+        if (select.selectedOptions[0]?.disabled) select.value=Array.from(select.options).find(option=>!option.disabled)?.value||'';
+      }
+      const image = kind==='image';
+      const count=project ? numeric('items')*numeric(image?'imagesEach':'clipsEach') : numeric(kind+'Count');
+      const inputs={
+        count, size:select instanceof HTMLSelectElement ? select.value : '',
+        attempts:numeric(kind+'Attempts'), seconds:numeric('videoSeconds'), referenceSeconds:numeric('videoReferenceSeconds'),
+        referenceImages:numeric('imageReferenceImages'), batch:numeric('imageBatch')
+      };
+      const sequence=mode==='comic'&&kind==='video' ? String(values.get('videoSequence')||'') : '';
+      const cost=record && form.checkValidity() ? estimateSequence(record, inputs, sequence) : null;
+      if (total!==null) total=cost===null?null:total+cost;
+      put('[data-'+kind+'-count]',Number.isFinite(count)?countFormat.format(count):'—');
+      put('[data-'+kind+'-result]',cost===null?'—':money.format(cost));
+      const link=node.querySelector<HTMLAnchorElement>(project?'[data-quote="'+kind+'"]':'a[data-eva]');
+      if (link && record) { link.href=record.url; link.dataset.model=record.id; }
+      const rows=node.querySelector('[data-comparison]');
+      if (rows) {
+        const comparable = models.filter(x=>x.kind===kind)
+          .map(x=>[x,form.checkValidity()&&Boolean(x.rule?.fixedDuration)===Boolean(record?.rule?.fixedDuration)?estimateFresh(x,inputs):null] as const)
+          .sort((a,b)=>(a[1]??Infinity)-(b[1]??Infinity));
+        rows.replaceChildren(...comparable.map(([entry,price])=>{
+          const tr=document.createElement('tr');
+          const id=document.createElement('th');
+          id.scope='row';
+          id.textContent=entry.label;
+          const value=document.createElement('td');
+          value.textContent=price===null?'—':money.format(price);
+          const cell=document.createElement('td');
+          const a=document.createElement('a');
+          a.href=entry.url; a.textContent=node.dataset.check||'EVA API';
+          a.dataset.eva=''; a.dataset.model=entry.id; a.dataset.placement='comparison';
+          cell.append(a); tr.append(id,value,cell);
+          return tr;
+        }));
+      }
+    }
+    put('[data-total]',total===null?'—':money.format(total));
+    put('[data-calc-status]',total===null?node.dataset.unavailable||'':'');
+    if(sync) {
+      const url=new URL(location.href);
+      new FormData(form).forEach((value,key)=>url.searchParams.set(key,String(value)));
+      history.replaceState({},'',url);
+    }
+  }
+  form.addEventListener('input',()=>recalculate(true));
+  form.addEventListener('submit',event=>{event.preventDefault();recalculate(true)});
+  form.addEventListener('reset',()=>setTimeout(()=>{
+    for(const [name,value] of initialDefaults) {
+      const field=form.elements.namedItem(name);
+      if(field instanceof HTMLSelectElement){for(const opt of field.options) opt.disabled=false; field.value=value}
+    }
+    recalculate(true);
+  }));
+  recalculate();
+}
+</script>

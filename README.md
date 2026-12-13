@@ -1,0 +1,85 @@
+# AI video & image APIs · Model comparison and cost calculators
+
+English · [简体中文](README.zh-CN.md)
+
+How much will ten Seedance clips cost if two need a second take? Which image model fits a catalog of 1,000 products? This repository contains the calculators, model comparisons and integration guides maintained by the [EVA API](https://www.eveapis.com/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_home) team.
+
+[Check current prices](https://www.eveapis.com/pricing?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_pricing) · [Video API docs](https://www.eveapis.com/docs/published/video-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_video_docs) · [Image API docs](https://www.eveapis.com/docs/published/image-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_image_docs)
+
+## Start with a project
+
+| Project | Compare models | Estimate cost | Integration guides (中文) |
+| --- | --- | --- | --- |
+| Image to video | [Seedance vs Veo](https://lonemade.com/en/compare/seedance-vs-veo/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_compare) | [Video calculator](https://t2do.cc/en/tools/video-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_video) | [Python](https://lonemade.cn/guides/seedance-python/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_python) · [Node.js](https://lonemade.cn/guides/seedance-node/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_node) |
+| Product photography | [Product image models](https://lonemade.com/en/compare/product-image-models/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_products) | [1,000 product images](https://t2do.cc/en/cost/1000-product-images/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_batch) | [Edit a reference image](https://lonemade.cn/guides/reference-image-editing/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_edit) |
+| AI comics | [Storyboard workflow](https://lonemade.com/en/guides/ai-comics/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_story) | [One-minute episode](https://t2do.cc/en/cost/one-minute-comic/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_minute) | [Production guide](https://lonemade.cn/guides/ai-comics/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_comic) |
+
+## Seedance 2.5 example: 80 seconds on screen, 96 seconds generated
+
+Plan ten 8-second shots. If you regenerate two full shots once each, you pay for 12 generations at a flat per-second rate. Counting two attempts for every shot would budget for 160 seconds.
+
+| Plan | Generated seconds | Cost at an illustrative ¥0.50/s |
+| --- | ---: | ---: |
+| First takes | 10 × 8 = 80 | ¥40 |
+| Two full retakes | 80 + 2 × 8 = 96 | ¥48 |
+| Two 4-second inserts instead | 80 + 2 × 4 = 88 | ¥44 |
+
+[Open the 96-second estimate](https://t2do.cc/en/tools/video-cost/?videoModel=seedance-2-5&videoCount=12&videoSeconds=8&videoAttempts=1&videoSize=720p&videoReferenceSeconds=0&utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_retakes) · [Compare resolutions](https://lonemade.com/en/insights/seedance-2-5/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_resolution)
+
+Run the [offline example](examples/video-budget.mjs) with Node.js 24. The first argument is your rate per second. `8x2` means two attempts total for one 8-second shot. No key, installs or API calls required.
+
+```sh
+node examples/video-budget.mjs 0.50 8x2 8x2 8 8 8 8 8 8 8 8
+# { plannedSeconds: 80, billedSeconds: 96, cost: 48 }
+```
+
+The sample rate is hypothetical. For per-request pricing, compare request counts. Shorter inserts alone may save nothing. Check resolution, reference inputs and billing units before quoting.
+
+## What if a video request times out?
+
+A timeout can occur after the service accepts a job. Save the task ID as soon as it arrives and query that task before submitting again. If the ID is missing, reconcile the submission with your request logs first. [Recovery walkthrough with Python and Node.js (中文)](https://lonemade.cn/insights/seedance-2-5/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_recovery)
+
+## Explore in your language
+
+| Language | Video models | Image calculator |
+| --- | --- | --- |
+| English | [Video models](https://lonemade.com/en/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_models_en) | [Image cost](https://t2do.cc/en/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_images_en) |
+| 简体中文 | [视频模型](https://lonemade.com/zh-cn/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_models_zh-cn) | [生图费用](https://t2do.cc/zh-cn/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_images_zh-cn) |
+| Français | [Modèles vidéo](https://lonemade.com/fr/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_models_fr) | [Coût des images](https://t2do.cc/fr/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_images_fr) |
+| Русский | [Видеомодели](https://lonemade.com/ru/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_models_ru) | [Стоимость изображений](https://t2do.cc/ru/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_images_ru) |
+| 日本語 | [動画モデル](https://lonemade.com/ja/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_models_ja) | [画像生成費用](https://t2do.cc/ja/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_images_ja) |
+| Tiếng Việt | [Mô hình video](https://lonemade.com/vi/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_models_vi) | [Chi phí tạo ảnh](https://t2do.cc/vi/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_images_vi) |
+| 繁體中文 | [影片模型](https://lonemade.com/zh-tw/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_models_zh-tw) | [生圖費用](https://t2do.cc/zh-tw/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_images_zh-tw) |
+
+Text indexes for documentation tools · [lonemade.com](https://lonemade.com/llms.txt) · [t2do.cc](https://t2do.cc/llms.txt) · [lonemade.cn](https://lonemade.cn/llms.txt)
+
+## Run locally
+
+```sh
+git clone https://github.com/iMoooK/sundas-page.git
+cd sundas-page
+npm ci
+npm run build
+SITE_DOMAIN=t2do.cc PORT=4321 npm run serve
+```
+
+Open http://127.0.0.1:4321/en/ · Node.js 24, Astro. The bundled catalog is a snapshot. The calculator withholds estimates older than 48 hours.
+
+Refresh public pricing and rebuild before starting the server
+
+```sh
+npm run sync -- .runtime/catalog-preview.json
+CATALOG_FILE="$PWD/.runtime/catalog-preview.json" npm run build
+```
+
+[Docker, Nginx and deployment (中文)](DEPLOYMENT.zh-CN.md) · [Model selection](src/lib/model-selection.mjs) · [Pricing logic](src/lib/pricing.mjs)
+
+## Contact
+
+For integration help, include the model, resolution and approximate volume. Keep API keys and private media out of public issues.
+
+- Email · [97yinhao@gmail.com](mailto:97yinhao@gmail.com)
+- WeChat · `okokokshutup`
+- WhatsApp · [@Aiden0611](https://wa.me/8618583796290)
+- Telegram · [@MsuCrazy](https://t.me/MsuCrazy)
+- QQ · `510883962`

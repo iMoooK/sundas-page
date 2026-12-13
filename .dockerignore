@@ -1,0 +1,15 @@
+node_modules
+.astro
+dist
+.runtime
+.git
+.env
+.env.*
+.eva-build-*
+coverage
+
+ops/hosts.local
+ops/seo-geo-baseline-*.md
+ops/verification.md
+*.sqlite*
+deepseek.json

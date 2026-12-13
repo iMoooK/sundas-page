@@ -1,0 +1,63 @@
+import {createHash} from 'node:crypto';
+import {readFile,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+
+export function contentHash(html){
+  // A fresh sync timestamp or a different CSS asset is not an editorial update.
+  const body=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || html;
+  const core=body.replace(/<time\b[^>]*>[\s\S]*?<\/time>/g,'')
+    .replace(/data-(?:quote-expiry|rates-until)="\d+"/g,'')
+    .replace(/"checkedAt":"[^"]+"/g,'')
+    .replace(/<script[^>]*src="[^"]*"[^>]*><\/script>/g,'');
+  const title=html.match(/<title>.*?<\/title>/)?.[0]||'';
+  const description=html.match(/<meta name="description"[^>]*>/)?.[0]||'';
+  return createHash('sha256').update(title+description+core).digest('hex');
+}
+
+export async function manifest(root,paths,prior={},day=new Date().toISOString().slice(0,10)){
+  const result={};
+  for(const path of paths){
+    const html=await readFile(resolve(root,'.'+path,'index.html'),'utf8');
+    const hash=contentHash(html);
+    result[path]={hash,day:prior[path]?.hash===hash?prior[path].day:day};
+  }
+  return result;
+}
+
+export async function notify(site,db){
+  const key=db.prepare('SELECT secret FROM discovery WHERE site=?').get(site)?.secret;
+  if(!key) return;
+  const {pages,submitted}=db.prepare('SELECT pages,submitted FROM discovery WHERE site=?').get(site);
+  const current=JSON.parse(pages),previous=JSON.parse(submitted);
+  const changes=[...new Set([...Object.keys(current),...Object.keys(previous)])]
+    .filter(path=>current[path]?.hash!==previous[path]?.hash);
+  if(!changes.length)return;
+  const keyLocation='https://'+site+'/'+key+'.txt';
+  const remote=await fetch(keyLocation,{signal:AbortSignal.timeout(12000),redirect:'error'});
+  if(!remote.ok||(await remote.text()).trim()!==key) throw Error('IndexNow ownership check failed');
+  const urls=changes.slice(0,10000);
+  const reply=await fetch('https://api.indexnow.org/indexnow',{
+    method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},
+    body:JSON.stringify({host:site,key,keyLocation,urlList:urls.map(path=>'https://'+site+path)}),
+    signal:AbortSignal.timeout(15000),redirect:'error',
+  });
+  if(![200,202].includes(reply.status))throw Error('IndexNow HTTP '+reply.status);
+  for(const path of urls){
+    if(current[path])previous[path]=current[path];
+    else delete previous[path];
+  }
+  db.prepare('UPDATE discovery SET submitted=? WHERE site=?').run(JSON.stringify(previous),site);
+  return {count:urls.length,status:reply.status};
+}
+
+export async function prepareDiscovery(site,root,paths,db,secret){
+  const prior=db?JSON.parse(db.prepare('SELECT pages FROM discovery WHERE site=?').get(site).pages):{};
+  const pages=db?await manifest(root,paths,prior):{};
+  const xml='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(path=>{
+    if(!/^\/[a-z0-9./_-]*$/i.test(path)) throw Error('Invalid sitemap path');
+    return '<url><loc>https://'+site+path+'</loc>'+(db?'<lastmod>'+pages[path].day+'</lastmod>':'')+'</url>';
+  }).join('\n')+'\n</urlset>\n';
+  await writeFile(resolve(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n'+xml);
+  if(secret) await writeFile(resolve(root,secret+'.txt'),secret);
+  return pages;
+}

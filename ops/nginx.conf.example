@@ -1,0 +1,26 @@
+# 将各 location 合并到现有对应域名的 HTTPS server 块。
+# 证书、80 端口跳转、HSTS 与其他站点的配置由现有 Nginx 管理。
+# 若 Nginx 在 Docker 内且共享网络，可用对应服务名和 8080 端口替换本机地址。
+
+# lonemade.com
+location / {
+    proxy_pass http://127.0.0.1:18101;
+    proxy_max_temp_file_size 0;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# t2do.cc
+location / {
+    proxy_pass http://127.0.0.1:18102;
+    proxy_max_temp_file_size 0;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# lonemade.cn
+location / {
+    proxy_pass http://127.0.0.1:18103;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}

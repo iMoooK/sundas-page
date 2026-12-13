@@ -1,0 +1,62 @@
+---
+import { translate, locales } from '../lib/i18n.mjs';
+import { links } from '../lib/catalog.mjs';
+import { MAX_AGE_MS } from '../lib/pricing.mjs';
+import EvaLink from './EvaLink.astro';
+import Icon from './Icon.astro';
+const {site,lang,page,models,filter=true} = Astro.props;
+const t=(key)=>translate(lang,key);
+const format=new Intl.NumberFormat(locales[lang][2]);
+const money=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:4});
+const quoteFor=(model)=>{
+  const tier=model.rule?.tiers.find(item=>item.size===(model.kind==='video'?'720p':'1K')) || model.rule?.tiers[0];
+  const expiry=Date.parse(model.checkedAt)+MAX_AGE_MS;
+  return tier && expiry>=Date.now()?{tier,expiry}:null;
+};
+const directory={'@context':'https://schema.org','@type':'ItemList',itemListElement:models.map((m,i)=>{
+ const q=quoteFor(m);
+ const service={'@type':'Service',name:m.name,url:m.url,provider:{'@type':'Organization',name:'EVA API',url:'https://www.eveapis.com/'}};
+ if(q&&m.direct&&!m.rule.outputsPerRequest&&['second','image'].includes(m.rule.unit))service.offers={'@type':'Offer',url:m.url,priceSpecification:{'@type':'UnitPriceSpecification',price:q.tier.rate,priceCurrency:'CNY',unitText:m.rule.unit,name:q.tier.size}};
+ return {'@type':'ListItem',position:i+1,item:service};
+})};
+---
+{models.length>0&&<script type="application/ld+json" set:html={JSON.stringify(directory).replaceAll('<','\\u003c')}/>}
+<section class="directory" data-directory>
+{filter&&<div class="directory-tools"><label><Icon name="search" size={18}/><input type="search" placeholder={t('catalogFilter')} aria-label={t('catalogFilter')} data-filter/></label><span class="minor" data-count>{format.format(models.length)}</span></div>}
+<div class="models-table">
+<table>
+  <thead><tr><th>{t('model')}</th><th>{t('resolution')}</th><th>{t('duration')}</th><th>{t('recommendedQuote')}</th><th>EVA API</th></tr></thead>
+  <tbody>
+  {models.map(model=>{const quote=quoteFor(model);return <tr data-row={model.id+' '+model.name+' '+(model.vendor || '')}>
+    <th scope="row">{model.name}</th>
+    <td>{model.sizes.join(' / ')||'—'}</td>
+    <td>{model.duration?model.duration.join('–')+' s':'—'}</td>
+    <td>{quote?<span data-quote-expiry={quote.expiry}><strong>{money.format(quote.tier.rate)}</strong><br/><small>{quote.tier.size.toUpperCase()} · {t(model.rule.outputsPerRequest?'byImageRequest':{image:'byImage',second:'bySecond',request:'byRequest'}[model.rule.unit])}</small></span>:'—'}</td>
+    <td><EvaLink site={site} lang={lang} page={page.slug} url={model.url} place="model" model={model.id} class="textlink">{t(model.direct?'showModel':model.kind)}</EvaLink></td>
+  </tr>})}
+  </tbody>
+</table>
+</div>
+<p hidden={models.length>0} data-empty>{t('empty')}</p>
+<p class="source-line"><a href={links.source}>{t('source')} · EVA API <Icon name="diagonal" size={13}/></a></p>
+</section>
+<script>
+for (const price of document.querySelectorAll<HTMLElement>('span[data-quote-expiry]')) {
+  if(Number(price.dataset.quoteExpiry)<Date.now()) price.textContent='—';
+}
+for (const directory of document.querySelectorAll('[data-directory]')) {
+ const input=directory.querySelector<HTMLInputElement>('[data-filter]');
+ input?.addEventListener('input',()=>{
+   const query=input.value.trim().toLowerCase();
+   let count=0;
+   for (const row of directory.querySelectorAll<HTMLElement>('[data-row]')) {
+     row.hidden=!(row.dataset.row||'').toLowerCase().includes(query);
+     if(!row.hidden) count++;
+   }
+   const stat=directory.querySelector('[data-count]');
+   const empty=directory.querySelector<HTMLElement>('[data-empty]');
+   if(stat) stat.textContent=String(count);
+   if(empty) empty.hidden=count!==0;
+ });
+}
+</script>

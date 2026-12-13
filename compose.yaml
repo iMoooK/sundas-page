@@ -1,0 +1,80 @@
+x-website: &website
+  image: "${SUNDAS_IMAGE:-sundas-page:local}"
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    interval: 20s
+    timeout: 5s
+    retries: 4
+  depends_on:
+    prepare:
+      condition: service_completed_successfully
+  volumes:
+    - releases:/var/sundas/releases:ro
+    - events:/var/sundas/events
+x-web-environment: &web-environment
+  RELEASES_DIR: /var/sundas/releases
+  EVENT_DB: /var/sundas/events/traffic.sqlite
+services:
+  prepare:
+    image: "${SUNDAS_IMAGE:-sundas-page:local}"
+    build: .
+    user: root
+    command:
+      - sh
+      - -c
+      - mkdir -p /var/sundas/releases /var/sundas/events /var/sundas/state && chown 1000:1000 /var/sundas/releases /var/sundas/events /var/sundas/state
+    volumes:
+      - releases:/var/sundas/releases
+      - events:/var/sundas/events
+      - operations:/var/sundas/state
+  selection:
+    <<: *website
+    environment:
+      <<: *web-environment
+      SITE_DOMAIN: lonemade.com
+    ports: ["127.0.0.1:${SELECTION_PORT:-18101}:8080"]
+  calculators:
+    <<: *website
+    environment:
+      <<: *web-environment
+      SITE_DOMAIN: t2do.cc
+    ports: ["127.0.0.1:${CALCULATORS_PORT:-18102}:8080"]
+  tutorials:
+    <<: *website
+    environment:
+      <<: *web-environment
+      SITE_DOMAIN: lonemade.cn
+    ports: ["127.0.0.1:${TUTORIALS_PORT:-18103}:8080"]
+  updater:
+    image: "${SUNDAS_IMAGE:-sundas-page:local}"
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    command: ["node", "scripts/update.mjs", "--watch"]
+    environment:
+      STATE_DIR: /var/sundas/state
+      RELEASES_DIR: /var/sundas/releases
+      DEPLOY_SITES: "${DEPLOY_SITES:-lonemade.com,t2do.cc,lonemade.cn}"
+      SYNC_INTERVAL_MINUTES: "${SYNC_INTERVAL_MINUTES:-360}"
+      INDEXNOW_ENABLED: "${INDEXNOW_ENABLED:-0}"
+      AI_ENABLED: "${AI_ENABLED:-0}"
+      AI_BASE_URL: "${AI_BASE_URL:-}"
+      AI_API_KEY: "${AI_API_KEY:-}"
+      AI_MODEL: "${AI_MODEL:-}"
+      AI_MAX_OUTPUT_TOKENS: "${AI_MAX_OUTPUT_TOKENS:-3000}"
+      AI_MAX_REQUESTS_PER_DAY: "${AI_MAX_REQUESTS_PER_DAY:-20}"
+      AI_MONTHLY_CNY: "${AI_MONTHLY_CNY:-0}"
+      EDITOR_EVENTS: /var/sundas/events/traffic.sqlite
+    volumes:
+      - releases:/var/sundas/releases
+      - operations:/var/sundas/state
+      - events:/var/sundas/events:ro
+volumes:
+  releases:
+  events:
+  operations:

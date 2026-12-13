@@ -1,0 +1,75 @@
+---
+import {translate,fromRow,locales} from '../lib/i18n.mjs';
+import {estimateFresh,MAX_AGE_MS} from '../lib/pricing.mjs';
+import {exampleCopy} from '../../content/search-content.mjs';
+import EvaLink from './EvaLink.astro';
+const {site,lang,page,model}=Astro.props;
+const l=s=>fromRow(lang,s),t=k=>translate(lang,k);
+const feature=page.story.feature;
+const studio=feature==='resolution';
+const video=model?.kind==='video';
+const fmt=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:4});
+const money=n=>n==null?'—':fmt.format(n);
+const quote=(size,count,seconds=0)=>model?.direct?estimateFresh(model,{size,count,seconds}):null;
+const url=(size,count,seconds=0)=>{
+ const k=model.kind;
+ const params=new URLSearchParams({[k+'Model']:model.id,[k+'Size']:size,[k+'Count']:String(count),[k+'Attempts']:'1'});
+ if(video&&!model.rule.fixedDuration)params.set('videoSeconds',String(seconds));
+ return 'https://t2do.cc/'+lang+'/tools/'+k+'-cost/?'+params;
+};
+const sizes=model?.rule?.tiers.map(x=>x.size)||[];
+const unit=model?.rule?.unit;
+const perSecond=unit==='second';
+const times=studio?[5,10,15]:perSecond?[...new Set([model.rule.min,5,10,model.rule.max].filter(n=>n>=model.rule.min&&n<=model.rule.max))].slice(0,3):[1,10,100];
+const valid=Boolean(model?.direct&&sizes.some(s=>times.some(n=>quote(s,perSecond?1:n,perSecond?n:model.rule.min||0)!=null)));
+const sample=page.story.sample;
+const sampleTotal=sample?quote(sample.size,sample.count,sample.seconds):null;
+const rate=perSecond?model.rule.tiers.find(x=>x.size==='720p')?.rate:null;
+const total=quote('720p',12,8);
+const half=quote('720p',2,4);
+const base=quote('720p',10,8);
+const retakes=[
+ [l('First delivery|首次交付|Livraison initiale|Первая партия|初回納品|Giao lần đầu|首次交付'),'10 × 8',80,base],
+ [l('Two full retakes|两条整段重做|Deux reprises|Две переделки|2本再生成|Làm lại hai video|兩條整段重做'),'12 × 8',96,total],
+ [l('Two inserts|只补两段|Deux inserts|Две вставки|2カット差し替え|Thay hai đoạn|只補兩段'),'10 × 8 + 2 × 4',88,half!=null&&base!=null?base+half:null],
+ [l('Two versions of every clip|全部做两版|Deux versions de chaque plan|Две версии каждого ролика|各2本|Hai bản mỗi video|全部做兩版'),'20 × 8',160,quote('720p',20,8)]
+];
+const delta=quote('1080p',100,6),low=quote('720p',100,6);
+const heading=studio?l('What does each resolution cost?|不同分辨率生成一条视频多少钱？|Quel prix par résolution ?|Сколько стоит ролик в каждом разрешении?|解像度ごとの料金は？|Giá mỗi độ phân giải là bao nhiêu?|不同解析度生成一條影片多少錢？'):t('estimate');
+const single=video&&!perSecond&&!model?.rule?.fixedDuration?model?.rule?.min:0;
+---
+{valid&&(!feature||perSecond)?<section class="story-rates" data-rates-until={Date.parse(model.checkedAt)+MAX_AGE_MS} data-fallback={t('unavailable')}>
+  {feature==='retakes'&&total!=null&&rate!=null?<><h2>{t('total')} · 720p</h2>
+    <p class="story-sum">96 s × {money(rate)}/s = <strong>{money(total)}</strong></p>
+    {base!=null&&half!=null&&<p>{l('Extra for full retakes|整条重做另付|Surcoût des reprises|Доплата за переделки|全編再生成の追加額|Phí làm lại|整條重做另付')} <b>{money(total-base)}</b> · {l('Extra for inserts|只补镜头另付|Surcoût des inserts|Доплата за вставки|差し替えの追加額|Phí thay đoạn|只補鏡頭另付')} <b>{money(half)}</b></p>}
+    <div class="models-table"><table><thead><tr><th>{l('Scenario|方案|Scénario|Сценарий|ケース|Phương án|方案')}</th><th>{l(exampleCopy.formula)}</th><th>s</th><th>{t('total')}</th></tr></thead>
+    <tbody>{retakes.map(([label,formula,seconds,cost])=><tr><th scope="row">{label}</th><td>{formula}</td><td>{seconds}</td><td><strong>{money(cost)}</strong></td></tr>)}</tbody></table></div>
+    <p>{t('clips')} 12 · {t('seconds')} 8 · {t('attempts')} 1 · {t('refSeconds')} 0</p>
+    <a class="button secondary" href={url('720p',12,8)}>{t('videoTool')} · 12 × 8 s ↗</a>
+  </>:<>
+    <h2>{heading}</h2>
+    {sampleTotal!=null&&<p class="story-sum"><a class="textlink" href={url(sample.size,sample.count,sample.seconds)}>{sample.size} · {sample.count} {t(video?'clips':'images')}{video&&sample.seconds>0?' × '+sample.seconds+' s':''} = {money(sampleTotal)} ↗</a></p>}
+    {video&&!perSecond&&<p>{t('byRequest')}{single?' · '+single+' s':''}</p>}
+    {model.rule.outputsPerRequest&&<p>{t('byImageRequest')}</p>}
+    <p>{l('Select a price to edit the calculation.|点金额可以带入计算器，修改数量或规格。|Cliquez sur un prix pour modifier le calcul.|Нажмите цену для пересчёта.|金額を選ぶと計算条件を変更できます。|Chọn giá để sửa phép tính.|點金額可帶入計算機修改數量或規格。')}</p>
+    <div class="models-table"><table><thead><tr><th>{t('resolution')}</th>{perSecond&&<th>{t('bySecond')}</th>}{times.map(n=><th>{n} {perSecond?'s':t(video?'clips':'images')}</th>)}</tr></thead>
+    <tbody>{sizes.map(size=><tr><th scope="row">{size.toUpperCase()}</th>{perSecond&&<td>{money(model.rule.tiers.find(x=>x.size===size).rate)}</td>}{times.map(n=>{
+      const count=perSecond?1:n,seconds=perSecond?n:single;
+      const price=quote(size,count,seconds);
+      return <td>{price==null?'—':<a class="textlink" href={url(size,count,seconds)}>{money(price)}</a>}</td>;
+    })}</tr>)}</tbody></table></div>
+    {studio&&delta!=null&&low!=null&&<>
+      <h2>{l('100 clips, six seconds each|100 条 6 秒短片，预算差多少？|100 clips de 6 secondes|100 роликов по 6 секунд|6秒の動画100本|100 video dài 6 giây|100 條 6 秒短片，預算差多少？')}</h2>
+      <p>720p · <a class="textlink" href={url('720p',100,6)}>{money(low)}</a>　1080p · <a class="textlink" href={url('1080p',100,6)}>{money(delta)}</a></p>
+      <p>{l('Difference|差额|Écart|Разница|差額|Chênh lệch|差額')} · 100 × 6 s × {money(Math.abs(delta-low)/600)}/s = <strong>{money(Math.abs(delta-low))}</strong></p>
+    </>}
+  </>}
+  {feature==='retakes'&&half!=null&&base!=null&&<p><a class="textlink" href={url('720p',10,8)}>10 × 8 s · {money(base)}</a> + <a class="textlink" href={url('720p',2,4)}>2 × 4 s · {money(half)}</a> = {money(base+half)}</p>}
+  <p class="story-note">{l(exampleCopy.exampleNote)} {t('checked')} <time datetime={model.checkedAt}>{new Intl.DateTimeFormat(locales[lang][2],{dateStyle:'medium',timeZone:'Asia/Shanghai'}).format(new Date(model.checkedAt))}</time></p>
+  <EvaLink {site} {lang} page={page.slug} place="article-price" model={model.id} url={model.url} class="textlink">{t('checkPrice')}</EvaLink>
+</section>:<p>{t('unavailable')}</p>}
+<script>
+for(const block of document.querySelectorAll<HTMLElement>('[data-rates-until]')){
+ if(Number(block.dataset.ratesUntil)<Date.now()) block.textContent=block.dataset.fallback||'—';
+}
+</script>

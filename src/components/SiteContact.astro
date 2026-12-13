@@ -1,0 +1,30 @@
+---
+import {fromRow} from '../lib/i18n.mjs';
+
+const {lang}=Astro.props;
+const labels = (row) => fromRow(lang,row);
+const channels = [
+  {label:labels('Email|邮箱|E-mail|Электронная почта|メール|Email|電子郵件'),value:'97yinhao@gmail.com',href:'mailto:97yinhao@gmail.com'},
+  {label:labels('WeChat|微信|WeChat|WeChat|WeChat|WeChat|微信'),value:'okokokshutup'},
+  {label:'WhatsApp',value:'@Aiden0611',href:'https://wa.me/8618583796290'},
+  {label:'Telegram',value:'@MsuCrazy',href:'https://t.me/MsuCrazy'},
+  {label:'QQ',value:'510883962'},
+];
+---
+<section class="shell site-contact" aria-labelledby="site-contact-heading">
+  <h2 id="site-contact-heading">{labels('Contact|联系方式|Contact|Контакты|お問い合わせ|Liên hệ|聯絡方式')}</h2>
+  <dl>
+    {channels.map(({label,value,href})=><div>
+      <dt>{label}</dt>
+      <dd>{href?<a class="textlink" href={href}>{value}</a>:<bdi>{value}</bdi>}</dd>
+    </div>)}
+  </dl>
+</section>
+<style>
+.site-contact{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}
+.site-contact h2{font-size:1rem;letter-spacing:0}
+.site-contact dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:12px 18px;margin:12px 0 0}
+.site-contact dt{font-size:.79rem;color:var(--muted)}
+.site-contact dd{margin:2px 0 0;overflow-wrap:anywhere;font-size:.9rem}
+.site-contact dd a{display:inline}
+</style>

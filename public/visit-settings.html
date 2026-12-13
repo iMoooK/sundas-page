@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>本机访问统计设置</title>
+<style>
+body{max-width:32rem;margin:10vh auto;padding:0 22px;font:16px/1.7 system-ui;color:#183a34}
+button{font:inherit;padding:12px 18px;border-radius:8px;border:1px solid #185648;background:white;color:#185648;cursor:pointer;margin:0 10px 12px 0}
+button:first-child{background:#185648;color:white}
+output{display:block;padding:14px 0;font-weight:600}
+</style>
+<h1>本机访问统计设置</h1>
+<p>在这台设备的当前浏览器里，依次为 lonemade.com、t2do.cc 和 lonemade.cn 设置访问与官网点击统计。清除网站数据后需重新设置。</p>
+<output aria-live="polite">请允许浏览器运行脚本并保存网站数据。</output>
+<div><button data-choice="exclude">排除我的访问</button><button data-choice="restore">恢复统计</button></div>
+<script>
+const hosts=['lonemade.com','t2do.cc','lonemade.cn'];
+const position=hosts.indexOf(location.hostname);
+const key='eva-analytics-excluded';
+const message=document.querySelector('output');
+function apply(choice){
+  try{
+    if(choice==='exclude')localStorage.setItem(key,'1');
+    else localStorage.removeItem(key);
+    sessionStorage.removeItem('eva-session');
+    const state=choice==='exclude'?'已排除本浏览器的访问与点击':'已恢复统计';
+    message.textContent=location.hostname+' '+state;
+    if(position<hosts.length-1){
+      location.replace('https://'+hosts[position+1]+'/visit-settings.html#'+choice);
+    }else{
+      history.replaceState(null,'',location.pathname);
+      message.textContent='设置完成。'+state+'。';
+    }
+  }catch{
+    message.textContent=location.hostname+' 无法保存设置。请允许网站数据后重新操作。';
+  }
+}
+function start(choice){
+  if(position!==0)location.assign('https://lonemade.com/visit-settings.html#'+choice);
+  else apply(choice);
+}
+document.querySelectorAll('button').forEach(button=>button.onclick=()=>start(button.dataset.choice));
+try{
+  message.textContent=location.hostname+(localStorage.getItem(key)==='1'?' 已排除本浏览器':' 当前计入统计');
+  const action=location.hash.slice(1);
+  if(position>=0&&['exclude','restore'].includes(action))apply(action);
+}catch{message.textContent='请先允许此浏览器保存网站数据。'}
+</script>
+</html>

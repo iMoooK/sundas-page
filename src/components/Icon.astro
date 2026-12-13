@@ -1,0 +1,17 @@
+---
+const { name, size = 18 } = Astro.props;
+const arrows = {
+  right:'M4 12h15m-6-6 6 6-6 6',
+  diagonal:'M6 18 18 6M8 6h10v10',
+  globe:'M2 12h20M12 2c5 5 5 15 0 20-5-5-5-15 0-20M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z',
+  film:'M3 4h18v16H3zM7 4v16m10-16v16M3 9h4m-4 6h4m10-6h4m-4 6h4',
+  image:'M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5m-8-9h.01',
+  calc:'M5 3h14v18H5zM8 7h8m-8 4h1m3 0h1m3 0h.01M8 15h1m3 0h1m3 0h.01M8 18h1m3 0h1m3 0h.01',
+  layers:'m12 2 10 6-10 6L2 8l10-6zM2 12l10 6 10-6M2 16l10 6 10-6',
+  code:'m8 5-6 7 6 7m8-14 6 7-6 7M14 4l-4 16',
+  chevron:'m6 9 6 6 6-6',
+  search:'M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l4.5 4.5',
+  check:'m5 12 4 4L19 6',
+};
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrows[name] || arrows.right}/></svg>

@@ -1,0 +1,21 @@
+node_modules/
+.astro/
+dist/
+.runtime/
+.eva-build-*/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Local operations and credentials
+ops/hosts.local
+ops/seo-geo-baseline-*.md
+ops/verification.md
+*.sqlite*
+*.db
+*.log
+*.pem
+*.key
+deepseek.json
+coverage/

@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>三站访问与引流 · EVA API</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#f4f7f8;color:#173338;font:15px/1.55 system-ui;margin:0;font-variant-numeric:tabular-nums}main{max-width:1180px;padding:32px 5%;margin:auto}header,nav,.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:29px}h2{font-size:18px;margin-bottom:12px}p,small{color:#56696c}nav{margin:25px 0 16px}button,select{padding:8px 12px;background:white;border:1px solid #c5d3d4;color:inherit;border-radius:6px;font:inherit;cursor:pointer}button:hover,button[aria-pressed=true]{color:white;background:#145f57}nav div{display:flex;gap:5px;flex-wrap:wrap}section{background:white;padding:20px;border:1px solid #dfe6e8;border-radius:10px;min-width:0;margin-bottom:16px}.cards,.cols{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.cards strong{display:block;font-size:31px;font-weight:600}.cards section:first-child{background:#123f41;color:white}table{width:100%;border-collapse:collapse;text-align:right}td,th{border-bottom:1px solid #e5ebec;padding:10px 4px}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}th{font-weight:500;color:#587073;white-space:nowrap;font-size:13px}a{color:#10695b}tr:last-child td{border:0}.scroll{max-height:380px;overflow:auto}.bars{display:flex;gap:4px;height:155px;align-items:flex-end;margin-top:12px}.cluster{height:100%;flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;background:#f6f9fa}.cluster i{width:36%;max-width:24px;background:#219082;min-height:1px}.cluster i+i{background:#c27532}.legend{color:#167d70}.legend b{color:#ac5a20;font-weight:500;margin-left:18px}.axis{display:flex;justify-content:space-between;color:#5e7779;font-size:12px}.warning{color:#a44621}.ok{color:#117453}#tip{min-height:24px}footer{font-size:13px;color:#597174} @media(max-width:740px){.cards{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr;gap:0}section{padding:13px}main{padding:20px 12px}td{font-size:13px}h1{font-size:24px}}
+</style>
+<main>
+<header><div><h1>三站访问与引流</h1><p id="status">正在读取两台服务器…</p></div><button id="reload">刷新数据</button></header>
+<nav><div id="sites"></div><select id="period" aria-label="时间范围"><option value="1">今天（UTC）</option><option value="7" selected>近 7 天</option><option value="30">近 30 天</option></select></nav>
+<div id="warnings" class="warning" role="status"></div>
+<div class="cards" id="cards"></div>
+<section><h2>站点概览</h2><div id="overview"></div></section>
+<section><div class="top"><h2>每日访问与官网点击</h2><span class="legend">■ 访问会话<b>■ 点击会话</b></span></div><p id="tip"></p><div class="bars" id="chart"></div><div id="axis" class="axis"></div></section>
+<div class="cols" id="tables"></div>
+<footer>按 UTC 自然日、站点和浏览器会话去重。点击率 = 有官网点击的访问会话 ÷ 访问会话。页面、语言与来源按页面会话汇总，同一会话访问多个页面会分别计入。按钮和模型使用去重点击记录。AI 引荐按首次识别到的 AI 来源域名或 ChatGPT 来源参数归因，点击只统计同日同会话中随后记录的 EVA 点击。来源标记可能缺失或被伪造。站内测试和自动访问可能计入，实际到站、注册和付费需官网数据核实。首页状态为当前电脑发起的 HTTPS 检查。看板打开时每 5 分钟刷新，查询结果缓存 60 秒。</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const element=(tag,value)=>{const x=document.createElement(tag);x.textContent=value;return x};
+const sites=['lonemade.com','t2do.cc','lonemade.cn'];
+let selected='',sources=[];
+const fmt=n=>n.toLocaleString('zh-CN');
+const rate=(v,c)=>v?(c*100/v).toFixed(1)+'%':'—';
+const total=(rows,k)=>rows.reduce((n,r)=>n+r[k],0);
+function table(parent,head,rows){
+ const t=document.createElement('table');
+ const h=t.createTHead().insertRow();
+ head.forEach(v=>h.append(element('th',v)));
+ const body=t.createTBody();
+ for(const row of rows){
+   const tr=body.insertRow();
+   for(const v of row){const cell=tr.insertCell();if(v instanceof Node)cell.append(v);else cell.textContent=v}
+ }
+ parent.replaceChildren(t);
+ if(!rows.length)parent.append(element('p','该时段暂无记录'));
+}
+function render(){
+ const days=Number(el('period').value);
+ const dates=Array.from({length:days},(_,i)=>new Date(Date.now()-(days-i-1)*86400000).toISOString().slice(0,10));
+ const all=sources.flatMap(x=>x.rows).filter(r=>dates.includes(r.day));
+ const rows=all.filter(r=>!selected||r.site===selected);
+ const totals=rows.filter(r=>r.dimension==='total');
+ const views=total(totals,'views'),clicks=total(totals,'clicks');
+ const unavailable=sources.some(x=>!x.time&&(!selected||x.sites.includes(selected)));
+ el('cards').replaceChildren();
+ for(const [label,value] of [['访问会话',fmt(views)],['前往 EVA 的会话',fmt(clicks)],['官网点击率',rate(views,clicks)],['AI 引荐会话',fmt(total(rows.filter(r=>r.dimension==='ai'),'views'))]]){
+  const item=element('section',label);item.append(element('strong',unavailable?'—':value));el('cards').append(item);
+ }
+ table(el('overview'),['站点','首页','访问','点击','点击率'],sites.filter(d=>!selected||selected===d).map(d=>{
+   const src=sources.find(s=>s.sites.includes(d));
+   const data=totals.filter(r=>r.site===d);
+   const v=total(data,'views'),c=total(data,'clicks');
+   const link=element('a',d);link.href='https://'+d;link.target='_blank';link.rel='noreferrer';
+   const status=element('span',src.health[d]);status.className=src.health[d]==='200'?'ok':'warning';
+   return [link,status,...(src.time?[fmt(v),fmt(c),rate(v,c)]:['—','—','—'])];
+ }));
+ const chart=el('chart');chart.replaceChildren();
+ const points=dates.map(day=>{const group=totals.filter(r=>day===r.day);return {day,v:total(group,'views'),c:total(group,'clicks')}});
+ const max=Math.max(1,...points.map(x=>x.v));
+ for(const {day,v,c} of points){
+   const item=element('div','');item.className='cluster';item.tabIndex=0;
+   const note=day+'　访问 '+v+'　点击 '+c+'　点击率 '+rate(v,c);
+   item.setAttribute('aria-label',note);
+   item.onmouseenter=item.onfocus=item.onclick=()=>el('tip').textContent=note;
+   for(const count of [v,c]){const bar=element('i','');bar.style.height=(100*count/max)+'%';item.append(bar)}
+   chart.append(item);item.onclick();
+ }
+ el('axis').replaceChildren(...[...new Set([dates[0],dates.at(-1)])].map(day=>element('span',day)));
+ el('tables').replaceChildren();
+ for(const [dimension,title] of [['ai','AI 引荐入口与会话内 EVA 点击'],['page','热门页面'],['source','访问来源'],['language','语言分布'],['model','模型引流'],['button','按钮位置']]){
+  const group=new Map(),onlyClicks=['model','button'].includes(dimension);
+  for(const row of rows.filter(r=>r.dimension===dimension)){
+    const label=['ai','page'].includes(dimension)&&!selected?row.site+' / '+row.label:row.label;
+    const g=group.get(label)||{label,v:0,c:0};g.v+=row.views;g.c+=row.clicks;group.set(label,g);
+  }
+  const items=[...group.values()].sort((a,b)=>onlyClicks?b.c-a.c:b.v-a.v);
+  const box=element('section','');box.append(element('h2',title));const scroll=element('div','');scroll.className='scroll';box.append(scroll);
+  table(scroll,onlyClicks?['项目','点击记录']:['项目','访问','点击','点击率'],items.map(r=>onlyClicks?[r.label,r.c]:[r.label,r.v,r.c,rate(r.v,r.c)]));
+  el('tables').append(box);
+ }
+}
+for(const d of ['',...sites]){
+ const btn=element('button',d||'全部站点');btn.setAttribute('aria-pressed',String(!d));
+ btn.onclick=()=>{selected=d;for(const button of el('sites').children)button.setAttribute('aria-pressed',String(button===btn));if(sources.length) render()};el('sites').append(btn);
+}
+async function refresh(){
+ el('reload').disabled=true;
+ try{
+ const result=await fetch('/data');if(!result.ok)throw Error();
+ sources=await result.json();
+ el('warnings').textContent=sources.filter(x=>x.error).map(x=>x.sites.join('、')+' 读取失败，'+(x.time?'显示上次结果':'数据暂缺')).join('。');
+ const oldest=Math.min(...sources.filter(s=>s.time).map(s=>s.time));
+ el('status').textContent=isFinite(oldest)?'数据更新于 '+new Date(oldest).toLocaleString('zh-CN'):'等待服务器连接';
+ render();
+ }catch{el('status').textContent='看板服务连接失败，请重试'}finally{el('reload').disabled=false}
+}
+el('period').onchange=render;el('reload').onclick=refresh;refresh();setInterval(refresh,300000);
+</script></html>

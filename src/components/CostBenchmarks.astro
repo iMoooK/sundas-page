@@ -1,0 +1,50 @@
+---
+import { fromRow, translate, locales } from '../lib/i18n.mjs';
+import { estimateFresh, MAX_AGE_MS } from '../lib/pricing.mjs';
+import EvaLink from './EvaLink.astro';
+const {site,lang,page,data}=Astro.props;
+const t=key=>translate(lang,key);
+const line=s=>fromRow(lang,s);
+const amount=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:4});
+const images=page.mode==='image';
+const formats=images?['1K','2K','4K']:['480p','720p','1080p','4k'];
+
+const entries=data.models.filter(m=>m.direct&&m.kind===(images?'image':'video')&&m.rule&&!m.rule.fixedDuration);
+const rows=entries.map(model=>({model,prices:formats.map(size=>estimateFresh(model,{size,count:images?100:1,seconds:5}))}))
+ .filter(row=>row.prices.some(price=>price!==null))
+ .sort((a,b)=>(a.prices[images?0:1]??Infinity)-(b.prices[images?0:1]??Infinity));
+const heading=images?line('100 images by resolution|100 张图按分辨率比价|100 images par résolution|100 изображений по разрешению|解像度別の画像 100 枚の料金|Giá 100 ảnh theo độ phân giải|100 張圖按解析度比價'):line('Five seconds of video by resolution|5 秒视频按分辨率比价|5 secondes de vidéo par résolution|5 секунд видео по разрешению|解像度別の動画 5 秒の料金|Giá video 5 giây theo độ phân giải|5 秒影片按解析度比價');
+const note=line('Default billing group, no references. A dash means no comparable quote. Select a price to use those settings.|默认分组，不带参考素材。横线表示缺少同规格报价。点价格可套用参数。|Groupe par défaut, sans référence. Un tiret indique un tarif non comparable. Sélectionnez un prix pour appliquer les réglages.|Группа по умолчанию, без референсов. Прочерк означает отсутствие сопоставимой цены. Выберите цену для расчёта.|既定グループ、参照素材なし。横線は比較できる料金がない項目です。料金を選ぶと設定を適用します。|Nhóm mặc định, không có tham chiếu. Dấu gạch ngang là thiếu giá tương đương. Chọn giá để áp dụng thông số.|預設分組，不含參考素材。橫線表示缺少同規格報價。點擊價格可套用參數。');
+---
+{rows.length>0&&<section class="worked-example">
+<h2>{heading}</h2><p>{note}</p>
+<div class="models-table"><table>
+<thead><tr><th>{t('model')}</th>{formats.map(size=><th>{size.toUpperCase()}</th>)}<th>EVA API</th></tr></thead>
+<tbody>{rows.map(({model,prices})=><tr data-quote-expiry={Date.parse(model.checkedAt)+MAX_AGE_MS}><th scope="row">{model.name}</th>
+{prices.map((price,index)=><td>{price===null?'—':<button class="textlink reset" type="button" data-preset={model.id} data-size={formats[index]} data-kind={model.kind}>{amount.format(price)}</button>}</td>)}
+<td><EvaLink site={site} page={page.slug} lang={lang} place="benchmark" model={model.id} url={model.url} class="textlink">{t('checkPrice')}</EvaLink></td></tr>)}</tbody>
+</table></div>
+</section>}
+<script>
+for(const button of document.querySelectorAll<HTMLButtonElement>('button[data-preset]')){
+ button.onclick=()=>{
+   const form=document.querySelector<HTMLFormElement>('[data-calculator] form');
+   if(!form)return;
+   const kind=button.dataset.kind!;
+   const set=(key:string,value:string)=>{
+     const field=form.elements.namedItem(kind+key) as HTMLInputElement|HTMLSelectElement;
+     field.value=value;
+   };
+   set('Model',button.dataset.preset!);
+   set('Count',kind==='video'?'1':'100');
+   set('Attempts','1');
+   if(kind==='video'){set('Seconds','5');set('ReferenceSeconds','0')}
+   else{set('ReferenceImages','0');set('Batch','1')}
+   form.dispatchEvent(new Event('input'));
+   set('Size',button.dataset.size!);
+   form.dispatchEvent(new Event('input'));
+   form.scrollIntoView({block:'center'});
+   form.querySelector('select')?.focus({preventScroll:true});
+ };
+}
+</script>

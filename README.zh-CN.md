@@ -1,0 +1,85 @@
+# AI 生视频与生图 API · 模型选型、费用计算与接入教程
+
+[English](README.md) · 简体中文
+
+十个 Seedance 镜头，有两个要重做，预算该加多少？给一千件商品做主图，按张计费和按次计费差多少？这里是[EVA API](https://www.eveapis.com/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_home) 团队维护的三个工具站源码，可以直接在线使用。
+
+[查看最新价格](https://www.eveapis.com/pricing?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_pricing) · [视频生成 API 文档](https://www.eveapis.com/docs/published/video-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_video_docs) · [图像生成 API 文档](https://www.eveapis.com/docs/published/image-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_image_docs)
+
+## 按项目选工具
+
+| 项目 | 选模型 | 算预算 | 写代码 |
+| --- | --- | --- | --- |
+| 图生视频 | [Seedance vs Veo](https://lonemade.com/zh-cn/compare/seedance-vs-veo/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_compare) | [视频成本计算器](https://t2do.cc/zh-cn/tools/video-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_video) | [Python](https://lonemade.cn/guides/seedance-python/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_python) · [Node.js](https://lonemade.cn/guides/seedance-node/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_node) |
+| 电商商品图 | [商品图模型对比](https://lonemade.com/zh-cn/compare/product-image-models/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_products) | [1,000 张商品图](https://t2do.cc/zh-cn/cost/1000-product-images/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_batch) | [参考图编辑](https://lonemade.cn/guides/reference-image-editing/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_edit) |
+| AI 漫剧 | [分镜工作流](https://lonemade.com/zh-cn/guides/ai-comics/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_story) | [一分钟漫剧](https://t2do.cc/zh-cn/cost/one-minute-comic/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_minute) | [漫剧实战](https://lonemade.cn/guides/ai-comics/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_comic) |
+
+## Seedance 2.5 算例：成片 80 秒，为什么要按 96 秒预算？
+
+10 个镜头，每个 8 秒。假设按生成秒数计费，只有两个镜头各完整重做一次，其他八个一次通过。把所有镜头的尝试次数都填成 2，会误算成 160 秒。
+
+| 方案 | 生成秒数 | 假设每秒 ¥0.50 |
+| --- | ---: | ---: |
+| 全部一次通过 | 10 × 8 = 80 | ¥40 |
+| 重做两个完整镜头 | 80 + 2 × 8 = 96 | ¥48 |
+| 只补两段 4 秒的特写 | 80 + 2 × 4 = 88 | ¥44 |
+
+[打开已填好参数的 96 秒估算](https://t2do.cc/zh-cn/tools/video-cost/?videoModel=seedance-2-5&videoCount=12&videoSeconds=8&videoAttempts=1&videoSize=720p&videoReferenceSeconds=0&utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_retakes) · [比较不同分辨率的报价](https://lonemade.com/zh-cn/insights/seedance-2-5/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_resolution)
+
+用 Node.js 24 运行[本地算例](examples/video-budget.mjs)。第一个参数是每秒单价，`8x2` 表示一个 8 秒镜头总共生成两次。无需安装依赖、填写密钥或调用模型。
+
+```sh
+node examples/video-budget.mjs 0.50 8x2 8x2 8 8 8 8 8 8 8 8
+# { plannedSeconds: 80, billedSeconds: 96, cost: 48 }
+```
+
+示例单价仅供演算。若按次计费，补两段短镜头和重做两个完整镜头的请求数相同，缩短时长未必省钱。正式报价前请核对分辨率、参考素材与计费单位。
+
+## 提交视频任务超时，能直接重发吗？
+
+超时时，服务端可能已经接单。拿到任务 ID 就立即保存，先查询原任务状态。没拿到 ID 时，先用请求日志和平台任务记录核对，避免重复生成和计费。 [查看 Python 和 Node.js 恢复示例](https://lonemade.cn/insights/seedance-2-5/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_recovery)
+
+## 多语言工具
+
+| 语言 | 视频模型 | 生图计算器 |
+| --- | --- | --- |
+| English | [Video models](https://lonemade.com/en/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_models_en) | [Image cost](https://t2do.cc/en/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_images_en) |
+| 简体中文 | [视频模型](https://lonemade.com/zh-cn/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_models_zh-cn) | [生图费用](https://t2do.cc/zh-cn/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_images_zh-cn) |
+| Français | [Modèles vidéo](https://lonemade.com/fr/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_models_fr) | [Coût des images](https://t2do.cc/fr/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_images_fr) |
+| Русский | [Видеомодели](https://lonemade.com/ru/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_models_ru) | [Стоимость изображений](https://t2do.cc/ru/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_images_ru) |
+| 日本語 | [動画モデル](https://lonemade.com/ja/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_models_ja) | [画像生成費用](https://t2do.cc/ja/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_images_ja) |
+| Tiếng Việt | [Mô hình video](https://lonemade.com/vi/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_models_vi) | [Chi phí tạo ảnh](https://t2do.cc/vi/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_images_vi) |
+| 繁體中文 | [影片模型](https://lonemade.com/zh-tw/models/video/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_models_zh-tw) | [生圖費用](https://t2do.cc/zh-tw/tools/image-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_images_zh-tw) |
+
+供文档检索工具读取的文本索引 · [lonemade.com](https://lonemade.com/llms.txt) · [t2do.cc](https://t2do.cc/llms.txt) · [lonemade.cn](https://lonemade.cn/llms.txt)
+
+## 本地运行
+
+```sh
+git clone https://github.com/iMoooK/sundas-page.git
+cd sundas-page
+npm ci
+npm run build
+SITE_DOMAIN=t2do.cc PORT=4321 npm run serve
+```
+
+打开 http://127.0.0.1:4321/zh-cn/ · 使用 Node.js 24 和 Astro。仓库附带的是价格快照，超过 48 小时的报价会暂停估算。
+
+需要新报价时，在启动服务前同步公开价格并重新构建
+
+```sh
+npm run sync -- .runtime/catalog-preview.json
+CATALOG_FILE="$PWD/.runtime/catalog-preview.json" npm run build
+```
+
+[Docker、Nginx 与部署说明](DEPLOYMENT.zh-CN.md) · [模型选择规则](src/lib/model-selection.mjs) · [计费逻辑](src/lib/pricing.mjs)
+
+## 联系方式
+
+咨询接入时可以附上模型、分辨率和预计用量。请勿在公开 Issue 中粘贴密钥或私有素材。
+
+- 邮箱 · [97yinhao@gmail.com](mailto:97yinhao@gmail.com)
+- 微信 · `okokokshutup`
+- WhatsApp · [@Aiden0611](https://wa.me/8618583796290)
+- Telegram · [@MsuCrazy](https://t.me/MsuCrazy)
+- QQ · `510883962`

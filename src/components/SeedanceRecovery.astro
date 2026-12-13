@@ -1,0 +1,50 @@
+---
+import {pythonRecovery,nodeRecovery} from '../../content/recovery-code.mjs';
+import {guideDetails} from '../../content/workflows.mjs';
+const {paragraphs:p}=Astro.props;
+const query=guideDetails['image-to-video'].sections[1].command;
+---
+<p>这篇适用于通过 EVA 的 <code>/v1/videos</code> 接口提交的任务。只用网页工具生成视频的用户，先去该工具的任务历史里找结果。</p>
+<ul>
+<li><strong>手里有任务编号或提交回复：</strong>从回复中找到 <code>id</code>，直接<a class="textlink" href="#lookup">查询这条任务</a>。</li>
+<li><strong>没收到编号：</strong>{p[1]}</li>
+<li><strong>已经看到 completed：</strong>尽快下载。<a class="textlink" href="#download">用脚本保存视频</a>时不需要重新生成。</li>
+</ul>
+<h2>怎么认出要找的那条视频？</h2>
+<p>例如你在做一集漫剧，先提交了“列车进站”，再提交“主角下车”。第二次提交后断网了。重新联网时，两条任务的完成顺序可能刚好倒过来。</p>
+<p>{p[0]}</p>
+<p>比如，提交“主角下车”后收到下面这行回复。这里的 <code>task_demo_B</code> 就是编号，<code>queued</code> 表示已经排队。示例编号不能用来查询真实视频。</p>
+<div class="terminal"><pre><code>{'{"id":"task_demo_B","status":"queued"}'}</code></pre></div>
+<p>做多条视频时，把镜头名和编号记在一起。一张表就够了。</p>
+<div class="models-table"><table>
+<thead><tr><th>镜头</th><th>接口返回的编号</th><th>保存成</th></tr></thead>
+<tbody><tr><td>列车进站</td><td>task_demo_A</td><td>01-进站.mp4</td></tr>
+<tr><td>主角下车</td><td>task_demo_B</td><td>02-下车.mp4</td></tr></tbody></table></div>
+<p>如果要找第二段，就查表格第二行的编号，别凭下载顺序判断。</p>
+<h2 id="lookup">用原来的编号查一次进度</h2>
+<p>自己用 API 的开发者可以在终端运行下面的查询命令。它只查进度，不会创建新视频。</p>
+<p>先把提交任务时用的密钥放在环境变量 <code>EVA_API_KEY</code> 里，再把第一行引号中的文字换成真实任务编号。</p>
+<div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>终端 · 查询视频</span><button type="button" class="copy-code" data-copy-code>复制命令</button></div><pre><code>{'TASK_ID="换成主角下车的镜头的任务编号"\n'+query}</code></pre></div>
+<h2>看回复里的 status，决定下一步</h2>
+<ul>
+<li><code>queued</code> 或 <code>in_progress</code> 表示还在排队或生成。等几秒，再用同一个编号查一次。</li>
+<li><code>completed</code> 表示视频做好了。打开回复里 <code>url</code> 对应的链接，下载后保存为“02-下车.mp4”。</li>
+<li><code>failed</code> 表示生成失败。先看 <code>error</code> 里的原因，比如素材地址是否失效，处理后再决定是否重做。</li>
+</ul>
+<p><strong>成片只保留 24 小时，从生成完成时开始算。</strong> 如果上午 10 点生成完，晚上 8 点才看到消息，剩下的下载时间就只有 14 小时。下载后打开文件，确认画面确实是主角下车。</p>
+<h2 id="download">用 Python 或 Node.js 自动等候并下载</h2>
+<p>选一个版本即可。先在同一个终端设置 <code>EVA_API_KEY</code>，再运行 <code>export TASK_ID="真实任务编号"</code>。两个示例每隔 5 秒查一次，最多查 30 次，只发送查询和下载请求。下载时不会把密钥发到视频链接。</p>
+{[['Python 3','recover.py','python3 recover.py',pythonRecovery],['Node.js 22+','recover.mjs','node recover.mjs',nodeRecovery]].map(([label,file,run,code])=><details>
+  <summary>{label} · 查看完整代码</summary>
+  <p>把下面的代码保存为 <code>{file}</code>，在文件所在目录运行 <code>{run}</code>。</p>
+  <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{file}</span><button type="button" class="copy-code" data-copy-code>复制代码</button></div><pre><code>{code}</code></pre></div>
+</details>)}
+<p>成功后，当前目录会出现以任务编号命名的 MP4 文件。播放确认后再改名。只有 .part 文件时下载还没完成，网络恢复后可重新运行脚本。不要同时运行两份脚本下载同一条视频。</p>
+<h2>查询成功了，为什么还是拿不到视频？</h2>
+<ul>
+<li><strong>HTTP 200 但还在排队。</strong>查询成功只说明收到了回复，等 status 变为 completed 再下载。</li>
+<li><strong>HTTP 403。</strong>查询时核对密钥分组。若是下载链接拒绝访问，可以按 EVA 文档改用 <code>GET /v1/videos/{'{task_id}'}/content</code> 获取文件。</li>
+<li><strong>HTTP 429。</strong>先暂停。按回复中的 Retry-After 等待，再查询同一编号。</li>
+<li><strong>HTTP 410。</strong>文件已过保留期。先查本地备份和团队存储，反复查询不会找回已过期的成片。</li>
+</ul>
+<p>下次提交前，先给分镜编号。提交成功马上把返回的 id 写进文件。需要从创建任务开始，可以看<a class="textlink" href="/guides/seedance-python/">Python 提交示例</a>和<a class="textlink" href="/guides/seedance-node/">Node.js 轮询示例</a>。</p>
