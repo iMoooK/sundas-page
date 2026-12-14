@@ -1,3 +1,4 @@
+import {offers} from './budget.mjs';
 import {questions} from '../../content/questions.mjs';
 import { locales, translate, fromRow } from './i18n.mjs';
 import { series, links } from './catalog.mjs';
@@ -25,6 +26,9 @@ export const tools = [
 ];
 
 export function topics(site) {
+  return [...offers.filter(o=>o.site===site.type),...regularTopics(site)];
+}
+function regularTopics(site) {
   if (site.type === 'studio') return [
     ...questions.filter(q=>q.site==='studio'),
     { key:'home', slug:'', type:'studioHome' },

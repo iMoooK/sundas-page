@@ -1,0 +1,80 @@
+---
+import {translate,fromRow,locales} from '../lib/i18n.mjs';
+import {capacity} from '../lib/budget.mjs';
+import {estimateFresh,MAX_AGE_MS} from '../lib/pricing.mjs';
+import {links} from '../lib/catalog.mjs';
+import EvaLink from './EvaLink.astro';
+const {site,page,lang,data}=Astro.props;
+const t=k=>translate(lang,k), l=row=>fromRow(lang,row);
+const tool=site.type==='tool', docs=site.type==='docs';
+const money=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:7});
+const groups=(page.kind?[page.kind]:['video','image']).map(kind=>{
+ const video=kind==='video';
+ const rows=data.models.filter(m=>m.kind===kind&&m.direct&&m.rule?.unit===(video?'second':'image')&&!m.rule.outputsPerRequest&&
+ (tool||(video?m.id.startsWith('seedance-'):true))).map(m=>{
+  const size=video?'720p':m.id==='gpt-image-2-fast'?'1024x1024':'1K';
+  const unit=estimateFresh(m,{size,seconds:video?5:0,count:1});
+  return {m,size,unit,cap:unit&&capacity(100,unit),totals:(video?[5,10,15,20]:[1,100,1000,110]).map(n=>estimateFresh(m,{size,seconds:video?(n===20?10:n):0,count:video?(n===20?2:1):n}))};
+ }).filter(r=>r.cap).sort((a,b)=>a.unit-b.unit);
+ return {kind,video,rows};
+});
+const heading=l('Whole outputs|最多生成|Quantité entière|Количество|生成可能数|Số lượng tối đa|最多生成');
+const rest=l('Remaining|余额|Solde|Остаток|残額|Còn lại|餘額');
+const sample=groups[0].rows.find(r=>r.m.id===(page.kind==='image'?'gpt-image-2-fast':'seedance-2-5')&&r.totals[3]!==null);
+---
+<section class="shell inner-section limits">
+{docs&&<article>
+<h2>40 条视频为什么要先算 44 条？</h2>
+<p>假设每条 5 秒，交付 40 条，最多允许 4 条各重做一次。按示例价每秒 0.46 元，首轮要 92 元，重做预留 9.20 元。总计 101.20 元，超过 100 元预算。改为最多重做 3 条，预估 98.90 元。实际单价见下表。</p>
+<h2>在提交队列前先运行一次</h2>
+<p>下载 <a class="textlink" href="https://github.com/iMoooK/sundas-page/tree/main/examples/budgets">GitHub 示例所在仓库</a>，在仓库根目录用 Node.js 22 或更高版本运行。只请求公开报价，无需密钥，不会生成图片或视频。</p>
+<pre><code>{'curl -fsS https://t2do.cc/datasets/pricing.json -o .sundas-rates.json\nnode examples/budgets/limit.mjs .sundas-rates.json seedance-2-5 720p 5 100 40 4\nnode examples/budgets/limit.mjs .sundas-rates.json gpt-image-2-fast 1024x1024 0 100 100 10'}</code></pre>
+<p>模型和规格后面依次填每条秒数、预算、首轮数量、额外重做数量。图片秒数填 0。两条命令各自使用独立预算。退出码 0 表示预估通过，2 表示超额，其他错误也应停止提交。</p>
+<p>只适用于无参考素材的按秒视频和按张图片。多个工作进程共享余额时，提交前还要在同一个数据库事务内扣减可用预算。遇到超时先查原任务，避免重复扣费。</p>
+<div class="actions"><a class="textlink" href="/guides/seedance-node/">Node.js 提交视频</a><a class="textlink" href="/guides/text-to-image/">提交图片</a></div>
+</article>}
+{tool&&<label>{l('Budget|预算|Budget|Бюджет|予算|Ngân sách|預算')} (CNY)
+<input type="number" min="0" max="1000000" step="0.01" required value="100" data-funds inputmode="decimal"/></label>}
+{!tool&&!docs&&sample&&<p class="example" data-quote-expiry={Date.parse(sample.m.checkedAt)+MAX_AGE_MS}><strong>{sample.m.name} · {sample.size}</strong><br/>{page.kind==='video'?'10 s × 2':'100 + 10'} = {money.format(sample.totals[3])}<br/><EvaLink {site} {lang} page={page.slug} place="budget-example" model={sample.m.id} url={sample.m.url} class="textlink">{t('checkPrice')}</EvaLink></p>}
+<p>{l('No reference inputs. Each row is a separate estimate. Only per-second video and per-image rates are included.|不带参考素材，每行单独估算。仅比较按秒计费的视频和按张计费的图片。|Sans référence. Chaque ligne est indépendante. Vidéo à la seconde et images à l’unité uniquement.|Без референсов. Каждая строка рассчитана отдельно. Только тарифы за секунду видео или за изображение.|参照素材なし。各行は独立した試算で、動画は秒単価、画像は枚単価のみ。|Không dùng tư liệu tham chiếu. Từng dòng tính riêng, chỉ dùng giá theo giây video hoặc theo ảnh.|不含參考素材，每列單獨估算。只比較按秒計費的影片與按張計費的圖片。')}</p>
+<p>{t('assumptions')} · {t('checked')} <time datetime={data.checkedAt}>{data.checkedAt.slice(0,10)} UTC</time></p>
+{groups.map(({kind,video,rows})=><div class="group" data-price-group>
+<h2>{t(kind)} {tool&&(video?' · 5 s':' · × 1')}</h2>
+{!rows.length?<p>{t('unavailable')}</p>:<div class="models-table"><table>
+<thead><tr><th>{t('model')}</th>{(tool?['CNY',heading,rest]:video?['5 s','10 s','15 s','10 s × 2']:['× 1','× 100','× 1000','100 + 10']).map(h=><th>{h}</th>)}<th>EVA API</th></tr></thead>
+<tbody>{rows.map(({m,size,unit,totals,cap})=><tr data-unit={unit} data-quote-expiry={Date.parse(m.checkedAt)+MAX_AGE_MS}>
+<th scope="row">{m.name}<br/><small>{size}</small></th>
+{tool?<><td>{money.format(unit)}</td><td data-max>{cap.count}</td><td data-rest>{money.format(cap.remaining)}</td></>:totals.map(cost=><td>{cost===null?'—':money.format(cost)}</td>)}
+<td><EvaLink {site} {lang} page={page.slug} place="budget-price" model={m.id} url={m.url} class="textlink">{t('checkPrice')}</EvaLink></td>
+</tr>)}</tbody></table></div>}
+<p data-expired-note hidden>{t('unavailable')}</p>
+<div class="actions"><EvaLink {site} {lang} page={page.slug} place="budget-docs" url={video?links.videoReference:links.imageDocs}>{t('docs')}</EvaLink>
+{!docs&&<a class="button secondary" href={tool?'/'+lang+'/tools/'+kind+'-cost/':'/'+lang+'/models/'+(video?'seedance':'nano-banana')+'/'}>{t(tool?(video?'videoTool':'imageTool'):kind)}</a>}</div>
+</div>)}
+</section>
+<style>
+.limits{line-height:1.65}.limits p{max-width:78ch;margin:1rem 0}.limits .group,.limits h2{margin-block:1.6rem}.limits label,.example{font-size:1.3rem;font-weight:600}.limits input{background:transparent;color:inherit;padding:.55rem;border:1px solid currentColor;border-radius:.6rem;font:inherit;max-width:calc(100% - 1rem);width:11rem;margin-inline:.5rem}.limits pre{background:#142438;color:#fff;padding:1rem;overflow:auto;border-radius:12px}.limits .actions{margin-top:1rem}.limits .models-table{overflow:auto}.limits td{white-space:nowrap}
+</style>
+<script>
+import {capacity} from '../lib/budget.mjs';
+const funds=document.querySelector<HTMLInputElement>('[data-funds]');
+const money=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'CNY',maximumFractionDigits:7});
+function recalc(){
+ for(const row of document.querySelectorAll<HTMLElement>('.limits [data-quote-expiry]')){
+  if(Number(row.dataset.quoteExpiry)<Date.now()){row.remove();continue}
+  if(!funds||!row.dataset.unit)continue;
+  const result=funds.validity.valid?capacity(funds.valueAsNumber,Number(row.dataset.unit)):null;
+  row.querySelector('[data-max]')!.textContent=result?String(result.count):'—';
+  row.querySelector('[data-rest]')!.textContent=result?money.format(result.remaining):'—';
+ }
+ for(const group of document.querySelectorAll<HTMLElement>('[data-price-group]')){
+  if(group.querySelector('table')&&!group.querySelector('[data-unit]')){
+   group.querySelector('table')!.hidden=true;
+   group.querySelector<HTMLElement>('[data-expired-note]')!.hidden=false;
+  }
+ }
+}
+recalc();
+funds?.addEventListener('input',recalc);
+funds?.addEventListener('change',()=>{if(funds.validity.valid)document.dispatchEvent(new CustomEvent('sundas-action',{detail:'calculate'}))});
+</script>

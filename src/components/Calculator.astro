@@ -73,6 +73,7 @@ const imageSize = ['512','1K','1.5K','2K','3K','4K'];
     {mode!=='usage'&&<small>{t('checked')} <time datetime={data.checkedAt}>{catalogDate}</time></small>}
     {!project && <EvaLink site={site} lang={lang} page={page.slug} place="quote" url={links[page.kind] || links.pricing}>{t('checkPrice')}</EvaLink>}
     {project && selectSets.map(kind=><a class="button secondary" data-quote={kind} data-eva data-placement="quote" href={trackedLink(links[kind],site.domain,lang,page.slug,'quote')}>{t(kind)} <Icon name="diagonal" size={15}/></a>)}
+    {['video','image'].includes(mode)&&<div class="budget-links"><EvaLink {site} {lang} page={page.slug} url={mode==='video'?links.videoReference:links.imageDocs} place="estimate-docs" class="textlink">{t('docs')}</EvaLink> <EvaLink {site} {lang} page={page.slug} url={links.signup} place="estimate-key" class="textlink">{t('signup')}</EvaLink></div>}
     {mode!=='usage' && <div class="budget-links">
       <button type="button" data-share-budget data-done={label('Copied|已复制|Copié|Скопировано|コピーしました|Đã sao chép|已複製')}>{label('Copy budget link|复制预算链接|Copier le lien du devis|Скопировать ссылку на расчёт|見積もりリンクをコピー|Sao chép liên kết dự toán|複製預算連結')}</button>
       <input hidden readonly data-share-fallback aria-label="URL"/>

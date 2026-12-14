@@ -6,6 +6,10 @@ How much will ten Seedance clips cost if two need a second take? Which image mod
 
 [Check current prices](https://www.eveapis.com/pricing?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_pricing) · [Video API docs](https://www.eveapis.com/docs/published/video-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_video_docs) · [Image API docs](https://www.eveapis.com/docs/published/image-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_image_docs)
 
+[Seedance API prices](https://lonemade.com/en/pricing/seedance/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_seedance_prices) · [Image API cost per 1,000](https://lonemade.com/en/pricing/image-api/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_image_prices) · [What can ¥100 buy?](https://t2do.cc/en/tools/budget-limit/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_limits) · [Node.js budget guard (中文)](https://lonemade.cn/guides/api-budget-guard/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_guard)
+
+[Run the free budget check locally](examples/budgets/README.md)
+
 ## Start with a project
 
 | Project | Compare models | Estimate cost | Integration guides (中文) |

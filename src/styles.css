@@ -187,3 +187,8 @@ pre code{font:400 .85rem/1.62 var(--mono)}
 .worked-example tfoot th,.worked-example tfoot td{border-top:1px solid var(--line)}
 .editorial-detail{margin-block:30px}
 .editorial-detail p,.doc-body .docs-meta{margin-block:10px}
+
+.calc-result .budget-links .textlink{color:inherit;text-decoration:underline}
+.price-entry{gap:12px 24px;line-height:1.5}
+.price-entry a{overflow-wrap:anywhere;min-width:0}
+.price-entry svg{flex:none}

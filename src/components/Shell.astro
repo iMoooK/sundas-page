@@ -21,7 +21,7 @@ const title = titleFor(page,site,lang);
 const searchTitle = searchTitleFor(page,site,lang);
 const description = descFor(page,site,lang);
 const image = base + shareImageFor(page,site);
-const article = ['guide','story','scenario','question'].includes(page.type);
+const article = (site.type==='docs'&&page.type==='offer')||['guide','story','scenario','question'].includes(page.type);
 const home = page.key === 'home';
 const menu = site.type === 'studio' ? [
   ['models/video','video'], ['models/image','image'], ['compare/video','comparisons'], ['guides/ai-comics','guides'],
@@ -34,7 +34,7 @@ const schema = home ? { '@context':'https://schema.org','@type':'WebSite',url:ba
     ...(page.published?{datePublished:page.published}:{}), ...(page.modified?{dateModified:page.modified}:{}) };
 const org={'@type':'Organization','@id':base+'/#publisher',name:site.brand,url:base+path(),logo:base+brandAssets+'/apple-touch-icon.png'};
 schema.publisher=org;
-if(page.type==='calculator')Object.assign(schema,{'@type':'WebApplication',applicationCategory:'FinanceApplication',operatingSystem:'Web',isAccessibleForFree:true});
+if(page.type==='calculator'||(page.type==='offer'&&site.type==='tool'))Object.assign(schema,{'@type':'WebApplication',applicationCategory:'FinanceApplication',operatingSystem:'Web',isAccessibleForFree:true});
 if(page.type==='question')schema.abstract=description;
 const breadcrumbs = page.slug ? {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
   {'@type':'ListItem',position:1,name:t('home'),item:base + path()},
@@ -100,10 +100,13 @@ for(const row of document.querySelectorAll<HTMLElement>('tr[data-quote-expiry]')
           let session=sessionStorage.getItem('eva-session');
           if(!session){session=crypto.randomUUID();sessionStorage.setItem('eva-session',session)}
           const payload={session,lang:document.body.dataset.lang,page:document.body.dataset.page,slot,model,via};
-          navigator.sendBeacon('/_events/'+event,new Blob([JSON.stringify(payload)],{type:'application/json'}));
+          const path='/_events/'+event;
+          const body=new Blob([JSON.stringify(payload)],{type:'application/json'});
+          if(!navigator.sendBeacon?.(path,body)) fetch(path,{method:'POST',body,keepalive:true}).catch(()=>{});
         } catch { /* Storage restrictions must not block navigation. */ }
       }
-      document.addEventListener('click',event=>{
+      function trackLink(event:MouseEvent){
+        if(event.type==='auxclick'&&event.button!==1)return;
         const target=event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a') : null;
         if(!target) return;
         if(target.hasAttribute('data-locale') && document.querySelector('[data-calculator]') && location.search){
@@ -114,7 +117,9 @@ for(const row of document.querySelectorAll<HTMLElement>('tr[data-quote-expiry]')
         }
         if(target.dataset.action) report('action',target.dataset.action);
         if(target.hasAttribute('data-eva')) report('click',target.dataset.placement,target.dataset.model);
-      });
+      }
+      document.addEventListener('click',trackLink);
+      document.addEventListener('auxclick',trackLink);
       document.addEventListener('sundas-action',e=>report('action',(e as CustomEvent).detail));
       const {via,slot}=acquisition(location.search,document.referrer);
       report('view',slot,'',via);

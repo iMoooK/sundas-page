@@ -6,6 +6,10 @@
 
 [查看最新价格](https://www.eveapis.com/pricing?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_pricing) · [视频生成 API 文档](https://www.eveapis.com/docs/published/video-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_video_docs) · [图像生成 API 文档](https://www.eveapis.com/docs/published/image-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_image_docs)
 
+[Seedance API 秒价对比](https://lonemade.com/zh-cn/pricing/seedance/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_seedance_prices) · [千张生图报价](https://lonemade.com/zh-cn/pricing/image-api/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_image_prices) · [100 元能生成多少？](https://t2do.cc/zh-cn/tools/budget-limit/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_limits) · [提交前拦截超预算任务](https://lonemade.cn/guides/api-budget-guard/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_guard)
+
+[本地运行免费预算检查](examples/budgets/README.md)
+
 ## 按项目选工具
 
 | 项目 | 选模型 | 算预算 | 写代码 |

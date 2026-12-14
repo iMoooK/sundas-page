@@ -17,7 +17,7 @@ export function acquisition(search, referrer) {
   const via=channel || host;
   const tag=params.get('utm_content')||'';
   const slot=via==='github.com' && params.get('utm_campaign')==='sundas_page' &&
-    /^(en|zh-cn)_(home|pricing|video_builder|image_builder|video_docs|image_docs|compare|video|python|node|products|batch|edit|story|minute|comic|retakes|resolution|recovery|(models|images)_(en|zh-cn|zh-tw|fr|ru|ja|vi))$/.test(tag) ? tag : '';
+    /^(en|zh-cn)_(home|limits|seedance_prices|image_prices|guard|pricing|video_builder|image_builder|video_docs|image_docs|compare|video|python|node|products|batch|edit|story|minute|comic|retakes|resolution|recovery|(models|images)_(en|zh-cn|zh-tw|fr|ru|ja|vi))$/.test(tag) ? tag : '';
   return {via,slot};
 }
 

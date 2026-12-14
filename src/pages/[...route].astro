@@ -1,4 +1,6 @@
 ---
+import Budget from '../components/Budget.astro';
+import {offers} from '../lib/budget.mjs';
 import RequestLab from '../components/RequestLab.astro';
 import Question from '../components/Question.astro';
 import {questions} from '../../content/questions.mjs';
@@ -139,12 +141,18 @@ const command = page.guide?.path.startsWith('/v1/')
     </section>
   </>}
 
+  {page.type==='offer'&&<>
+    <section class="shell sub-hero brief"><div class="breadcrumbs"><a href={href()}>{t('home')}</a></div><h1>{title}</h1><p>{description}</p></section>
+    <Budget {site} {lang} {page} {data}/>
+  </>}
+  {page.type!=='error'&&page.type!=='offer'&&page.key==='home'&&<div class="shell actions price-entry">{offers.filter(o=>o.site===site.type).map(o=><a class="textlink" href={href(o.slug)}>{titleFor(o,site,lang)} <Icon name="right"/></a>)}</div>}
   {['question','catalog','model','compare','scenario','calculator','docIndex','guide','story'].includes(page.type)&&<>
     <section class:list={['shell sub-hero',{brief:page.type==='calculator'}]}>
       <div class="breadcrumbs"><a href={href()}>{t('home')}</a><span>›</span><span>{title}</span></div>
       <h1>{title}</h1>
       {page.type==='calculator' ? <p>{page.mode==='usage'?t('usageNote'):t(page.mode==='compare'?'sameSpecs':'assumptions')}</p> : <p>{page.type==='model'?fromRow(lang,notes[page.model]):page.type==='scenario'?fromRow(lang,scenarios[page.mode][0]):description}</p>}
       {!['calculator','story'].includes(page.type)&&<div class="actions"><EvaLink site={site} lang={lang} page={page.slug} url={primary}>{t(page.type==='guide'||page.type==='docIndex'?'docs':page.type==='model'?'showModel':'open')}</EvaLink>{site.type==='studio'&&page.kind&&<a class="button secondary" href={href('compare/'+page.kind)}>{t(page.kind==='video'?'videoCompare':'imageCompare')}</a>}</div>}
+      <div class="actions price-entry">{offers.filter(o=>o.site===site.type&&(!o.kind||!page.kind||o.kind===page.kind)).map(o=><a class="textlink" href={href(o.slug)}>{titleFor(o,site,lang)} <Icon name="right"/></a>)}</div>
     </section>
     {page.type==='question'&&<Question {site} {lang} {page} {data}/>}
     {page.type==='calculator' && <section class="shell inner-section"><Calculator site={site} lang={lang} page={page} data={data}/>{page.mode!=='usage'&&<WorkedExample site={site} lang={lang} page={page} data={data} mode={page.mode}/>}{['image','video'].includes(page.mode)&&<RequestLab {site} {page} {lang} kind={page.mode}/>}<div class="section-head related"><h2>{t('seeTools')}</h2></div><div class="tool-choices">{tools.filter(x=>x.slug!==page.slug).map(item=><a class="model-tile" href={href(item.slug)}><strong>{t(item.key)}</strong><Icon name="right"/></a>)}</div></section>}
