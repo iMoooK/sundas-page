@@ -1,0 +1,54 @@
+---
+import {fromRow,translate} from '../lib/i18n.mjs';
+import {links} from '../lib/catalog.mjs';
+import EvaLink from './EvaLink.astro';
+const {lang,site,page}=Astro.props;
+const l=s=>fromRow(lang,s), t=k=>translate(lang,k);
+const fields=[
+ l('Cost per clip or image (CNY)|每条视频或每张图的生成费（元）|Prix par vidéo ou image (CNY)|Цена ролика или изображения (CNY)|動画・画像1点の生成費（元）|Giá mỗi video hoặc ảnh (CNY)|每支影片或每張圖的生成費（元）'),
+ l('Paid outputs|付费生成数|Résultats payés|Оплачено|有料生成数|Số lượt trả phí|付費生成數'),
+ l('Usable outputs|最终采用数|Résultats retenus|Принято|採用数|Số được chọn|最終採用數')
+];
+const cost=l('Cost per usable output|每份可用成品成本|Coût par résultat retenu|Цена принятой работы|採用1点あたり|Chi phí mỗi sản phẩm được chọn|每份可用成品成本');
+const note=l('Illustrative inputs only. Compare the same task and quality standard. For video, multiply the per-second rate by clip length before entering the cost.|初始数字仅为算例。请用同一任务和验收标准比较。视频按秒计费时，先用秒价乘以每条时长。|Exemple fictif. Comparez la même tâche à qualité égale. Pour la vidéo, multipliez le tarif par seconde par la durée du clip.|Начальные значения условны. Используйте одну задачу и одинаковые критерии. Умножьте тариф за секунду на длину ролика.|初期値は例です。同じ課題と採用基準で比較し、動画は秒単価に秒数を掛けて入力します。|Số liệu mẫu. So sánh cùng nhiệm vụ và tiêu chuẩn. Với video, nhân đơn giá mỗi giây với thời lượng clip.|初始數字僅為算例。請用相同任務和驗收標準比較。影片按秒計費時，先用秒價乘以每支時長。');
+---
+<section class="shell inner-section delivery">
+<p>{note}</p>
+<div class="pair">
+{[[2,20,10],[3,20,18]].map((example,i)=><fieldset>
+<legend>{t('model')} {'AB'[i]}</legend>
+{fields.map((label,k)=><label>{label}<input type="number" required step={k?'1':'any'} min={k?'1':'0.0000001'} max="1000000" inputmode={k?'numeric':'decimal'} value={example[k]}/></label>)}
+<p>{cost}</p>
+<output aria-live="polite">{i?'¥3.33':'¥4.00'}</output>
+<small>{i?'3 × 20 ÷ 18':'2 × 20 ÷ 10'}</small>
+<p data-error hidden>{l('Enter positive values. Usable outputs cannot exceed paid outputs.|请填正数，采用数不能超过付费生成数。|Valeurs positives requises. Le nombre retenu ne peut dépasser le nombre payé.|Введите положительные значения. Принято не больше, чем оплачено.|正の値を入力し、採用数は生成数以下にしてください。|Nhập số dương. Số được chọn không được vượt số đã trả phí.|請填正數，採用數不能超過付費生成數。')}</p>
+</fieldset>)}
+</div>
+<p>{l('In the example, B costs more per generation but less per usable output. With 20 paid outputs at ¥3 each, B needs 15 usable results to match A at ¥4 each.|示例中 B 的单价更高，但每份成品更便宜。B 每次 3 元，生成 20 份花 60 元，采用 15 份就能与 A 的每份 4 元持平。|Dans cet exemple, B coûte 60 CNY pour 20 résultats. Avec 15 retenus, B égale A à 4 CNY par résultat.|В примере 20 генераций B стоят 60 юаней. При 15 принятых работах цена сравняется с A — 4 юаня.|例では B の生成20点で60元。15点採用なら A と同じ1点4元です。|Trong ví dụ, B tốn 60 CNY cho 20 lần tạo. Chọn 15 sản phẩm thì chi phí bằng A ở mức 4 CNY mỗi sản phẩm.|範例中 B 每次 3 元，生成 20 份花 60 元，採用 15 份即可與 A 的每份 4 元持平。')}</p>
+<div class="actions"><EvaLink {site} {lang} page={page.slug} url={links.pricing} place="delivery-price">{t('checkPrice')}</EvaLink>
+{['video','image'].map(k=><a class="button secondary" href={'/'+lang+'/tools/'+k+'-cost/'}>{t(k+'Tool')}</a>)}</div>
+</section>
+<style>
+.delivery p{max-width:78ch;line-height:1.7}.pair{display:grid;gap:1.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin:1.6rem 0}
+fieldset{min-width:0;background:var(--surface);border:1px solid var(--line);padding:clamp(1rem,3vw,2rem);border-radius:18px}
+legend{font-weight:750;font-size:1.35rem;padding:0 .5rem}label,small{display:block}input{color:inherit;background:transparent;display:block;width:100%;font:inherit;font-size:1.05rem;padding:.6rem .8rem;border-radius:8px;border:1px solid var(--line);margin:.4rem 0 1rem}
+output{color:var(--primary);font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}small{margin-top:.4rem}
+</style>
+<script>
+import {delivery} from '../lib/delivery.mjs';
+const money=new Intl.NumberFormat(document.documentElement.lang,{currency:'CNY',style:'currency',maximumFractionDigits:5});
+for(const group of document.querySelectorAll<HTMLFieldSetElement>('.delivery fieldset')){
+ const inputs=Array.from(group.querySelectorAll('input'));
+ function refresh(){
+  const [price,n,k]=inputs.map(i=>i.valueAsNumber);
+  const result=inputs.every(i=>i.validity.valid)&&delivery(price,n,k);
+  group.querySelector('output')!.textContent=result?money.format(result.cost):'—';
+  group.querySelector('small')!.textContent=result?price+' × '+n+' ÷ '+k+' · '+(100*result.share).toFixed(1)+'%':'';
+  group.querySelector<HTMLElement>('[data-error]')!.hidden=!!result;
+  return !!result;
+ }
+ refresh();
+ group.addEventListener('input',refresh);
+ group.addEventListener('change',()=>{if(refresh())document.dispatchEvent(new CustomEvent('sundas-action',{detail:'calculate'}))});
+}
+</script>

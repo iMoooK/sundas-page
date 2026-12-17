@@ -27,6 +27,8 @@ export async function verifySite(site, folder) {
       assert.deepEqual([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]),listed.filter(url=>url.startsWith(origin+'/'+lang+'/')));
     }
   }
+  // Validate that every published page can be reached through real HTML links.
+  const graph=new Map();
   const assetChecks=new Set();
   for(const route of routes) {
     const content=await readFile(resolve(root,'.'+route,'index.html'),'utf8');
@@ -44,6 +46,7 @@ export async function verifySite(site, folder) {
       assert(alternates.some(x=>x[1]===code&&x[2]===origin+alternate),'Incorrect alternate '+alternate);
     }
     const references=[...content.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&'));
+    graph.set(route,[]);
     for(const ref of references) {
       if(ref.startsWith('/')) {
         const path=new URL(ref,origin).pathname;
@@ -51,6 +54,7 @@ export async function verifySite(site, folder) {
           assetChecks.add(path);
           continue;
         }
+        graph.get(route).push(path);
         assert(routeSet.has(path),'Missing internal link '+path+' from '+route);
       }
       if(ref.includes('utm_campaign=eva_generation')) {
@@ -68,6 +72,10 @@ export async function verifySite(site, folder) {
     assert(!content.includes('href="/mark.svg"'), 'Old favicon on '+route);
     for(const m of content.matchAll(/(?:src|href)="(\/(?:brand|media|_astro)\/[^"]+)"/g)) assetChecks.add(m[1]);
   }
+  const reachable=new Set([bilingual?'/en/':'/']);
+  for(const route of reachable)for(const link of graph.get(route)||[])reachable.add(link);
+  const orphans=routes.filter(route=>!reachable.has(route));
+  assert(!orphans.length,'Unlinked pages on '+site+' '+orphans.slice(0,10).join(', '));
   for(const asset of assetChecks) await access(resolve(root,'.'+asset));
   await access(resolve(root,'404.html'));
   if(bilingual) for(const [locale,lang] of Object.entries(languageCodes)){

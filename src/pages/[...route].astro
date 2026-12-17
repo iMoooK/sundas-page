@@ -1,4 +1,5 @@
 ---
+import Delivery from '../components/Delivery.astro';
 import Budget from '../components/Budget.astro';
 import {offers} from '../lib/budget.mjs';
 import RequestLab from '../components/RequestLab.astro';
@@ -143,7 +144,7 @@ const command = page.guide?.path.startsWith('/v1/')
 
   {page.type==='offer'&&<>
     <section class="shell sub-hero brief"><div class="breadcrumbs"><a href={href()}>{t('home')}</a></div><h1>{title}</h1><p>{description}</p></section>
-    <Budget {site} {lang} {page} {data}/>
+    {page.slug==='tools/usable-output-cost'?<Delivery {site} {lang} {page}/>:<Budget {site} {lang} {page} {data}/>}
   </>}
   {page.type!=='error'&&page.type!=='offer'&&page.key==='home'&&<div class="shell actions price-entry">{offers.filter(o=>o.site===site.type).map(o=><a class="textlink" href={href(o.slug)}>{titleFor(o,site,lang)} <Icon name="right"/></a>)}</div>}
   {['question','catalog','model','compare','scenario','calculator','docIndex','guide','story'].includes(page.type)&&<>
@@ -181,6 +182,9 @@ const command = page.guide?.path.startsWith('/v1/')
       <article class="doc-body">
         <p class="docs-meta date-label">{site.brand} · <time datetime={page.modified||page.published}>{page.modified||page.published}</time>{page.modified?' 核验':' 发布'}</p>
         {detail&&<p>{detail.summary}</p>}
+        {['seedance-python','seedance-node','text-to-video','image-to-video'].includes(page.guide.slug)&&<p>提交前先<a class="textlink" href="https://lonemade.com/zh-cn/pricing/seedance/">核对 Seedance 不同时长的报价</a>，再按分镜数量<a class="textlink" href="https://t2do.cc/zh-cn/tools/video-cost/">计算视频预算</a>。</p>}
+        {['text-to-image','reference-image-editing','ecommerce'].includes(page.guide.slug)&&<p>先用<a class="textlink" href="https://lonemade.com/zh-cn/pricing/image-api/">千张商品图报价</a>比较基础费用，带参考图时再用<a class="textlink" href="https://t2do.cc/zh-cn/tools/image-cost/">生图计算器</a>核算输入成本。</p>}
+        {['ai-comics','billing-troubleshooting'].includes(page.guide.slug)&&<p>如果返工较多，可以按实际采用数量<a class="textlink" href="https://t2do.cc/zh-cn/tools/usable-output-cost/">比较每条成片和每张成图的成本</a>。</p>}
         <h2>操作步骤</h2><ol>{page.guide.steps.map(step=><li>{step}</li>)}</ol>{builder?<RequestLab {site} {page} {lang} kind={page.guide.kind}/>:<div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.path}</span><button type="button" class="copy-code" data-copy-code>复制示例</button></div><pre><code>{JSON.stringify(guideSample,null,2)}</code></pre><span class="terminal-foot">参数或记录示例 · 按实际线路替换字段与值</span></div>}
         {page.guide.code&&<>
           <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.codeLabel}</span><button type="button" class="copy-code" data-copy-code>复制代码</button></div><pre><code>{page.guide.code}</code></pre></div>

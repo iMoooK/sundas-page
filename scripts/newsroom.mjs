@@ -1,3 +1,4 @@
+import {intervalDays} from './cadence.mjs';
 import {briefFor,relatedTitles,overlaps} from './briefs.mjs';
 import {recovery} from '../content/seedance-recovery.mjs';
 import {DatabaseSync} from 'node:sqlite';
@@ -73,12 +74,18 @@ export async function newsroom({catalog,existing,sites,db,state,log}){
   const models=selectModels(catalog.models).filter(m=>m.direct&&m.sizes.length&&m.name);
   const now=Date.now();
   db.prepare('DELETE FROM editor_drafts WHERE updated<?').run(now-30*day);
+  const cap=Math.min(10,Number(config?.monthlyCny??env.AI_MONTHLY_CNY??0))/3;
+  if(!Number.isFinite(cap)||cap<=0)throw Error('No monthly writing allowance');
+  const month=localDay().slice(0,7);
   const queue=[];
   for(const site of sites){
     if(db.prepare('SELECT 1 FROM editor_stop WHERE month=? AND site=?').get(localDay().slice(0,7),site))continue;
     if(process.env.EDITOR_RETRY&&process.env.EDITOR_RETRY!==site)continue;
     const stories=existing.filter(s=>s.site===site);
     const last=Math.max(0,...stories.map(s=>Date.parse(s.modified||s.published)));
+    const monthSpent=db.prepare('SELECT coalesce(sum(reserved),0) n FROM editorial_spend WHERE site=? AND month=?').get(site,month).n/1e6;
+    const published=stories.filter(s=>new Date(Date.parse(s.modified||s.published)+8*3600000).toISOString().startsWith(month)).length;
+    const spacing=intervalDays(site,now,cap,monthSpent,published);
     const clicks=interest(site);
     const started=db.prepare('SELECT count(*) n FROM editor_seen WHERE site=?').get(site).n;
     const recent=db.prepare('SELECT max(attempt) n FROM editor_attempt WHERE site=?').get(site).n||0;
@@ -91,12 +98,13 @@ export async function newsroom({catalog,existing,sites,db,state,log}){
       const changed=old&&old.signature!==storySignature(model);
       const age=old?(now-Date.parse(old.modified||old.published))/day:0;
       if(old&&!changed&&age<60)continue;
-      if((now-recent<day*0.95&&process.env.EDITOR_RETRY!==site)||(!changed&&now-last<day*3.95))continue;
+      if((now-recent<day*0.95&&process.env.EDITOR_RETRY!==site)||(!changed&&now-last<day*(spacing-0.05)))continue;
       const attempt=db.prepare('SELECT attempt FROM editor_attempt WHERE site=? AND model=?').get(site,model.id)?.attempt||0;
       if(!pending&&now-attempt<day*6.9&&process.env.EDITOR_RETRY!==site)continue;
       const fresh=now-db.prepare('SELECT first_seen FROM editor_seen WHERE site=? AND model=?').get(site,model.id).first_seen<14*day;
       const score=(pending?800:0)+(changed?500:fresh?200:old?80:0)+Math.min(clicks.get(model.id)||0,30)
         +(/^(seedance|happywan|veo|gpt-image|gemini-3|seedream)/.test(model.id)?20:0)
+        +(['gpt-image-2-fast','gemini-3.1-flash-image','seedance-2-0-fast','seedance-2-5-flash'].includes(model.id)?12:0)
         +(model.kind===(stories.length%2?'image':'video')?35:0)+(model.rule?10:0)+(model.id==='seedance-2-5'?15:0);
       if(site==='t2do.cc'&&!model.rule)continue;
       queue.push({site,model,old,stories,last,score,recent,version,cache:pending?JSON.parse(pending.body):{}});
@@ -110,8 +118,6 @@ export async function newsroom({catalog,existing,sites,db,state,log}){
   const completed=Object.keys(cache.draft||{}).length;
   const needed=(cache.draft?.['zh-cn']?0:2)+(site==='lonemade.cn'?0:1+7-Math.max(1,completed));
   if(spent+needed>Number(env.AI_MAX_REQUESTS_PER_DAY||6))return;
-  const cap=Math.min(10,Number(config?.monthlyCny??env.AI_MONTHLY_CNY??0))/3;
-  if(!Number.isFinite(cap)||cap<=0)throw Error('No monthly writing allowance');
   db.prepare('INSERT OR REPLACE INTO editor_attempt VALUES (?,?,?)').run(site,model.id,now);
   const request=metered(db,provider,site,cap);
   const save=value=>db.prepare('INSERT OR REPLACE INTO editor_drafts VALUES (?,?,?,?,?)')
