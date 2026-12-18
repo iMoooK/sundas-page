@@ -1,6 +1,7 @@
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {selectModels} from '../src/lib/model-selection.mjs';
+import {modelKey,requiredPricingRoute,selectModels} from '../src/lib/model-selection.mjs';
+import {links} from '../src/lib/catalog.mjs';
 import {MAX_AGE_MS} from '../src/lib/pricing.mjs';
 
 export function snapshot(catalog){
@@ -37,9 +38,13 @@ export async function datasets(root,config){
   const file=config.CATALOG_FILE||process.env.CATALOG_FILE||'data/seed.json';
   const current=snapshot(JSON.parse(await readFile(file,'utf8')));
   const history=config.PRICE_HISTORY_FILE?JSON.parse(await readFile(config.PRICE_HISTORY_FILE,'utf8')):[current];
+  const publicHistory=history.map(day=>({...day,rates:day.rates.filter(rate=>{
+    const route=requiredPricingRoute(rate.id);
+    return !route || (rate.id===modelKey(rate.id) && rate.source===links.pricing+'/'+route);
+  })}));
   const meta={currency:'CNY',basis:'Default group, no reference inputs. Only directly calculable models. Per-request rates cover the indicated outputs. Check source for terms.',source:'https://www.eveapis.com/pricing'};
   await writeFile(resolve(folder,'pricing.json'),JSON.stringify({...meta,...current,validUntil:new Date(Date.parse(current.checkedAt)+MAX_AGE_MS).toISOString()})+'\n');
-  await writeFile(resolve(folder,'history.json'),JSON.stringify({...meta,period:'Last observation per Asia/Shanghai day, up to 90 observations',days:history})+'\n');
+  await writeFile(resolve(folder,'history.json'),JSON.stringify({...meta,period:'Last observation per Asia/Shanghai day, up to 90 observations',days:publicHistory})+'\n');
   for(const kind of ['image','video']){
     const rows=['checked_at_utc,model,size,unit,outputs_per_unit,cny_per_unit_no_reference,min_seconds,max_seconds,source'];
     for(const r of current.rates.filter(r=>r.kind===kind)){

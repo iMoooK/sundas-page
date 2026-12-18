@@ -77,6 +77,10 @@ node examples/video-budget.mjs 0.50 8x2 8x2 8 8 8 8 8 8 8 8
 
 示例单价仅供演算。若按次计费，补两段短镜头和重做两个完整镜头的请求数相同，缩短时长未必省钱。正式报价前请核对分辨率、参考素材与计费单位。
 
+## Seedance 2.5 L 线 Python 示例
+
+在仓库根目录运行 `python3 examples/video/seedance.py`，离线查看 720p、5 秒的请求。需要测试真实接入时，按[示例运行说明](examples/video/README.md)提交一次，保存任务编号后再查询和下载。[中文接入教程](https://lonemade.cn/guides/seedance-python/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_seedance_workflow)。
+
 ## 提交视频任务超时，能直接重发吗？
 
 超时时，服务端可能已经接单。拿到任务 ID 就立即保存，先查询原任务状态。没拿到 ID 时，先用请求日志和平台任务记录核对，避免重复生成和计费。 [查看 Python 和 Node.js 恢复示例](https://lonemade.cn/insights/seedance-2-5/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_recovery)

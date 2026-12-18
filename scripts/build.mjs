@@ -40,7 +40,8 @@ async function addSearchFiles(site,root) {
   const isLocal=site==='lonemade.cn';
   await prepareDiscovery(site,root,paths);
   await feeds(site,root,paths);
-  await writeFile(resolve(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /_events/\n\nUser-agent: OAI-SearchBot\nAllow: /\nDisallow: /_events/\n\nSitemap: '+origin+'/sitemap.xml\n'+(isLocal?'':'Sitemap: '+origin+'/sitemap-index.xml\n'));
+  const sitemap=isLocal?'sitemap.xml':'sitemap-index.xml';
+  await writeFile(resolve(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /_events/\n\nUser-agent: OAI-SearchBot\nAllow: /\nDisallow: /_events/\n\nSitemap: '+origin+'/'+sitemap+'\n');
   if (!isLocal) {
     await writeFile(resolve(root,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/en/"><link rel="canonical" href="'+origin+'/en/"><title>'+site+'</title></head><body><a href="/en/">Continue to English</a></body></html>\n');
   }

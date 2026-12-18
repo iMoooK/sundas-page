@@ -20,30 +20,30 @@ export const guides = [
 ];
 
 guides.push({
- slug:'seedance-python',published:'2026-12-13',kind:'video',target:links.videoReference,
- title:'Python 提交 Seedance 视频任务并保存编号',desc:'使用 Python 标准库提交一个 5 秒视频任务，把任务编号写入本地文件，在程序中断后继续查询。',
+ slug:'seedance-python',published:'2026-12-13',modified:'2026-12-18',kind:'video',target:links.videoReference,
+ title:'Seedance 2.5 API Python 接入：提交、轮询和下载视频',
+ desc:'用 EVA Seedance 2.5 L 线生成一个 720p、5 秒视频。保存任务 ID，断线后继续查同一条任务，再下载 MP4。',
  path:'request.json',sample:{model:'seedance-2-5-second-line-l',prompt:'陶瓷杯放在窗边，镜头缓慢推进',seconds:5,resolution:'720p',aspect_ratio:'16:9'},
- steps:['将下方参数保存为 request.json，在服务端设置 EVA_API_KEY 和本次业务唯一的 REQUEST_ID。运行会产生真实生成费用。','为每个镜头使用独立目录。若已有 task.id，直接按编号查询，避免重复提交。','遇到超时或响应缺少 id 时，先在 EVA 请求记录中按时间核对任务，不要直接重跑。'],
- codeLabel:'Python 3 · submit.py',code:`import json, os
-from pathlib import Path
-from urllib.request import Request, urlopen
+ steps:[
+   '先运行下面的离线预览，确认完整模型 ID、720p、5 秒和画幅。示例使用纯文本提示词，无需上传素材。',
+   '为每个镜头建一个目录。确认报价、密钥权限和 REQUEST_ID 后，只执行一次 submit。创建视频会计费。脚本会先写 submission.json，拿到响应后将顶层 id（如 task_demo_001）写入 task.id。',
+   '在同一目录运行 recover。它用原来的 ID 查询状态，完成后通过 EVA 接口保存 MP4。如果网络中断，重新运行 recover 即可。',
+ ],
+ codeLabel:'终端 · 在仓库根目录运行',
+ code:`REPO="$PWD"
+mkdir -p "$HOME/eva-shots/shot-001"
+cd "$HOME/eva-shots/shot-001"
+# 默认预览，无需密钥，不联网
+python3 "$REPO/examples/video/seedance.py"
 
-task = Path("task.id")
-if task.exists():
-    raise SystemExit("已有任务，请查询 " + task.read_text())
-req = Request("https://api.eveapis.com/v1/videos",
-    data=Path("request.json").read_bytes(),
-    headers={"Content-Type": "application/json",
-             "Authorization": "Bearer " + os.environ["EVA_API_KEY"],
-             "Idempotency-Key": os.environ["REQUEST_ID"]})
-with urlopen(req, timeout=60) as res:
-    task_id = json.load(res)["id"]
-if not isinstance(task_id, str) or not task_id:
-    raise ValueError("请核对请求记录")
-with task.open("x") as f:
-    f.write(task_id)
-print(task_id)`,
- next:'seedance-node',nextTitle:'用 Node.js 读取同一份 task.id 并轮询'
+# 设置 EVA_API_KEY，再为本镜头指定唯一的业务编号
+export REQUEST_ID="shot-001"
+# 确认费用后才执行，产生一次真实生成请求
+python3 "$REPO/examples/video/seedance.py" submit
+# 只查询并下载原任务，不会创建新任务
+python3 "$REPO/examples/video/seedance.py" recover`,
+ next:'seedance-node',nextTitle:'用 Node.js 查询同一份 task.id',
+
 },{
  slug:'seedance-node',published:'2026-12-13',kind:'video',target:links.async,
  title:'Node.js 轮询 Seedance 视频任务与超时恢复',desc:'读取已有任务编号，处理请求限流、网络超时和视频完成状态，避免重复创建任务。',

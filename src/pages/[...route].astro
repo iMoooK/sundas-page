@@ -190,6 +190,17 @@ const command = page.guide?.path.startsWith('/v1/')
           <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.codeLabel}</span><button type="button" class="copy-code" data-copy-code>复制代码</button></div><pre><code>{page.guide.code}</code></pre></div>
           <a class="textlink" href={href('guides/'+page.guide.next)}>{page.guide.nextTitle}</a>
         </>}
+        {page.guide.slug==='seedance-python'&&<section class="editorial-detail">
+          <h2>提交超时后怎么继续</h2>
+          <p>有 <code>task.id</code> 时直接运行 <code>recover</code>。如果只留下 <code>submission.json</code>，先按请求时间和业务编号在 EVA 核对是否已接单。找到任务后，可用 <code>recover --task-id 真实编号</code> 继续查询。需要重发时，先核对幂等记录的有效期，保留原请求体和原 <code>Idempotency-Key</code>。</p>
+          <h2>查到什么状态才下载</h2>
+          <ul>
+            <li><code>queued</code> 或 <code>in_progress</code>：等待后查同一编号。遇到 HTTP 429，按 <code>Retry-After</code> 等待。</li>
+            <li><code>completed</code>：调用 <code>GET /v1/videos/&#123;task_id&#125;/content</code> 保存文件。L 线文档建议在任务完成后的 12 小时内下载。</li>
+            <li><code>failed</code>：检查原任务的 <code>error</code>，确认原因后再决定是否重做。</li>
+          </ul>
+          <p>脚本只在 EVA API 域名上使用密钥。<a class="textlink" href="https://github.com/iMoooK/sundas-page/tree/main/examples/video">获取 Python 示例和运行说明</a>。</p>
+        </section>}
         {!builder&&command&&<>
           <h2>用 cURL 发起请求</h2>
           <p>{page.guide.slug==='async-recovery'?'把原任务编号替换到网址中，使用创建任务时的密钥。':'把上方参数保存为 request.json，按官方文档填写线路支持的模型 ID 和参数。'}在终端通过环境变量 EVA_API_KEY 提供密钥。</p>

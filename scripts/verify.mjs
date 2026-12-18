@@ -14,15 +14,18 @@ export async function verifySite(site, folder) {
   const origin='https://'+site;
   const sitemap=await readFile(resolve(root,'sitemap.xml'),'utf8');
   const robots=await readFile(resolve(root,'robots.txt'),'utf8');
-  assert(robots.includes('OAI-SearchBot')&&robots.includes(origin+'/sitemap.xml'));
+  assert(robots.includes('OAI-SearchBot'));
+  assert.deepEqual([...robots.matchAll(/^Sitemap:\s+(\S+)$/gm)].map(m=>m[1]),[
+    origin+(bilingual?'/sitemap-index.xml':'/sitemap.xml'),
+  ]);
   const listed=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
   assert.equal(listed.length,routes.length);
   if(bilingual){
     const index=await readFile(resolve(root,'sitemap-index.xml'),'utf8');
-    assert(robots.includes(origin+'/sitemap-index.xml'));
+    const childMaps=[...index.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+    assert.deepEqual(childMaps.sort(),Object.keys(languageCodes).map(lang=>origin+'/sitemap-'+lang+'.xml').sort());
     for(const lang of Object.keys(languageCodes)){
       const file='sitemap-'+lang+'.xml';
-      assert(index.includes('<loc>'+origin+'/'+file+'</loc>'));
       const xml=await readFile(resolve(root,file),'utf8');
       assert.deepEqual([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]),listed.filter(url=>url.startsWith(origin+'/'+lang+'/')));
     }

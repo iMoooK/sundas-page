@@ -21,6 +21,14 @@ How much will ten Seedance clips cost if two need a second take? Which image mod
 
 ## Generate runnable API requests
 
+Preview the [Seedance 2.5 L Python example](examples/video/README.md) without a key or network access:
+
+```sh
+python3 examples/video/seedance.py
+```
+
+The example also shows how to submit one paid generation, save the task ID and resume polling or downloading. [Full integration guide (中文)](https://lonemade.cn/guides/seedance-python/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_seedance_workflow).
+
 Choose a prompt and output settings, then download a script. The builder runs locally in your browser. No API key is needed to preview the JSON.
 
 | Model | Browser tool | Source |
