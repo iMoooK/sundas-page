@@ -1,8 +1,19 @@
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {modelKey,requiredPricingRoute,selectModels} from '../src/lib/model-selection.mjs';
 import {links} from '../src/lib/catalog.mjs';
 import {MAX_AGE_MS} from '../src/lib/pricing.mjs';
+
+export function priceFingerprint(catalog){
+  const models=selectModels(catalog.models).map(({checkedAt,...model})=>model).sort((a,b)=>a.id.localeCompare(b.id));
+  return createHash('sha256').update(JSON.stringify([catalog.schema,catalog.currency,models])).digest('hex');
+}
+
+export function priceNeedsRelease(current,next){
+  const age=Date.parse(next.checkedAt)-Date.parse(current?.checkedAt);
+  return current?.fingerprint!==next.fingerprint || !Number.isFinite(age) || age>=MAX_AGE_MS/2;
+}
 
 export function snapshot(catalog){
   const rates=[];

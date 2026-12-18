@@ -74,6 +74,22 @@ services:
       - releases:/var/sundas/releases
       - operations:/var/sundas/state
       - events:/var/sundas/events:ro
+  price-sync:
+    image: "${SUNDAS_IMAGE:-sundas-page:local}"
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    command: ["node", "scripts/update.mjs", "--prices-only", "--watch"]
+    environment:
+      STATE_DIR: /var/sundas/state
+      RELEASES_DIR: /var/sundas/releases
+      DEPLOY_SITES: "${DEPLOY_SITES:-lonemade.com,t2do.cc,lonemade.cn}"
+      PRICE_INTERVAL_MINUTES: "${PRICE_INTERVAL_MINUTES:-5}"
+      INDEXNOW_ENABLED: "${INDEXNOW_ENABLED:-0}"
+    volumes:
+      - releases:/var/sundas/releases
+      - operations:/var/sundas/state
 volumes:
   releases:
   events:

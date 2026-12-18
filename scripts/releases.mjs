@@ -18,7 +18,14 @@ async function switchPointer(folder,name,target) {
   try{await rename(temp,resolve(folder,name));}
   finally{await rm(temp,{force:true});}
 }
-export async function publish({ root, site, fingerprint, render, verify }) {
+export async function readCurrentRelease(root,site) {
+  if(!domains.includes(site)) throw Error('Unknown site');
+  const folder=resolve(root,site);
+  const current=await readPointer(folder,'current');
+  return current ? JSON.parse(await readFile(resolve(folder,current,'release.json'),'utf8')) : null;
+}
+
+export async function publish({ root, site, fingerprint, prices, render, verify }) {
   if(!domains.includes(site)) throw Error('Unknown site');
   const folder=resolve(root,site);
   const old=await readPointer(folder,'current');
@@ -33,7 +40,7 @@ export async function publish({ root, site, fingerprint, render, verify }) {
   try{
     await render(site,candidate);
     await verify(site,candidate);
-    await writeFile(resolve(candidate,'release.json'),JSON.stringify({version,fingerprint})+'\n');
+    await writeFile(resolve(candidate,'release.json'),JSON.stringify({version,fingerprint,prices})+'\n');
     if(old) await switchPointer(folder,'previous',old);
     await switchPointer(folder,'current',target);
   }catch(error){

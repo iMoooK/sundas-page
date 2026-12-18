@@ -2,10 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
-import { readlink, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { readFile, readlink, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { publish, rollback } from '../scripts/releases.mjs';
+import { publish, readCurrentRelease, rollback } from '../scripts/releases.mjs';
+import { priceFingerprint, priceNeedsRelease } from '../scripts/prices.mjs';
 import { serve } from '../scripts/serve.mjs';
 import { createStory, textProvider, proposeTopics } from '../scripts/editor.mjs';
 
@@ -27,6 +28,36 @@ test('unverified candidate never replaces a release and rollback is site-specifi
     assert.equal(await rollback(root,tool),initial.version);
     assert.equal(await current(tool),'versions/'+initial.version);
     assert.equal(await current(selection),stable);
+  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('price checks ignore timestamps and alternate Seedance routes, and track the active release',async()=>{
+  const catalog=JSON.parse(await readFile(new URL('../data/seed.json',import.meta.url),'utf8'));
+  const revision=next=>({fingerprint:priceFingerprint(next),checkedAt:next.checkedAt});
+  const next=structuredClone(catalog);
+  next.checkedAt=new Date(Date.parse(catalog.checkedAt)+300000).toISOString();
+  for(const model of next.models) model.checkedAt=next.checkedAt;
+  const alternative=next.models.find(m=>m.id==='seedance-2-5-second-line-v');
+  alternative.rule.tiers[0].rate*=2;
+  assert.equal(priceNeedsRelease(revision(catalog),revision(next)),false);
+  assert.equal(priceNeedsRelease(null,revision(next)),true);
+  const refreshed={...revision(next),checkedAt:new Date(Date.parse(catalog.checkedAt)+86400000).toISOString()};
+  assert.equal(priceNeedsRelease(revision(catalog),refreshed),true);
+  next.models.find(m=>m.id==='seedance-2-5-second-line-l').rule.tiers[0].rate*=2;
+  const before=revision(catalog), after=revision(next);
+  assert.equal(priceNeedsRelease(before,after),true);
+
+  const root=await mkdtemp(resolve(tmpdir(),'eva-prices-'));
+  const site='t2do.cc';
+  const publishPrices=(prices,verify)=>publish({root,site,fingerprint:prices.fingerprint,prices,render:async()=>{},verify});
+  try{
+    await publishPrices(before,async()=>{});
+    await assert.rejects(publishPrices(after,async()=>{throw Error('broken candidate');}));
+    assert.equal(priceNeedsRelease((await readCurrentRelease(root,site)).prices,after),true);
+    await publishPrices(after,async()=>{});
+    assert.equal(priceNeedsRelease((await readCurrentRelease(root,site)).prices,after),false);
+    await rollback(root,site);
+    assert.equal(priceNeedsRelease((await readCurrentRelease(root,site)).prices,after),true);
   }finally{await rm(root,{recursive:true,force:true});}
 });
 
@@ -66,7 +97,8 @@ test('provider uses only the configured completion endpoint',async()=>{
 test('HTTP serves canonical routes, real 404, and click collection',async()=>{
   const root=await mkdtemp(resolve(tmpdir(),'eva-http-'));
   await mkdir(resolve(root,'en'));
-  for(const [path,text] of [['en/index.html','English'],['404.html','Not found'],['sitemap.xml','<xml/>']]) await writeFile(resolve(root,path),text);
+  await mkdir(resolve(root,'datasets'));
+  for(const [path,text] of [['en/index.html','English'],['404.html','Not found'],['sitemap.xml','<xml/>'],['datasets/pricing.json','{}']]) await writeFile(resolve(root,path),text);
   const server=await serve({domain:'t2do.cc',port:0,root,events:resolve(root,'events.sqlite')});
   try{
     const url='http://127.0.0.1:'+server.address().port;
@@ -74,6 +106,7 @@ test('HTTP serves canonical routes, real 404, and click collection',async()=>{
     assert.equal(await (await fetch(url+'/en/')).text(),'English');
     assert.equal((await fetch(url+'/does-not-exist/')).status,404);
     assert.equal((await fetch(url+'/healthz')).status,200);
+    assert.equal((await fetch(url+'/datasets/pricing.json')).headers.get('cache-control'),'no-cache');
     const result=await fetch(url+'/_events/click',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:'home',lang:'en',session:'11ecddf2-c4df-4dc3-997a-ffa44f510e33',slot:'quote'})});
     assert.equal(result.status,204);
   }finally{await new Promise(ok=>server.close(ok)); await rm(root,{recursive:true,force:true});}

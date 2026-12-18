@@ -66,8 +66,8 @@ docker compose ps
 
 | 服务器 | Compose 服务 | `DEPLOY_SITES` |
 | --- | --- | --- |
-| 国际站主机 | `selection calculators updater` | `lonemade.com,t2do.cc` |
-| 中文站主机 | `tutorials updater` | `lonemade.cn` |
+| 国际站主机 | `selection calculators updater price-sync` | `lonemade.com,t2do.cc` |
+| 中文站主机 | `tutorials updater price-sync` | `lonemade.cn` |
 
 `SUNDAS_IMAGE` 用于指定两边共同使用的镜像标签。Docker Hub 不可用时，可把另一台服务器构建的同架构镜像用 `docker image save` 和 `docker image load` 传过去。
 
@@ -75,15 +75,16 @@ docker compose ps
 
 ## 更新、版本与故障恢复
 
-共享更新服务默认每 6 小时取一次公开数据。三个站各自核验构建结果，使用单站版本目录发布。某个站验证失败时，服务保留其上一个有效版本。公开数据临时不可用时沿用最近一次有效快照，过期金额仍会暂停展示。
+报价任务默认每 5 分钟从 EVA 核验公开报价，写作更新仍按原来的 6 小时周期检查。三个站各自核验构建结果，使用单站版本目录发布。某个站验证失败时，服务保留其上一个有效版本。公开数据临时不可用时沿用最近一次有效快照，过期金额仍会暂停展示。
 
 ```bash
 docker compose logs --tail 100 updater
+docker compose logs --tail 100 price-sync
 docker compose run --rm updater node scripts/update.mjs --offline
 docker compose run --rm updater node scripts/update.mjs --rollback t2do.cc
 ```
 
-一次性操作与定时更新共用发布锁，若任务正在运行，稍后再尝试。回退会切换单站的完整版本。下一次成功更新会重新验证最新内容；若要暂时冻结所有自动发布，可暂停 updater 容器。备份 `releases`、`operations` 和 `events` 数据卷以及服务器配置，恢复后先对照版本和报价时间再开放访问。
+一次性操作与定时更新共用发布锁，若任务正在运行，稍后再尝试。回退会切换单站的完整版本。下一次成功更新会重新验证最新内容。若要暂时冻结所有自动发布，可暂停 `updater` 和 `price-sync` 容器。备份 `releases`、`operations` 和 `events` 数据卷以及服务器配置，恢复后先对照版本和报价时间再开放访问。
 
 ## 可配置文本模型
 
@@ -115,3 +116,4 @@ docker compose exec selection node scripts/report.mjs
 - 看板从 .runtime/review/google-index-YYYY-MM-DD.csv 读取最近两份完整的 Search Console 检查结果，列名为 url,google_status,last_crawl_utc,google_canonical。数据行四列均使用双引号。按站点统计快照的收录净变化。没有登录凭据时保留上次数据。
 - t2do.cc 的默认分组无参考素材报价由更新进程写入 operations 卷中的 price_daily 表。记录以同步时间为准，离线构建不会把旧报价标记为今天的价格。历史 JSON 最多展示 90 个有数据的日期。
 - 更新容器的 watch 模式根据上次成功同步时间推算下一轮。更换镜像后需要立即发布本地修改时，先使用对应项目的 docker compose run --rm --no-deps updater node scripts/update.mjs --offline。
+- `price-sync` 默认每 5 分钟读取 EVA 公开报价。已发布的模型、报价和线路没变时跳过构建，报价核验时间达到 24 小时会更新一次。取数失败时保留上次发布的报价。价格任务不会调用写作服务，两项任务共用发布锁。

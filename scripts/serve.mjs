@@ -90,9 +90,10 @@ export async function serve({ domain, port, host='127.0.0.1', root, events, live
         detail=await stat(file).catch(()=>null);
       }
       if(!detail) return send(res,404,'Not found');
+      const noCache=extname(file)==='.html'||name.startsWith('/datasets/');
       res.writeHead(success?200:404,{
         'Content-Type':types[extname(file)]||'application/octet-stream','Content-Length':detail.size,
-        'Cache-Control':name.startsWith('/_astro/')?'public, max-age=31536000, immutable':extname(file)==='.html'?'no-cache':'public, max-age=3600',
+        'Cache-Control':name.startsWith('/_astro/')?'public, max-age=31536000, immutable':noCache?'no-cache':'public, max-age=3600',
       });
       if(req.method==='HEAD') return res.end();
       createReadStream(file).on('error',()=>res.destroy()).pipe(res);
