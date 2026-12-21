@@ -6,26 +6,18 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { calculateSeedance26 } from '../examples/seedance-26/cost.mjs';
 import { seedance26Request } from '../examples/seedance-26/request.mjs';
+import { snapshot as pricingSnapshot } from '../scripts/prices.mjs';
 import { quoteRules } from '../src/lib/pricing.mjs';
 
 const snapshot = JSON.parse(readFileSync('examples/seedance-26/rates.snapshot.json', 'utf8'));
 
 function publishedRates(checkedAt = snapshot.checkedAt) {
+  const { rates } = pricingSnapshot(snapshot);
   return {
     currency: 'CNY',
     checkedAt,
     source: 'https://www.eveapis.com/pricing',
-    rates: snapshot.models.flatMap(model => model.rule.tiers.map(tier => ({
-      id: model.id,
-      kind: model.kind,
-      size: tier.size,
-      unit: 'second',
-      outputs: 1,
-      cny: tier.rate,
-      minSeconds: model.rule.min,
-      maxSeconds: model.rule.max,
-      source: model.url,
-    }))),
+    rates,
   };
 }
 
@@ -79,6 +71,14 @@ test('offline cost arithmetic uses the observed per-second L quotes and includes
 
 test('public pricing.json rates work in Node and Python while stale examples report fresh=false', () => {
   const pricing = publishedRates();
+  assert.deepEqual([...new Set(pricing.rates.map(rate => rate.id))].sort(), [
+    'seedance-2-6',
+    'seedance-2-6-flash',
+  ]);
+  assert(pricing.rates.filter(rate => rate.id === 'seedance-2-6').every(rate =>
+    rate.source === 'https://www.eveapis.com/pricing/seedance-2-6-second-line-l'));
+  assert(pricing.rates.filter(rate => rate.id === 'seedance-2-6-flash').every(rate =>
+    rate.source === 'https://www.eveapis.com/pricing/seedance-2-6-flash-second-line-l'));
   assert.equal(calculateSeedance26({ model: 'standard', resolution: '720p', seconds: 5 }, pricing).estimateCny, 2.7);
   assert.equal(calculateSeedance26({ model: 'flash', resolution: '1080p', seconds: 5 }, pricing).estimateCny, 2.8);
   assert.equal(calculateSeedance26({ model: 'standard' }, pricing).quoteStatus, 'calculated-from-supplied-rates');
@@ -101,7 +101,7 @@ test('public pricing.json rates work in Node and Python while stale examples rep
     }
 
     const wrongSource = publishedRates();
-    wrongSource.rates.find(rate => rate.id === 'seedance-2-6-second-line-l' && rate.size === '720p').source =
+    wrongSource.rates.find(rate => rate.id === 'seedance-2-6' && rate.size === '720p').source =
       'https://t2do.cc/pricing/seedance-2-6-second-line-l';
     writeFileSync(file, JSON.stringify(wrongSource));
     for (const [command, script] of [
@@ -114,7 +114,7 @@ test('public pricing.json rates work in Node and Python while stale examples rep
     }
 
     const zeroRate = publishedRates();
-    zeroRate.rates.find(rate => rate.id === 'seedance-2-6-flash-second-line-l' && rate.size === '720p').cny = 0;
+    zeroRate.rates.find(rate => rate.id === 'seedance-2-6-flash' && rate.size === '720p').cny = 0;
     writeFileSync(file, JSON.stringify(zeroRate));
     for (const [command, script] of [
       [process.execPath, 'examples/seedance-26/cost.mjs'],
@@ -132,7 +132,7 @@ test('public pricing.json rates work in Node and Python while stale examples rep
 
     for (const cny of [0, -1, NaN, Infinity]) {
       const invalid = publishedRates();
-      invalid.rates.find(rate => rate.id === 'seedance-2-6-second-line-l' && rate.size === '720p').cny = cny;
+      invalid.rates.find(rate => rate.id === 'seedance-2-6' && rate.size === '720p').cny = cny;
       assert.throws(() => calculateSeedance26({ model: 'standard' }, invalid), /cny must be a finite positive number/);
     }
   } finally {
@@ -174,6 +174,9 @@ test('the example documentation records the L routes, exact defaults and all-res
   assert(readme.includes('historical arithmetic example only'));
   assert(readme.includes('pricing.json'));
   assert(readme.includes('`currency: "CNY"`, `checkedAt`, and `rates[]`'));
+  assert(readme.includes('canonical `id` `seedance-2-6`'));
+  assert(readme.includes('`id` 必须为 `seedance-2-6`'));
+  assert(readme.includes('`source` 严格等于标准版 `https://www.eveapis.com/pricing/seedance-2-6-second-line-l`'));
   assert(readme.includes('finite positive `cny` rate'));
   assert(readme.includes('`fresh: false`'));
   assert(readme.includes('有限正数'));

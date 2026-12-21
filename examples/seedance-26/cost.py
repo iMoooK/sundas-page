@@ -44,12 +44,12 @@ def finite_positive(value):
 
 
 def pricing_model(catalog, variant):
-    _, route = IDS[variant]
+    canonical, _ = IDS[variant]
     if catalog.get("currency") != "CNY":
         raise ValueError("pricing.json currency must be CNY")
     if timestamp(catalog.get("checkedAt")) is None:
         raise ValueError("pricing.json checkedAt must be a valid date")
-    rows = [item for item in catalog["rates"] if isinstance(item, dict) and item.get("id") == route]
+    rows = [item for item in catalog["rates"] if isinstance(item, dict) and item.get("id") == canonical]
     if not rows:
         return None
     allowed_sizes = SIZES[variant]
@@ -88,7 +88,7 @@ def pricing_model(catalog, variant):
     sizes = [size for size in allowed_sizes if size in tiers]
     minimum, maximum = limits
     return {
-        "id": route,
+        "id": canonical,
         "kind": "video",
         "name": NAMES[variant],
         "sizes": sizes,

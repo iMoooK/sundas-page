@@ -39,7 +39,7 @@ function pricingModel(catalog, variant) {
   const config = routes[variant];
   if (catalog.currency !== 'CNY') throw Error('pricing.json currency must be CNY');
   if (!Number.isFinite(Date.parse(catalog.checkedAt))) throw Error('pricing.json checkedAt must be a valid date');
-  const rows = catalog.rates.filter(row => row?.id === config.route);
+  const rows = catalog.rates.filter(row => row?.id === config.canonical);
   if (rows.length === 0) return null;
   const allowedSizes = new Set(config.sizes);
   const bySize = new Map();
@@ -72,7 +72,7 @@ function pricingModel(catalog, variant) {
   }
   const sizes = config.sizes.filter(size => bySize.has(size));
   return {
-    id: config.route,
+    id: config.canonical,
     kind: 'video',
     name: config.name,
     sizes,
