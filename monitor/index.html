@@ -9,17 +9,26 @@
 <div class="cards" id="cards"></div>
 <section><h2>站点概览</h2><div id="overview"></div></section>
 <section><div class="top"><h2>每日访问与官网点击</h2><span class="legend">■ 访问会话<b>■ 点击会话</b></span></div><p id="tip"></p><div class="bars" id="chart"></div><div id="axis" class="axis"></div></section>
+<section><h2>完整周对比</h2><p>每次刷新数据后，浏览器按 UTC 比较最近七个完整日与此前七日。正式 Googlebot 页面／首页 200、地图 200、InspectionTool、404、其他请求和其他爬虫分别统计。</p><p id="comparison-note" class="warning"></p><div id="comparison"></div></section>
 <section><h2>Google 收录与地图连通性</h2>
 <p id="checked"></p><div id="discovery" style="overflow:auto"></div>
 <p>收录数来自最近一次完整 URL 检查，与上一份快照比较。地图显示不同网络每小时探测到的网址数或错误，不代表 Google 抓取结果。</p></section>
 <div class="cols" id="tables"></div>
 <footer>按 UTC 自然日、站点和浏览器会话去重。点击率 = 有官网点击的访问会话 ÷ 访问会话。来源按首次可识别外部渠道归因。页面与语言按页面会话汇总，同一会话访问多个页面会分别计入。按钮和模型使用去重点击记录。AI 引荐按首次识别到的 AI 来源域名或 ChatGPT 来源参数归因，点击只统计同日同会话中随后记录的 EVA 点击。动作按会话去重，点击仅统计动作之后的官网点击。爬虫按 UA 自报统计，不能证明身份、收录或引用。来源标记可能缺失或被伪造。站内测试和自动访问可能计入，实际到站、注册和付费需官网数据核实。首页状态为当前电脑发起的 HTTPS 检查。看板打开时每 5 分钟刷新，查询结果缓存 60 秒。</footer>
 </main>
+<!--MONITOR_COMPARE_INLINE-->
 <script>
 const el=id=>document.getElementById(id);
 const element=(tag,value)=>{const x=document.createElement(tag);x.textContent=value;return x};
 const sites=['lonemade.com','t2do.cc','lonemade.cn'];
 let selected='',sources=[];
+const comparisonLabels={
+ searchSourceSessions:'搜索来源会话',aiSourceSessions:'AI 来源会话',observedAiReferralPageSessions:'观察到的 AI 引荐页面会话',evaClickSessions:'EVA 点击会话',
+ googlebotPageSuccessHits:'Googlebot 页面／首页成功 200',googlebotSitemapSuccessHits:'Googlebot 地图成功 200',
+ inspectionToolPageSuccessHits:'InspectionTool 页面／首页成功 200',inspectionToolSitemapSuccessHits:'InspectionTool 地图成功 200',
+ googleCrawlerNotFoundHits:'Google 爬虫 404',googleCrawlerOtherHits:'Google 爬虫其他请求',
+ otherCrawlerSitemapSuccessHits:'其他爬虫地图成功 200',sitemapCrawlHits:'全部爬虫地图请求（含非 200）',manualVerifiedCitations:'人工核实引用'
+};
 const fmt=n=>n.toLocaleString('zh-CN');
 const rate=(v,c)=>v?(c*100/v).toFixed(1)+'%':'—';
 const total=(rows,k)=>rows.reduce((n,r)=>n+r[k],0);
@@ -34,6 +43,30 @@ function table(parent,head,rows){
  }
  parent.replaceChildren(t);
  if(!rows.length)parent.append(element('p','该时段暂无记录'));
+}
+function renderComparison(){
+ const host=el('comparison');host.replaceChildren();
+ if(!window.MonitorCompare){host.append(element('p','比较脚本未加载'));return}
+ const report=window.MonitorCompare.buildDashboardReport(sources);
+ const shown=selected?[selected]:sites;
+ const describe=value=>value.complete?'完整 7 天':`已记录 ${value.observedDays}/7 天，缺 ${value.missingDays.length} 天`;
+ el('comparison-note').textContent=shown.some(site=>!report.sites[site].coverage.comparison.complete)
+  ? '至少一段历史不足 7 天，因此只显示窗口内已记录数，不计算增长。'
+  : '两段窗口历史各满 7 天，差值按完整周计算。';
+ for(const site of shown){
+  const siteReport=report.sites[site];
+  const box=element('div','');box.append(element('h3',site));
+  box.append(element('p',`本周 ${report.windows.current.start} 至 ${report.windows.current.end}：${describe(siteReport.coverage.current)}；上周 ${report.windows.previous.start} 至 ${report.windows.previous.end}：${describe(siteReport.coverage.previous)}`));
+  const crawlerHistory=siteReport.coverage.crawlerHistory;
+  box.append(element('p',`抓取历史：本周${describe(crawlerHistory.current)}；上周${describe(crawlerHistory.previous)}`));
+  const body=element('div','');body.className='scroll';box.append(body);
+  table(body,['指标','本周已记录','上周已记录','差值'],Object.entries(siteReport.metrics).map(([key,value])=>{
+   const current=value.current===null?'—':fmt(value.current);
+   const previous=value.previous===null?'—':fmt(value.previous);
+   const delta=value.delta===null?(value.comparable?'—':'不计算'):(value.delta>0?'+':'')+fmt(value.delta);
+   return [comparisonLabels[key]||key,current,previous,delta];
+  }));host.append(box);
+ }
 }
 function render(){
  const days=Number(el('period').value);
@@ -87,6 +120,7 @@ function render(){
   else table(scroll,onlyClicks?['项目','点击记录']:['项目',dimension==='action'?'动作会话':'访问','点击','点击率'],items.map(r=>onlyClicks?[r.label,r.c]:[r.label,r.v,r.c,rate(r.v,r.c)]));
   el('tables').append(box);
  }
+ renderComparison();
 }
 for(const d of ['',...sites]){
  const btn=element('button',d||'全部站点');btn.setAttribute('aria-pressed',String(!d));

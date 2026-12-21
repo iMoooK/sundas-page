@@ -81,6 +81,12 @@ node examples/video-budget.mjs 0.50 8x2 8x2 8 8 8 8 8 8 8 8
 
 在仓库根目录运行 `python3 examples/video/seedance.py`，离线查看 720p、5 秒的请求。需要测试真实接入时，按[示例运行说明](examples/video/README.md)提交一次，保存任务编号后再查询和下载。[中文接入教程](https://lonemade.cn/guides/seedance-python/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_seedance_workflow)。
 
+## 离线核对 Seedance 2.6 请求与费用
+
+[Seedance 2.6 离线示例](examples/seedance-26/README.md)会为标准和 Flash 首选按秒 L 线，预览请求并按带日期的本地价格快照计算费用；没有 L 线时不会改算旧线路。Node.js、Python 和 shell 命令都不需要 API 密钥、不会联网，也不会发起付费生成；传入自己下载的 `pricing.json` 后可用 `--rates` 在本机重算。
+
+需要选版本时先读 [Seedance 2.6 指南](https://lonemade.com/zh-cn/insights/seedance-2-6/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_seedance26)，再打开[动态费用计算器](https://t2do.cc/zh-cn/tools/video-cost/?videoModel=seedance-2-6&videoSize=720p&videoCount=1&videoSeconds=5&utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_seedance26_cost)或[Seedance 2.6 提示词](https://t2do.cc/zh-cn/tools/prompts/?model=seedance-2-6&utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_seedance26_prompts#prompt-examples)。示例库里的授权视频作品由 Seedance 2.0 生成，页面保留真实模型归属，不会把它们标成 2.6 成品。
+
 ## 提交视频任务超时，能直接重发吗？
 
 超时时，服务端可能已经接单。拿到任务 ID 就立即保存，先查询原任务状态。没拿到 ID 时，先用请求日志和平台任务记录核对，避免重复生成和计费。 [查看 Python 和 Node.js 恢复示例](https://lonemade.cn/insights/seedance-2-5/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_recovery)

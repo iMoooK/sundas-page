@@ -6,7 +6,11 @@ import {BlockList} from 'node:net';
 import {execFile} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 const query=await readFile(new URL('query.mjs',import.meta.url),'utf8');
-const html=await readFile(new URL('index.html',import.meta.url));
+const dashboard=await readFile(new URL('index.html',import.meta.url),'utf8');
+const compareCore=(await readFile(new URL('compare-core.mjs',import.meta.url),'utf8')).replace(/^export\s+/gm,'');
+const marker='<!--MONITOR_COMPARE_INLINE-->';
+if(!dashboard.includes(marker)) throw Error('Dashboard comparison marker missing');
+const html=dashboard.replace(marker,`<script>(()=>{${compareCore}\nwindow.MonitorCompare=Object.freeze({buildDashboardReport});})();</script>`);
 const sources=[
  {host:hosts[0],service:'selection',sites:['lonemade.com','t2do.cc']},
  {host:hosts[1],service:'tutorials',sites:['lonemade.cn']}

@@ -85,6 +85,12 @@ node examples/video-budget.mjs 0.50 8x2 8x2 8 8 8 8 8 8 8 8
 
 The sample rate is hypothetical. For per-request pricing, compare request counts. Shorter inserts alone may save nothing. Check resolution, reference inputs and billing units before quoting.
 
+## Preview Seedance 2.6 requests and costs offline
+
+The [Seedance 2.6 example](examples/seedance-26/README.md) requires the per-second L route for standard and Flash, prints that request and calculates the estimate from a dated local snapshot. Missing L-route quotes are never replaced with older route arithmetic. Node.js, Python and shell commands run without an API key, network access or a paid generation. Pass your own downloaded `pricing.json` with `--rates` when you want to recalculate locally.
+
+Read the [Seedance 2.6 guide](https://t2do.cc/en/insights/seedance-2-6/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_seedance26), check [current calculator inputs](https://t2do.cc/en/tools/video-cost/?videoModel=seedance-2-6&videoSize=720p&videoCount=1&videoSeconds=5&utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_seedance26_cost), and browse [Seedance 2.6 prompts](https://t2do.cc/en/tools/prompts/?model=seedance-2-6&utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_seedance26_prompts#prompt-examples). The licensed video results in the gallery were made with Seedance 2.0, so their model names remain visible and they are not presented as 2.6 output.
+
 ## What if a video request times out?
 
 A timeout can occur after the service accepts a job. Save the task ID as soon as it arrives and query that task before submitting again. If the ID is missing, reconcile the submission with your request logs first. [Recovery walkthrough with Python and Node.js (中文)](https://lonemade.cn/insights/seedance-2-5/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_recovery)

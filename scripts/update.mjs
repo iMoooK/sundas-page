@@ -10,6 +10,7 @@ import { verifySite } from './verify.mjs';
 import { newsroom } from './newsroom.mjs';
 import { prepareDiscovery, notify } from './discovery.mjs';
 import { publish, readCurrentRelease, rollback } from './releases.mjs';
+import { assertStoriesPublishable, migrateStoredStories } from '../src/lib/story-routes.mjs';
 
 const {values} = parseArgs({options:{watch:{type:'boolean'},offline:{type:'boolean'},'prices-only':{type:'boolean'},rollback:{type:'string'},site:{type:'string'}},strict:true});
 const pricesOnly=Boolean(values['prices-only']);
@@ -98,13 +99,22 @@ async function update(run){
       await atomicJSON(historyPath,days.map(row=>JSON.parse(row.data)));
     }
     const savedStories=await readJSON(articlesPath,null);
-    const existing=savedStories??[];
+    const existing=savedStories===null?[]:migrateStoredStories(savedStories);
+    // Check the stored record before doing editorial work or building a
+    // candidate. A release cannot hide a duplicate route or body.
+    for(const site of siteFilter){
+      try{assertStoriesPublishable(site,existing);}
+      catch(error){log('editor-held-'+site,error.message,run);throw error;}
+    }
     if(!pricesOnly && !values.offline && catalog!==prior){
       try{
         await newsroom({catalog,existing,sites:siteFilter,db,state,log:(event,result)=>log(event,result,run)});
       }catch(error){log('editor-held-'+(process.env.EDITOR_RETRY||siteFilter.join(',')),error instanceof SyntaxError?'Invalid editor configuration':error.message.slice(0,120),run);}
     }
-    if(!pricesOnly) await atomicJSON(articlesPath,existing);
+    if(!pricesOnly){
+      for(const site of siteFilter) assertStoriesPublishable(site,existing);
+      await atomicJSON(articlesPath,existing);
+    }
     // The build file is optional until the first editorial or offline release.
     const hasArticles=!pricesOnly||savedStories!==null;
     const source=await sourceFingerprint();

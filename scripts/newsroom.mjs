@@ -6,6 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {selectModels} from '../src/lib/model-selection.mjs';
 import {storySignature,textProvider,writeFeature} from './editor.mjs';
+import {assertStoriesPublishable,editorialStorySlug} from '../src/lib/story-routes.mjs';
 
 const day=86400000;
 const localDay=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
@@ -124,15 +125,18 @@ export async function newsroom({catalog,existing,sites,db,state,log}){
     .run(site,model.id,version,JSON.stringify(value),Date.now());
   const brief=cache.brief??=briefFor(site,model,stories,old);
   const previousTitles=await relatedTitles(site,existing,old);
-  const article=await writeFeature({site,model,old,request,cache,save,previousTitles,brief});
+  const slug=old?.slug||editorialStorySlug(site,model.id,existing);
+  const article=await writeFeature({site,model,old,slug,request,cache,save,previousTitles,brief});
   const body=article.translations['zh-cn'].paragraphs.join('');
   if(existing.some(s=>s!==old&&overlaps(body,s.translations['zh-cn'].paragraphs.join('')))){
     db.prepare('DELETE FROM editor_drafts WHERE site=? AND model=?').run(site,model.id);
     throw Error('Body too similar to existing story');
   }
-  if(stories.some(s=>s!==old&&(s.slug===article.slug||s.translations['zh-cn'].title===article.translations['zh-cn'].title)))throw Error('Duplicate story');
-  if(old)existing.splice(existing.indexOf(old),1);
-  existing.push(article);
+  if(stories.some(s=>s!==old&&s.translations['zh-cn'].title===article.translations['zh-cn'].title))throw Error('Duplicate story title');
+  const candidate=existing.map(story=>story===old?article:story);
+  if(!old)candidate.push(article);
+  assertStoriesPublishable(site,candidate);
+  existing.splice(0,existing.length,...candidate);
   db.prepare('DELETE FROM editor_drafts WHERE site=? AND model=?').run(site,model.id);
   log('editor-'+site,(old?'revised ':'new ')+article.slug);
 }

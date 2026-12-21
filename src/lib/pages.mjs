@@ -24,6 +24,8 @@ export const tools = [
   { key:'commerceTool', slug:'tools/ecommerce-cost', mode:'commerce' },
   { key:'usageTool', slug:'tools/usage-cost', mode:'usage' },
 ];
+export const promptLibraryTool = { key:'promptLibrary', slug:'tools/prompts', type:'promptLibrary' };
+export const toolNavigation = [...tools, promptLibraryTool];
 
 export function topics(site) {
   return [...offers.filter(o=>o.site===site.type),...regularTopics(site)];
@@ -44,6 +46,7 @@ function regularTopics(site) {
     { key:'home', slug:'', type:'toolHome' },
     ...questions.filter(q=>q.site==='tool'),
     ...tools.map(tool => ({ ...tool, type:'calculator' })),
+    promptLibraryTool,
   ];
   return [
     { key:'home', slug:'', type:'docsHome' },
@@ -63,6 +66,7 @@ export function titleFor(page, site, lang) {
   if (page.title) return page.title;
   if (page.type === 'studioHome') return translate(lang, 'hero');
   if (page.type === 'toolHome') return translate(lang, 'toolHero');
+  if (page.type === 'promptLibrary') return translate(lang, 'promptLibrary');
   if (page.type === 'docsHome') return '生视频与生图 API 开发实战';
   return translate(lang, page.key);
 }
@@ -73,6 +77,7 @@ export function descFor(page, site, lang) {
   if (editorial && (page.type==='model'||page.type==='scenario')) return fromRow(lang,editorial.desc);
   if (page.type==='studioHome') return translate(lang,'heroDesc');
   if (page.type==='toolHome') return translate(lang,'toolDesc');
+  if (page.type==='promptLibrary') return translate(lang,'promptLibraryDesc');
   if (page.type==='docsHome'||page.type==='docIndex') return '文生图、图生视频、参考素材、异步轮询与失败恢复。通过可复制的示例接入 EVA API。';
   if (page.type==='calculator') return titleFor(page,site,lang)+' · '+translate(lang,page.mode==='usage'?'usageNote':'assumptions');
   return titleFor(page,site,lang)+' · '+translate(lang,page.type==='compare'?'compareDesc':'catalogDesc');

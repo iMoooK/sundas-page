@@ -13,6 +13,8 @@ export async function verifySite(site, folder) {
   const routeSet=new Set(routes);
   const origin='https://'+site;
   const sitemap=await readFile(resolve(root,'sitemap.xml'),'utf8');
+  assert(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'),'Invalid sitemap.xml root');
+  assert(!sitemap.includes('<sitemapindex')&&!sitemap.includes('<sitemap>'),'Nested sitemap in sitemap.xml');
   const robots=await readFile(resolve(root,'robots.txt'),'utf8');
   assert(robots.includes('OAI-SearchBot'));
   assert.deepEqual([...robots.matchAll(/^Sitemap:\s+(\S+)$/gm)].map(m=>m[1]),[
@@ -20,14 +22,23 @@ export async function verifySite(site, folder) {
   ]);
   const listed=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
   assert.equal(listed.length,routes.length);
+  assert.equal(new Set(listed).size,listed.length,'Duplicate URLs in sitemap.xml');
   if(bilingual){
     const index=await readFile(resolve(root,'sitemap-index.xml'),'utf8');
+    assert(index.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'),'Invalid sitemap index root');
     const childMaps=[...index.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
     assert.deepEqual(childMaps.sort(),Object.keys(languageCodes).map(lang=>origin+'/sitemap-'+lang+'.xml').sort());
+    assert.equal(new Set(childMaps).size,childMaps.length,'Duplicate child sitemap URLs');
     for(const lang of Object.keys(languageCodes)){
       const file='sitemap-'+lang+'.xml';
       const xml=await readFile(resolve(root,file),'utf8');
-      assert.deepEqual([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]),listed.filter(url=>url.startsWith(origin+'/'+lang+'/')));
+      assert(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'),'Invalid URL set root '+file);
+      assert(!xml.includes('<sitemapindex')&&!xml.includes('<sitemap>'),'Nested sitemap in '+file);
+      const child=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+      assert.deepEqual(child,listed.filter(url=>url.startsWith(origin+'/'+lang+'/')));
+      assert.equal(new Set(child).size,child.length,'Duplicate URLs in '+file);
+      assert(child.every(url=>url===origin+'/'+lang+'/'||url.startsWith(origin+'/'+lang+'/')),'Foreign-language URL in '+file);
+      assert(child.every(url=>new URL(url).origin===origin&&!new URL(url).search&&!new URL(url).hash),'Invalid canonical sitemap URL in '+file);
     }
   }
   // Validate that every published page can be reached through real HTML links.
@@ -57,6 +68,10 @@ export async function verifySite(site, folder) {
           assetChecks.add(path);
           continue;
         }
+        if(path.startsWith('/media/')) {
+          assetChecks.add(path);
+          continue;
+        }
         graph.get(route).push(path);
         assert(routeSet.has(path),'Missing internal link '+path+' from '+route);
       }
@@ -79,6 +94,12 @@ export async function verifySite(site, folder) {
   for(const route of reachable)for(const link of graph.get(route)||[])reachable.add(link);
   const orphans=routes.filter(route=>!reachable.has(route));
   assert(!orphans.length,'Unlinked pages on '+site+' '+orphans.slice(0,10).join(', '));
+  if(site==='t2do.cc'){
+    const home=await readFile(resolve(root,'en/index.html'),'utf8');
+    const main=home.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]||'';
+    assert(main.includes('href="/en/tools/prompts/"'),'English tool home must link directly to the prompt library');
+    assert(main.includes('href="/en/insights/seedance-2-6/"'),'English tool home must link directly to Seedance 2.6');
+  }
   for(const asset of assetChecks) await access(resolve(root,'.'+asset));
   await access(resolve(root,'404.html'));
   if(bilingual) for(const [locale,lang] of Object.entries(languageCodes)){

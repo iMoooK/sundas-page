@@ -1,0 +1,76 @@
+---
+import EvaLink from './EvaLink.astro';
+import Icon from './Icon.astro';
+
+const { example, copy: c, site, lang, page, priceUrl, deepLink } = Astro.props;
+const isVideo=example.media==='video';
+const promptId=`prompt-text-${example.uid.replace(/[^a-zA-Z0-9_-]/g,'-')}`;
+const manualId=`manual-copy-${example.uid.replace(/[^a-zA-Z0-9_-]/g,'-')}`;
+const statusId=`copy-status-${example.uid.replace(/[^a-zA-Z0-9_-]/g,'-')}`;
+---
+
+<article class="prompt-card prompt-real-card" data-prompt-card data-result-type="real" data-media={example.media} data-model={example.model.id} data-scenario={example.scenario}>
+  <figure class="prompt-media" data-media={example.media}>
+    {isVideo ? <>
+      <video controls playsinline preload="none" poster={example.poster} aria-label={example.caption}>
+        <source src={example.src} type="video/mp4" />
+        {c.videoFallback}
+      </video>
+      <span class="prompt-media-kind">{c.video}</span>
+    </> : <>
+      <a href={example.src} target="_blank" rel="noopener" aria-label={`${c.openFullImage}: ${example.caption}`}>
+        <img src={example.src} alt={example.caption} loading="lazy" decoding="async" />
+      </a>
+      <span class="prompt-media-kind">{c.image}</span>
+    </>}
+  </figure>
+
+  <div class="prompt-real-body">
+    <header class="prompt-card-head">
+      <div>
+        <p class="prompt-card-meta"><span class="prompt-result-kind">{c.realResult}</span><span>{example.model.name}</span></p>
+        <h2>{example.caption}</h2>
+      </div>
+      <a class="prompt-deep-link" href={deepLink} aria-label={`${c.deepLinkModel}: ${example.model.name}`} title={c.deepLinkModel}>
+        <Icon name="link" size={18}/>
+      </a>
+    </header>
+
+    <p class="prompt-real-model"><span>{c.sourceModel}</span> {example.source.badge || example.model.name}</p>
+
+    <div class="prompt-attribution">
+      {example.media==='image' ? <>
+        <a href={example.source.sourceUrl} target="_blank" rel="noopener">{c.imageSource}</a>
+        <a href={example.source.license.url} target="_blank" rel="noopener">{c.license}: {example.source.license.label}</a>
+      </> : <>
+        <a href={example.source.author.url} target="_blank" rel="noopener">{c.author}: {example.source.author.label}</a>
+        <a href={example.source.original.url} target="_blank" rel="noopener">{c.originalPost}</a>
+        <a href={example.source.repository} target="_blank" rel="noopener">{c.githubSource}</a>
+        <a href={example.source.license.url} target="_blank" rel="noopener">{c.license}: {example.source.license.label}</a>
+        <p>{c.repositoryPrompt} · {c.silentPreview} · {c.extractedPoster}</p>
+      </>}
+    </div>
+
+    <details class="prompt-original">
+      <summary>{c.originalPrompt}</summary>
+      <p class="prompt-original-note">{c.sourcePromptNote}</p>
+      <div class="prompt-copybox">
+        <div class="prompt-copybox-head">
+          <strong>{c.originalPrompt}</strong>
+          <button type="button" class="copy-prompt" data-copy-prompt data-target={promptId} data-status={statusId} data-copied={c.copied}>{c.copy}</button>
+        </div>
+        <pre><code id={promptId}>{example.prompt}</code></pre>
+      </div>
+      <p class="prompt-feedback" id={statusId} aria-live="polite"></p>
+      <label class="prompt-manual" for={manualId} hidden>
+        <span>{c.manual}</span>
+        <textarea id={manualId} rows="9" readonly></textarea>
+      </label>
+    </details>
+
+    <footer class="prompt-card-actions">
+      <EvaLink site={site} lang={lang} page={page.slug} url={example.model.url} place="prompt_model" model={example.model.id} class="textlink">{c.modelPage}</EvaLink>
+      <a class="textlink" href={priceUrl}>{c.priceTool}</a>
+    </footer>
+  </div>
+</article>

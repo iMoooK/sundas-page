@@ -1,0 +1,290 @@
+---
+import { buildPromptLibrary, promptSources } from '../../content/prompt-library.mjs';
+import { promptExampleSources } from '../../content/prompt-examples.mjs';
+import { links } from '../lib/catalog.mjs';
+import { translate } from '../lib/i18n.mjs';
+import { pathFor } from '../lib/pages.mjs';
+import EvaLink from './EvaLink.astro';
+import Icon from './Icon.astro';
+import PromptRealCard from './PromptRealCard.astro';
+
+const { site, lang, page, data } = Astro.props;
+const library = buildPromptLibrary(data.models, lang);
+const c = library.copy;
+const base = pathFor(site, lang, 'tools/prompts');
+const cleanId = value => value.replace(/[^a-zA-Z0-9_-]/g, '-');
+const deepLink = (modelId,scenario) => base + '?model=' + encodeURIComponent(modelId) + '&scenario=' + encodeURIComponent(scenario) + '&collection=template#prompt-examples';
+const realDeepLink = modelId => base + '?model=' + encodeURIComponent(modelId) + '&collection=real#prompt-examples';
+const scenarioLabels = library.scenarioLabels;
+const totalResults = library.realExamples.length + library.examples.length;
+const priceTool = model => {
+  const kind=model.kind==='video'?'video':'image';
+  const param=kind==='video'?'videoModel':'imageModel';
+  return `https://t2do.cc/${encodeURIComponent(lang)}/tools/${kind}-cost/?${param}=${encodeURIComponent(model.id)}`;
+};
+---
+
+<section class="shell prompt-hero">
+  <nav class="breadcrumbs" aria-label={translate(lang,'home')}><a href={pathFor(site,lang)}>{translate(lang,'home')}</a></nav>
+  <h1>{c.title}</h1>
+  <p class="prompt-lede">{c.intro}</p>
+  <div class="prompt-notes">
+    <p>{c.languageNote}</p>
+    <p>{c.privacy}</p>
+  </div>
+</section>
+
+<section class="shell prompt-library" id="prompt-examples" data-prompt-library data-copy-failed={c.copyFailed}>
+  <form class="prompt-filters" method="get" action={base} aria-label={c.filters}>
+    <h2>{c.filters}</h2>
+    <input type="hidden" name="collection" value="all" data-filter-collection />
+    <label>
+      <span>{c.media}</span>
+      <select name="media" data-filter-media>
+        <option value="all">{c.allMedia}</option>
+        <option value="image">{c.image}</option>
+        <option value="video">{c.video}</option>
+      </select>
+    </label>
+    <label>
+      <span>{c.model}</span>
+      <select name="model" data-filter-model>
+        <option value="all">{c.allModels}</option>
+        {library.models.map(model => <option value={model.id} data-kind={model.kind}>{model.name}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>{c.scenario}</span>
+      <select name="scenario" data-filter-scenario>
+        <option value="all">{c.allScenarios}</option>
+        {Object.entries(library.scenarioLabels).map(([key]) => <option value={key}>{scenarioLabels[key]}</option>)}
+      </select>
+    </label>
+    <div class="prompt-filter-actions">
+      <button class="button primary" type="submit">{c.apply}</button>
+      <a href={base}>{c.clear}</a>
+    </div>
+  </form>
+
+  <div class="prompt-quick" role="group" aria-label={c.show}>
+    <button type="button" data-collection-value="all" aria-pressed="true">{c.allExamples}</button>
+    <button type="button" data-collection-value="real" aria-pressed="false">{c.realOnly}</button>
+    <button type="button" data-collection-value="template" aria-pressed="false">{c.templatesOnly}</button>
+  </div>
+
+  <div class="prompt-result-head">
+    <div>
+      <p data-result-count data-count-template={c.results('{count}')} aria-live="polite">{c.results(totalResults)}</p>
+      <p class="prompt-result-breakdown" data-result-breakdown data-breakdown-template={c.breakdown('{real}','{template}')}>{c.breakdown(library.realExamples.length,library.examples.length)}</p>
+    </div>
+    <p class="prompt-real-first">{c.realFirst}</p>
+  </div>
+  <p class="prompt-empty" data-result-empty hidden>{c.empty}</p>
+
+  <div class="prompt-grid" id="prompt-grid" data-prompt-grid>
+    {library.realExamples.map(example => <PromptRealCard
+      example={example}
+      copy={c}
+      site={site}
+      lang={lang}
+      page={page}
+      priceUrl={priceTool(example.model)}
+      deepLink={realDeepLink(example.model.id)}
+    />)}
+    {library.examples.map(example => {
+      const promptId = `prompt-text-${cleanId(example.uid)}`;
+      const manualId = `manual-copy-${cleanId(example.uid)}`;
+      const statusId = `copy-status-${cleanId(example.uid)}`;
+      return <article class="prompt-card prompt-template-card" data-prompt-card data-result-type="template" data-media={example.media} data-model={example.model.id} data-scenario={example.scenario}>
+        <header class="prompt-card-head">
+          <div>
+            <p class="prompt-card-meta"><span class="prompt-result-kind">{c.templateResult}</span><span>{example.modeLabel}</span><span>{scenarioLabels[example.scenario]}</span></p>
+            <h2>{example.model.name}</h2>
+          </div>
+          <a class="prompt-deep-link" href={deepLink(example.model.id,example.scenario)} aria-label={`${c.deepLink}: ${example.model.name}`} title={c.deepLink}>
+            <Icon name="link" size={18}/>
+          </a>
+        </header>
+        <p class="prompt-note">{example.note}</p>
+        <div class="prompt-inputs">
+          <h3>{c.inputs}</h3>
+          <ul>{example.inputs.map(input => <li>{input}</li>)}</ul>
+        </div>
+        <div class="prompt-copybox">
+          <div class="prompt-copybox-head">
+            <strong>{c.promptDraft}</strong>
+            <button type="button" class="copy-prompt" data-copy-prompt data-target={promptId} data-status={statusId} data-copied={c.copied}>{c.copy}</button>
+          </div>
+          <pre><code id={promptId}>{example.prompt}</code></pre>
+        </div>
+        <p class="prompt-feedback" id={statusId} aria-live="polite"></p>
+        <label class="prompt-manual" for={manualId} hidden>
+          <span>{c.manual}</span>
+          <textarea id={manualId} rows="9" readonly></textarea>
+        </label>
+        <footer class="prompt-card-actions">
+          <EvaLink site={site} lang={lang} page={page.slug} url={example.model.url || links[example.media]} place="prompt_model" model={example.model.id} class="textlink">{c.modelPage}</EvaLink>
+          <a class="textlink" href={priceTool(example.model)}>{c.priceTool}</a>
+        </footer>
+      </article>;
+    })}
+  </div>
+  <div class="prompt-more"><button type="button" class="button secondary" data-load-more data-more-template={c.loadMore('{count}')} hidden></button></div>
+</section>
+
+<section class="shell prompt-sources">
+  <h2>{c.sourceTitle}</h2>
+  <ul>
+    {promptSources.map(source => <li><a href={source.url}>{source.label}</a></li>)}
+    <li><a href={promptExampleSources.images.repository}>{c.imageSource}</a></li>
+    <li><a href={promptExampleSources.images.license.url}>CC0 1.0</a></li>
+    <li><a href={promptExampleSources.videos.repository}>{c.githubSource}</a></li>
+    <li><a href={promptExampleSources.videos.license.url}>CC BY 4.0</a></li>
+  </ul>
+</section>
+
+<script>
+import { promptCardMatches } from '../lib/prompt-filter.mjs';
+
+const root = document.querySelector<HTMLElement>('[data-prompt-library]');
+if(root){
+  const media=root.querySelector<HTMLSelectElement>('[data-filter-media]')!;
+  const model=root.querySelector<HTMLSelectElement>('[data-filter-model]')!;
+  const scenario=root.querySelector<HTMLSelectElement>('[data-filter-scenario]')!;
+  const collection=root.querySelector<HTMLInputElement>('[data-filter-collection]')!;
+  const collectionButtons=[...root.querySelectorAll<HTMLButtonElement>('[data-collection-value]')];
+  const cards=[...root.querySelectorAll<HTMLElement>('[data-prompt-card]')];
+  const count=root.querySelector<HTMLElement>('[data-result-count]')!;
+  const breakdown=root.querySelector<HTMLElement>('[data-result-breakdown]')!;
+  const empty=root.querySelector<HTMLElement>('[data-result-empty]')!;
+  const form=root.querySelector<HTMLFormElement>('form')!;
+  const more=root.querySelector<HTMLButtonElement>('[data-load-more]')!;
+  const pageSize=8;
+  const countTemplate=count.dataset.countTemplate||'{count}';
+  const breakdownTemplate=breakdown.dataset.breakdownTemplate||'{real} / {template}';
+  const moreTemplate=more.dataset.moreTemplate||'{count}';
+  const collections=new Set(['all','real','template']);
+  let limit=pageSize;
+  const countLabel=(number:number)=>countTemplate.replace('{count}',String(number));
+
+  function hasOption(select:HTMLSelectElement,value:string|null){
+    return Boolean(value&&[...select.options].some(option=>option.value===value));
+  }
+  function setCollection(value:string){
+    collection.value=collections.has(value)?value:'all';
+    for(const button of collectionButtons)button.setAttribute('aria-pressed',String(button.dataset.collectionValue===collection.value));
+  }
+  function readQuery(){
+    const query=new URLSearchParams(location.search);
+    for(const [select,key] of [[media,'media'],[model,'model'],[scenario,'scenario']] as const){
+      const value=query.get(key);
+      if(hasOption(select,value))select.value=value!;
+    }
+    const selectedCollection=query.get('collection');
+    if(selectedCollection)setCollection(selectedCollection);
+    if(model.value!=='all'){
+      const kind=model.selectedOptions[0]?.dataset.kind;
+      if(kind==='image'||kind==='video')media.value=kind;
+    }
+  }
+  function updateUrl(){
+    const url=new URL(location.href);
+    for(const [select,key] of [[media,'media'],[model,'model'],[scenario,'scenario']] as const){
+      if(select.value==='all')url.searchParams.delete(key);
+      else url.searchParams.set(key,select.value);
+    }
+    if(collection.value==='all')url.searchParams.delete('collection');
+    else url.searchParams.set('collection',collection.value);
+    history.replaceState(null,'',url.pathname+url.search+url.hash);
+  }
+  function apply(update=false){
+    let matches=0;
+    let shown=0;
+    let realMatches=0;
+    let templateMatches=0;
+    for(const card of cards){
+      const matched=promptCardMatches({
+        media:card.dataset.media,
+        model:card.dataset.model,
+        scenario:card.dataset.scenario,
+        resultType:card.dataset.resultType,
+      },{
+        media:media.value,
+        model:model.value,
+        scenario:scenario.value,
+        collection:collection.value,
+      });
+      if(matched){
+        matches++;
+        if(card.dataset.resultType==='real')realMatches++;
+        else templateMatches++;
+      }
+      const show=matched&&shown<limit;
+      card.hidden=!show;
+      if(show)shown++;
+    }
+    count.textContent=countLabel(matches);
+    breakdown.textContent=breakdownTemplate.replace('{real}',String(realMatches)).replace('{template}',String(templateMatches));
+    empty.hidden=matches!==0;
+    const remaining=Math.max(0,matches-shown);
+    more.hidden=remaining===0;
+    more.textContent=moreTemplate.replace('{count}',String(remaining));
+    if(update)updateUrl();
+  }
+
+  readQuery();
+  apply();
+  media.addEventListener('change',()=>{
+    if(media.value!=='all'&&model.value!=='all'&&model.selectedOptions[0]?.dataset.kind!==media.value)model.value='all';
+    limit=pageSize;
+    apply(true);
+  });
+  model.addEventListener('change',()=>{
+    const kind=model.selectedOptions[0]?.dataset.kind;
+    if(kind==='image'||kind==='video')media.value=kind;
+    limit=pageSize;
+    apply(true);
+  });
+  scenario.addEventListener('change',()=>{
+    limit=pageSize;
+    apply(true);
+  });
+  for(const button of collectionButtons){
+    button.addEventListener('click',()=>{
+      setCollection(button.dataset.collectionValue||'all');
+      limit=pageSize;
+      apply(true);
+    });
+  }
+  form.addEventListener('submit',event=>{event.preventDefault();limit=pageSize;apply(true)});
+  more.addEventListener('click',()=>{
+    limit+=pageSize;
+    apply();
+  });
+
+  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-copy-prompt]')){
+    const original=button.textContent;
+    button.addEventListener('click',async()=>{
+      const card=button.closest<HTMLElement>('[data-prompt-card]');
+      const code=card?.querySelector<HTMLElement>('#'+button.dataset.target);
+      const feedback=card?.querySelector<HTMLElement>('#'+button.dataset.status);
+      const manual=card?.querySelector<HTMLLabelElement>('.prompt-manual');
+      const textarea=manual?.querySelector<HTMLTextAreaElement>('textarea');
+      if(!code||!feedback||!manual||!textarea)return;
+      try{
+        if(!navigator.clipboard)throw new Error('clipboard unavailable');
+        await navigator.clipboard.writeText(code.textContent||'');
+        feedback.textContent=button.dataset.copied||'Copied';
+        button.textContent=button.dataset.copied||'Copied';
+        setTimeout(()=>{button.textContent=original},1600);
+      }catch{
+        textarea.value=code.textContent||'';
+        manual.hidden=false;
+        textarea.focus();
+        textarea.select();
+        feedback.textContent=root.dataset.copyFailed||card.dataset.copyFailed||'Manual selection is ready.';
+      }
+    });
+  }
+}
+</script>

@@ -2,6 +2,9 @@ import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 
+export const sitemapLocales=['en','zh-cn','fr','ru','ja','vi','zh-tw'];
+const sitemapLimit=50000;
+
 export function contentHash(html){
   // A fresh sync timestamp or a different CSS asset is not an editorial update.
   const body=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || html;
@@ -53,20 +56,24 @@ export async function notify(site,db){
 export async function prepareDiscovery(site,root,paths,db,secret){
   const prior=db?JSON.parse(db.prepare('SELECT pages FROM discovery WHERE site=?').get(site).pages):{};
   const pages=db?await manifest(root,paths,prior):{};
+  if(paths.length>sitemapLimit) throw Error('Sitemap URL limit exceeded for '+site);
+  if(new Set(paths).size!==paths.length) throw Error('Duplicate sitemap path for '+site);
   const header='<?xml version="1.0" encoding="UTF-8"?>\n';
   const namespace='xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
   const urlset=routes=>header+'<urlset '+namespace+'>\n'+routes.map(path=>{
     if(!/^\/[a-z0-9./_-]*$/i.test(path)) throw Error('Invalid sitemap path');
-    return '<url><loc>https://'+site+path+'</loc>'+(db?'<lastmod>'+pages[path].day+'</lastmod>':'')+'</url>';
+    const loc='https://'+site+path;
+    if(loc.length>2048) throw Error('Sitemap URL is too long: '+path);
+    return '<url><loc>'+loc+'</loc>'+(db?'<lastmod>'+pages[path].day+'</lastmod>':'')+'</url>';
   }).join('\n')+'\n</urlset>\n';
   await writeFile(resolve(root,'sitemap.xml'),urlset(paths));
   if(site!=='lonemade.cn'){
-    const locales=new Set(paths.map(path=>path.split('/')[1]));
     const entries=[];
-    for(const lang of locales){
-      if(!/^[a-z]{2}(-[a-z]{2})?$/.test(lang)) throw Error('Invalid sitemap locale');
+    for(const lang of sitemapLocales){
+      const localized=paths.filter(path=>path.startsWith('/'+lang+'/'));
+      if(!localized.length) throw Error('Missing sitemap URLs for '+site+'/'+lang);
       const name='sitemap-'+lang+'.xml';
-      await writeFile(resolve(root,name),urlset(paths.filter(path=>path.startsWith('/'+lang+'/'))));
+      await writeFile(resolve(root,name),urlset(localized));
       entries.push('<sitemap><loc>https://'+site+'/'+name+'</loc></sitemap>');
     }
     await writeFile(resolve(root,'sitemap-index.xml'),header+'<sitemapindex '+namespace+'>\n'+entries.join('\n')+'\n</sitemapindex>\n');

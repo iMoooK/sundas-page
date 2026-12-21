@@ -1,4 +1,6 @@
 ---
+import Seedance26 from '../components/Seedance26.astro';
+import OfficialPricing from '../components/OfficialPricing.astro';
 import Delivery from '../components/Delivery.astro';
 import Budget from '../components/Budget.astro';
 import {offers} from '../lib/budget.mjs';
@@ -13,7 +15,8 @@ import Icon from '../components/Icon.astro';
 import Calculator from '../components/Calculator.astro';
 import ModelTable from '../components/ModelTable.astro';
 import WorkedExample from '../components/WorkedExample.astro';
-import { currentSite, topics, pathFor, titleFor, descFor, targetFor, tools } from '../lib/pages.mjs';
+import PromptLibrary from '../components/PromptLibrary.astro';
+import { currentSite, topics, pathFor, titleFor, descFor, targetFor, tools, toolNavigation } from '../lib/pages.mjs';
 import { translate, fromRow, locales } from '../lib/i18n.mjs';
 import { series, links } from '../lib/catalog.mjs';
 import { data, stories } from '../lib/data.mjs';
@@ -100,6 +103,7 @@ const command = page.guide?.path.startsWith('/v1/')
   {page.type==='toolHome' && <>
     <section class="shell tool-intro">
       <h1>{title}</h1><p>{description}</p>
+      <div class="actions"><a class="button primary" href={href('insights/seedance-2-6')}>{fromRow(lang,'Seedance 2.6 guide and cost|Seedance 2.6 指南与成本|Guide et coût Seedance 2.6|Руководство и стоимость Seedance 2.6|Seedance 2.6 ガイドと料金|Hướng dẫn và chi phí Seedance 2.6|Seedance 2.6 指南與成本')}</a><a class="button secondary" href={href('tools/prompts')}>{t('promptLibrary')}</a></div>
     </section>
     <section class="shell tool-workspace" id="calculators">
       <div class="tool-workbench">
@@ -108,8 +112,8 @@ const command = page.guide?.path.startsWith('/v1/')
       </div>
       <nav class="tool-rail" aria-label={t('tools')}>
         <h2>{t('tools')}</h2>
-        {tools.map((item,index)=><a href={href(item.slug)} class:list={{'tool-current':index===0}}>
-          <Icon name={item.kind==='video'?'film':item.kind==='image'?'image':'calc'} size={18}/>
+        {toolNavigation.map((item,index)=><a href={href(item.slug)} class:list={{'tool-current':index===0}}>
+          <Icon name={item.type==='promptLibrary'?'layers':item.kind==='video'?'film':item.kind==='image'?'image':'calc'} size={18}/>
           <span>{t(item.key)}</span>
         </a>)}
       </nav>
@@ -144,8 +148,12 @@ const command = page.guide?.path.startsWith('/v1/')
 
   {page.type==='offer'&&<>
     <section class="shell sub-hero brief"><div class="breadcrumbs"><a href={href()}>{t('home')}</a></div><h1>{title}</h1><p>{description}</p></section>
-    {page.slug==='tools/usable-output-cost'?<Delivery {site} {lang} {page}/>:<Budget {site} {lang} {page} {data}/>}
+    {['pricing/seedance','pricing/image-api','tools/api-savings','guides/low-cost-generation-api'].includes(page.slug)&&<OfficialPricing {site} {lang} {page} {data}/>}
+    {page.slug==='insights/seedance-2-6'?<Seedance26 {site} {lang} {page} {data} hasSubmitTimeout={stories.some(story=>story.slug==='insights/seedance-2-6-submit-timeout')}/>:page.slug==='tools/usable-output-cost'?<Delivery {site} {lang} {page}/>:!['tools/api-savings','guides/low-cost-generation-api'].includes(page.slug)&&<Budget {site} {lang} {page} {data}/>}
   </>}
+  {page.type==='promptLibrary'&&<PromptLibrary {site} {lang} {page} {data}/>}
+  {['insights/seedance-2-5','guides/seedance-python','pricing/seedance','tools/api-savings','tools/video-cost','models/seedance','video'].includes(page.slug)&&
+    <div class="shell actions price-entry"><a class="textlink" href={href('insights/seedance-2-6')}>{titleFor(offers.find(o=>o.site===site.type&&o.slug==='insights/seedance-2-6'),site,lang)} <Icon name="right"/></a></div>}
   {page.type!=='error'&&page.type!=='offer'&&page.key==='home'&&<div class="shell actions price-entry">{offers.filter(o=>o.site===site.type).map(o=><a class="textlink" href={href(o.slug)}>{titleFor(o,site,lang)} <Icon name="right"/></a>)}</div>}
   {['question','catalog','model','compare','scenario','calculator','docIndex','guide','story'].includes(page.type)&&<>
     <section class:list={['shell sub-hero',{brief:page.type==='calculator'}]}>

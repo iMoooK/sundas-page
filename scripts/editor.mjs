@@ -1,6 +1,7 @@
 import {overlaps} from './briefs.mjs';
 import { createHash } from 'node:crypto';
 import { domains, languageCodes } from './build.mjs';
+import { canonicalStorySlug, editorialStorySlug } from '../src/lib/story-routes.mjs';
 
 const titles = Object.keys(languageCodes);
 const localeNames={en:'English','zh-cn':'Simplified Chinese',fr:'French',ru:'Russian',ja:'Japanese',vi:'Vietnamese','zh-tw':'Traditional Chinese'};
@@ -97,10 +98,10 @@ export function textProvider(env=process.env) {
   };
 }
 
-export async function createStory({ site, candidate, request, now = new Date() }){
+export async function createStory({ site, candidate, existing = [], request, now = new Date() }){
   if(!domains.includes(site)) throw Error('Unknown editorial site');
   const model=candidate.compact;
-  const slug='insights/'+model.id.toLowerCase().replaceAll(/[^a-z0-9-]/g,'-');
+  const slug=editorialStorySlug(site,model.id,existing);
   if(!slugPattern.test(slug.split('/').at(-1))) throw Error('Invalid story slug');
   const selected=site==='lonemade.cn'?{'zh-cn':'Simplified Chinese'}:localeNames;
   const policy='Write only practical guidance grounded in supplied model facts. Omit prices, numbers with units, provider endpoints, quality or performance claims, personal testimonials and links. Do not invent capabilities. Output JSON only. The content must be substantively applicable to the model and give the reader a decision or next action.';
@@ -138,7 +139,7 @@ function featureIssue(lang,model,x){
   return '';
 }
 
-export async function writeFeature({site,model,old,request,previousTitles,brief,cache={},save=()=>{}}) {
+export async function writeFeature({site,model,old,slug:requestedSlug,request,previousTitles,brief,cache={},save=()=>{}}) {
   const facts={...modelFacts(model),brief,name:model.name,unit:model.rule?.unit,
     fixedDuration:model.rule?.fixedDuration||false,referenceVideoBilling:model.rule?.reference};
   if(site==='t2do.cc')facts.calculator={
@@ -246,7 +247,8 @@ export async function writeFeature({site,model,old,request,previousTitles,brief,
       throw Error('Multilingual review held: '+(rejected.join(',')||'review response incomplete'));
     }
   }
-  const slug=old?.slug||'insights/'+model.id.toLowerCase().replace(/[^a-z0-9-]/g,'-');
+  const slug=old?.slug ? canonicalStorySlug(site,old.slug)
+    : requestedSlug || editorialStorySlug(site,model.id);
   if(!slugPattern.test(slug.slice(9)))throw Error('Invalid article slug');
   const now=new Date().toISOString();
   return {site,slug,translations,angle:brief.angle,sample:brief.sample,modelId:model.id,signature:storySignature(model),kind:model.kind,published:old?.published||now,modified:now};

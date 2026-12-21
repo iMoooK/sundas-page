@@ -1,0 +1,193 @@
+---
+import { fromRow, locales } from '../lib/i18n.mjs';
+import { estimateFresh, MAX_AGE_MS } from '../lib/pricing.mjs';
+import { compareCost, officialExpiry, officialQuotes, officialSource } from '../lib/official-pricing.mjs';
+import { links } from '../lib/catalog.mjs';
+import { pathFor } from '../lib/pages.mjs';
+import { seedanceGuide } from '../../content/seedance-guide.mjs';
+import { seedance26Copy } from '../../content/seedance-26-copy.mjs';
+import { buildPromptLibrary, promptSources } from '../../content/prompt-library.mjs';
+import EvaLink from './EvaLink.astro';
+import Calculator from './Calculator.astro';
+const {site,lang,page,data,hasSubmitTimeout=false}=Astro.props;
+const l=row=>fromRow(lang,row);
+const c=seedance26Copy(lang);
+const money=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:4});
+const percent=new Intl.NumberFormat(locales[lang][2],{style:'percent',maximumFractionDigits:1});
+const ids=['seedance-2-6','seedance-2-6-flash'];
+const models=data.models.filter(model=>ids.includes(model.id));
+const examples=ids.map((id,i)=>{
+  const model=models.find(item=>item.id===id);
+  const price=model?estimateFresh(model,{size:'720p',seconds:5,count:1}):null;
+  return {model,price,name:i?'Seedance 2.6 Flash':'Seedance 2.6',sizes:i?'720p · 1080p':'720p · 1080p · 4K'};
+});
+const toolUrl='https://t2do.cc/'+lang+'/insights/seedance-2-6/';
+const officialDocs='https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang='+ (lang==='zh-cn'?'zh':'en');
+const pricingUrl='https://lonemade.com/'+lang+'/pricing/seedance/';
+const sample=JSON.stringify({model:'seedance-2-6-second-line-l',prompt:'A slow push-in on a ceramic cup beside a window.',seconds:5,resolution:'720p',aspect_ratio:'16:9'},null,2);
+const guide=seedanceGuide(lang,site.type);
+const promptLibrary=buildPromptLibrary([],lang);
+const promptExample=key=>promptLibrary.examples.find(example=>example.uid===key)?.prompt||'';
+const productBefore=promptLibrary.copy.beforeProduct;
+const comicsBefore=promptLibrary.copy.beforeComics;
+const productAfter=promptExample('seedance-2-6--product');
+const comicsAfter=promptExample('seedance-2-6--comics');
+const fieldLabels=promptLibrary.copy.fields;
+const beforeLabel=l('Before|修改前|Avant|До|改稿前|Trước|修改前');
+const afterLabel=l('After|修改后|Après|После|改稿後|Sau|修改後');
+const promptBase='https://t2do.cc/'+lang+'/tools/prompts/';
+const standardPromptUrl=promptBase+'?model=seedance-2-6#prompt-examples';
+const flashPromptUrl=promptBase+'?model=seedance-2-6-flash#prompt-examples';
+const localPromptUrl=pathFor(site,lang,'tools/prompts')+'?model=seedance-2-6#prompt-examples';
+const calculatorUrl='https://t2do.cc/'+lang+'/tools/video-cost/?videoModel=seedance-2-6&videoSize=720p&videoCount=1&videoSeconds=5';
+const flashCalculatorUrl='https://t2do.cc/'+lang+'/tools/video-cost/?videoModel=seedance-2-6-flash&videoSize=720p&videoCount=1&videoSeconds=5';
+const calculator25Url='https://t2do.cc/'+lang+'/tools/video-cost/?videoModel=seedance-2-5&videoSize=720p&videoCount=1&videoSeconds=5';
+const realPromptUrl=promptBase+'?model=seedance-2-0&scenario=social&collection=real#prompt-examples';
+const offlineExampleUrl='https://github.com/iMoooK/sundas-page/tree/main/examples/seedance-26';
+const pythonGuideUrl=site.type==='docs'?'/guides/seedance-python/':'https://lonemade.cn/guides/seedance-python/';
+const timeoutUrl=pathFor(site,lang,'insights/seedance-2-6-submit-timeout');
+const references=officialQuotes(data,'video')
+  .filter(row=>['seedance-2-6','seedance-2-5'].includes(row.id))
+  .map(row=>({ ...row,result:compareCost(row.official,row.eva,1) }));
+---
+<section class="shell inner-section">
+  <div class="seedance-guide">
+    <p class="seedance-focus">{guide.focus}</p>
+
+    <section class="editorial-detail">
+      <h2>{c.comparisonTitle}</h2>
+      <p>{c.comparison}</p>
+      <div class="actions">
+        <a class="button primary" href={calculatorUrl}>{c.calculator26}</a>
+        <a class="button secondary" href={calculator25Url}>{c.calculator25}</a>
+        <a class="textlink" href={flashCalculatorUrl}>Seedance 2.6 Flash</a>
+      </div>
+    </section>
+
+    <section class="editorial-detail">
+      <h2>{guide.anatomyTitle}</h2>
+      <p>{guide.anatomy}</p>
+      <div class="prompt-field-key" aria-label={promptLibrary.copy.promptDraft}><span>{fieldLabels.subject}</span><span>{fieldLabels.action}</span><span>{fieldLabels.scene}</span><span>{fieldLabels.style}</span><span>{fieldLabels.camera} / {fieldLabels.cuts}</span><span>{fieldLabels.sound}</span></div>
+    </section>
+
+    <section class="editorial-detail">
+      <h2>{guide.productTitle}</h2>
+      <p>{guide.productWhy}</p>
+      <div class="seedance-compare-grid">
+        <div><h3>{beforeLabel}</h3><pre><code>{productBefore}</code></pre></div>
+        <div><h3>{afterLabel}</h3><pre><code>{productAfter}</code></pre></div>
+      </div>
+    </section>
+
+    <section class="editorial-detail">
+      <h2>{guide.comicsTitle}</h2>
+      <p>{guide.comicWhy}</p>
+      <div class="seedance-compare-grid">
+        <div><h3>{beforeLabel}</h3><pre><code>{comicsBefore}</code></pre></div>
+        <div><h3>{afterLabel}</h3><pre><code>{comicsAfter}</code></pre></div>
+      </div>
+    </section>
+
+    <section class="editorial-detail">
+      <h2>{guide.rolesTitle}</h2>
+      <p>{guide.rolesIntro}</p>
+      <div class="seedance-prompt-note"><pre><code>{guide.rolesPrompt}</code></pre></div>
+    </section>
+
+    <section class="editorial-detail">
+      <h2>{guide.modesTitle}</h2>
+      <div class="seedance-mode-grid">
+        <article><h3>{promptLibrary.copy.firstFrameMode}</h3><p>{guide.modeFirst}</p></article>
+        <article><h3>{promptLibrary.copy.referenceMode}</h3><p>{guide.modeMulti}</p></article>
+      </div>
+      <p class="seedance-mode-check">{guide.modeCheck}</p>
+    </section>
+
+    <section class="editorial-detail">
+      <h2>{guide.workflowTitle}</h2>
+      <ol class="seedance-workflow">{guide.workflow.map(step=><li>{step}</li>)}</ol>
+      <p>{guide.testNote}</p>
+      <div class="actions">
+        <a class="button primary" href={site.type==='tool'?localPromptUrl:standardPromptUrl}>{guide.toolCta}</a>
+        <a class="button secondary" href={calculatorUrl}>{guide.pricingCta}</a>
+        <a class="textlink" href={flashPromptUrl}>Seedance 2.6 Flash · {promptLibrary.copy.title}</a>
+      </div>
+    </section>
+
+    <section class="editorial-detail">
+      <h2>{c.galleryTitle}</h2>
+      <p>{c.galleryNote}</p>
+      <a class="textlink" href={realPromptUrl}>{c.galleryCta}</a>
+    </section>
+
+    <section class="editorial-detail">
+      <h2>{c.offlineTitle}</h2>
+      <p>{c.offlineNote}</p>
+      <div class="actions">
+        <a class="button secondary" href={offlineExampleUrl}>{c.offlineCta}</a>
+        <a class="textlink" href={pythonGuideUrl}>{c.pythonCta}</a>
+        {hasSubmitTimeout&&<a class="textlink" href={timeoutUrl}>{c.timeoutCta}</a>}
+      </div>
+    </section>
+
+    <section class="editorial-detail seedance-sources">
+      <h2>{guide.sourceTitle}</h2>
+      <ul>{promptSources.map(source=><li><a class="textlink" href={source.url}>{source.label}</a></li>)}</ul>
+    </section>
+  </div>
+  <div class="worked-example">
+    <h2>{l('Five-second video prices|5 秒成片报价|Tarifs pour une vidéo de 5 secondes|Цены за 5 секунд видео|5 秒の動画料金|Giá video 5 giây|5 秒成片報價')}</h2>
+    <p>{l('Each row uses one EVA route at 720p without input video. Both variants support 4–30 seconds. Use Flash for lower-cost previews and the standard model when you need 4K.|每个版本取一条 EVA 线路，按 720p、无输入视频估算。两个版本都支持 4–30 秒。低成本预览可用 Flash，需要 4K 时选标准版。|Chaque ligne repose sur une route EVA en 720p, sans vidéo en entrée. Les deux variantes acceptent de 4 à 30 secondes. Flash convient aux aperçus économiques et la version standard à la 4K.|Каждая строка использует один маршрут EVA в 720p без входного видео. Обе версии поддерживают 4–30 секунд. Flash подходит для недорогих черновиков, стандартная версия поддерживает 4K.|各行は入力動画なし・720p の EVA 料金です。両モデルとも 4～30 秒に対応します。プレビューは Flash、4K が必要なら標準版を選びます。|Mỗi dòng lấy giá một tuyến EVA ở 720p và không có video đầu vào. Cả hai hỗ trợ 4–30 giây. Dùng Flash để xem thử với chi phí thấp và bản tiêu chuẩn khi cần 4K.|每個版本取一條 EVA 線路，以 720p、無輸入影片估算。兩個版本都支援 4–30 秒。低成本預覽可用 Flash，需要 4K 時選標準版。')}</p>
+    <div class="models-table" style="overflow:auto"><table>
+      <thead><tr><th scope="col">{l('Model|模型|Modèle|Модель|モデル|Mẫu|模型')}</th><th scope="col">{l('Resolution|解析度|Résolution|Разрешение|解像度|Độ phân giải|解析度')}</th><th scope="col">5 s</th><th scope="col">100 × 5 s</th><th scope="col">EVA API</th></tr></thead>
+      <tbody>{examples.map(({model,name,sizes,price})=><tr data-launch-quote-expiry={model?.checkedAt&&Date.parse(model.checkedAt)+MAX_AGE_MS}>
+        <th scope="row">{name}</th><td>{sizes}</td><td data-price>{price===null?'—':money.format(price)}</td><td data-price>{price===null?'—':money.format(price*100)}</td>
+        <td><EvaLink {site} {lang} page={page.slug} place="launch_price" model={model?.id} url={model?.url||links.pricing} class="textlink">{l('View pricing|查看报价|Voir les tarifs|Посмотреть цены|料金を見る|Xem giá|查看報價')}</EvaLink></td>
+      </tr>)}</tbody>
+    </table></div>
+    <p>{l('Both Seedance 2.6 variants use EVA’s default-group L route and bill by output seconds. Standard supports 720p, 1080p and 4K; Flash supports 720p and 1080p. Both accept 4–30 seconds and include reference video at every supported resolution. Use the dynamic table above for current amounts, choose Flash for lower-cost previews, and choose standard when you need 4K.|Seedance 2.6 标准版和 Flash 都使用 EVA 默认分组的 L 线，按输出秒数计费。标准版支持 720p、1080p 和 4K，Flash 支持 720p 和 1080p。两者均支持 4–30 秒，并在所有支持的分辨率中包含参考视频。当前金额请看上方动态价格表；低成本预览选 Flash，需要 4K 时选标准版。|Les deux variantes Seedance 2.6 utilisent la route L du groupe par défaut d’EVA et facturent les secondes produites. La version standard prend en charge 720p, 1080p et 4K ; Flash prend en charge 720p et 1080p. Les deux acceptent 4 à 30 secondes et incluent la vidéo de référence à chaque résolution prise en charge. Consultez le tableau dynamique ci-dessus pour les montants actuels : choisissez Flash pour des aperçus plus économiques et la version standard pour la 4K.|Обе версии Seedance 2.6 используют маршрут L группы по умолчанию EVA и тарифицируются по секундам результата. Standard поддерживает 720p, 1080p и 4K, Flash — 720p и 1080p. Обе версии работают от 4 до 30 секунд и включают референсное видео во всех поддерживаемых разрешениях. Актуальные суммы смотрите в динамической таблице выше: для недорогих черновиков выбирайте Flash, а для 4K — Standard.|Seedance 2.6 標準版と Flash はどちらも EVA の既定グループ L ルートを使い、出力秒数で課金します。標準版は 720p・1080p・4K、Flash は 720p・1080p に対応します。どちらも 4～30 秒に対応し、対応するすべての解像度で参照動画が料金に含まれます。現在の金額は上の動的料金表で確認してください。低コストのプレビューには Flash、4K が必要なら標準版を選びます。|Cả hai phiên bản Seedance 2.6 đều dùng tuyến L thuộc nhóm mặc định của EVA và tính phí theo số giây đầu ra. Bản tiêu chuẩn hỗ trợ 720p, 1080p và 4K; Flash hỗ trợ 720p và 1080p. Cả hai nhận 4–30 giây và bao gồm video tham chiếu ở mọi độ phân giải được hỗ trợ. Xem bảng giá động ở trên để biết số tiền hiện tại; chọn Flash để xem thử tiết kiệm hơn và bản tiêu chuẩn khi cần 4K.|Seedance 2.6 標準版和 Flash 都使用 EVA 預設分組的 L 線，按輸出秒數計費。標準版支援 720p、1080p 和 4K，Flash 支援 720p 和 1080p。兩者都支援 4–30 秒，並在所有支援的解析度中包含參考影片。目前金額請看上方動態價格表；低成本預覽選 Flash，需要 4K 時選標準版。')}</p>
+  </div>
+  <div class="worked-example">
+    <h2>{c.referenceTitle}</h2>
+    <p>{c.referenceNote}</p>
+    <div class="models-table" style="overflow:auto"><table>
+      <thead><tr><th scope="col">{c.modelSize}</th><th scope="col">{c.official}</th><th scope="col">{c.eva}</th><th scope="col">{c.difference}</th><th scope="col">EVA API</th></tr></thead>
+      <tbody>{references.map(row=><tr data-reference-expiry={row.expiry} data-reference-official-expiry={officialExpiry}>
+        <th scope="row">{row.name} · {row.size}</th>
+        <td><span data-reference-official>{row.official===null?'—':money.format(row.official)}</span></td>
+        <td><span data-reference-eva>{row.eva===null?'—':money.format(row.eva)}</span></td>
+        <td><span data-reference-difference>{row.result?money.format(row.result.difference)+' ('+percent.format(row.result.percent/100)+')':'—'}</span></td>
+        <td>{row.url?<EvaLink {site} {lang} page={page.slug} place="seedance_reference" model={row.id} url={row.url} class="textlink">{l('View pricing|查看报价|Voir les tarifs|Посмотреть цены|料金を見る|Xem giá|查看報價')}</EvaLink>:'—'}</td>
+      </tr>)}</tbody>
+    </table></div>
+    <p><a class="textlink" href={officialSource}>Volcengine ModelArk</a></p>
+  </div>
+  {site.type==='tool'&&<Calculator {site} {lang} page={{...page,mode:'video'}} data={{...data,models}} compact={true}/>}
+  {site.type==='docs'&&<div class="worked-example">
+    <h2>从 2.5 迁移时改哪些参数</h2>
+    <p>下面是标准版 720p 的请求体示例，提交地址为 <code>POST /v1/videos</code>。2.6 标准版和 Flash 都没有 480p 或样片模式。需要接续旧项目的 480p 样片流程时，可以先保留原来的 2.5 线路。</p>
+    <pre style="overflow:auto"><code>{sample}</code></pre>
+    <p>要用首尾帧，提交首帧和尾帧，避免单独提交尾帧或同时传多素材参考。提交后保存任务 ID，再通过 <code>GET /v1/videos/&#123;task_id&#125;</code> 轮询。请求超时而任务状态还不清楚时，先核对原任务，避免重新提交产生第二笔费用。</p>
+    <p><a class="textlink" href="/guides/seedance-python/">查看 Python 示例和任务恢复步骤</a></p>
+  </div>}
+  <div class="actions">
+    <EvaLink {site} {lang} page={page.slug} place="launch_docs" url={links.videoReference}>{l('EVA API integration docs|EVA API 接入文档|Documentation EVA API|Документация EVA API|EVA API 接続ガイド|Tài liệu EVA API|EVA API 串接文件')}</EvaLink>
+    <a class="textlink" href={officialDocs}>Volcengine ModelArk</a>
+    <a class="textlink" href={site.type==='tool'?pricingUrl:toolUrl}>{l('Compare batch costs|比较批量生成成本|Comparer les coûts par lot|Сравнить стоимость партии|一括生成の費用を比較|So sánh chi phí theo lô|比較批量生成成本')}</a>
+  </div>
+</section>
+<script>
+function hideExpiredLaunchQuotes(){
+  for(const row of document.querySelectorAll<HTMLElement>('[data-launch-quote-expiry]')){
+    if(Number(row.dataset.launchQuoteExpiry)<=Date.now())for(const field of row.querySelectorAll('[data-price]'))field.textContent='—';
+  }
+  for(const row of document.querySelectorAll<HTMLElement>('[data-reference-expiry]')){
+    const now=Date.now();
+    if(Number(row.dataset.referenceOfficialExpiry)<=now)for(const field of row.querySelectorAll<HTMLElement>('[data-reference-official],[data-reference-difference]'))field.textContent='—';
+    if(Number(row.dataset.referenceExpiry)<=now)for(const field of row.querySelectorAll<HTMLElement>('[data-reference-eva],[data-reference-difference]'))field.textContent='—';
+  }
+}
+hideExpiredLaunchQuotes();
+window.addEventListener('pageshow',hideExpiredLaunchQuotes);
+setInterval(hideExpiredLaunchQuotes,60000);
+</script>

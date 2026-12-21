@@ -4,6 +4,10 @@ export const MAX_AGE_MS = 48 * 60 * 60 * 1000;
 const tier = (size, rate, extras = {}) => ({ size, rate, ...extras });
 
 const videoPolicies = {
+  'seedance-2-6-second-line-l': { sizes:['720p','1080p','4k'], min:4, max:30, reference:'included', ignoreReferenceSeconds:true, unit:'second' },
+  'seedance-2-6-flash-second-line-l': { sizes:['720p','1080p'], min:4, max:30, reference:'included', ignoreReferenceSeconds:true, unit:'second' },
+  'seedance-2-6-second-line-v': { sizes:['720p','1080p','4k'], min:4, max:30, reference:'tier', referenceSizes:['720p','1080p','4k'], unit:'second' },
+  'seedance-2-6-flash-second-line-j': { sizes:['720p','1080p'], min:4, max:30, reference:'seconds', roundReference:true, unit:'second' },
   'seedance-2-5-second-line-v': { sizes: ['480p', '720p', '1080p', '4k'], min: 4, max: 30, reference: 'tier', unit: 'second' },
   'seedance-2-5-second-line-j': { sizes: ['480p', '720p', '1080p'], min: 4, max: 30, reference: 'seconds', unit: 'second' },
   'seedance-2-5-second-line-l': { sizes: ['480p', '720p', '1080p', '4k'], min: 4, max: 30, reference: 'included', referenceSizes:['480p','720p'], unit: 'second' },
@@ -59,7 +63,7 @@ export function quoteRules(row, defaultMultiplier) {
     });
     if (tiers.some((item) => !validRate(item.rate) || item.meter !== (video.unit === 'second' ? 'seconds' : 'videos') ||
       (video.reference === 'seconds' ? !validRate(item.input) : item.input !== 0))) return null;
-    if (video.reference === 'tier' && !['1080p','4k'].every(size => validRate(tiers.find(x=>x.size===size)?.refRate))) return null;
+    if (video.reference === 'tier' && !(video.referenceSizes || ['1080p','4k']).every(size => validRate(tiers.find(x=>x.size===size)?.refRate))) return null;
     return { kind: 'video', ...video, tiers };
   }
   if (fixedVideo[id] && row.billing_mode==='tiered_expr') {
@@ -126,11 +130,14 @@ export function estimate(rule, input) {
   let result;
   if (rule.kind === 'video') {
     if ((!rule.fixedDuration && (!Number.isInteger(seconds) || seconds < rule.min || seconds > rule.max)) ||
-      !Number.isFinite(referenceSeconds) || referenceSeconds < 0 || referenceSeconds > (rule.max || 0) ||
+      !Number.isFinite(referenceSeconds) || referenceSeconds < 0 ||
+      (!rule.ignoreReferenceSeconds && referenceSeconds > (rule.max || 0)) ||
       (referenceSeconds > 0 && (rule.reference==='disabled' || (rule.referenceSizes && !rule.referenceSizes.includes(size))))) return null;
+    if (rule.roundReference && referenceSeconds > 0 && referenceSeconds < 2) return null;
+    const billedReference = rule.roundReference ? Math.round(referenceSeconds) : referenceSeconds;
     const rate = referenceSeconds > 0 ? selected.refRate ?? selected.rate : selected.rate;
     const units = rule.unit === 'second' ? seconds : 1;
-    result = (rate * units + referenceSeconds * (selected.input || 0)) * count * attempts;
+    result = (rate * units + billedReference * (selected.input || 0)) * count * attempts;
   } else {
     if (!Number.isInteger(referenceImages) || referenceImages < 0 || referenceImages > rule.maxRefs ||
       !Number.isInteger(batch) || batch < 1 || batch > rule.maxBatch) return null;

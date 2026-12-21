@@ -7,9 +7,54 @@ import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { domains, languageCodes } from './build.mjs';
 
-const types={'.csv':'text/csv; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.ico':'image/x-icon','.webp':'image/webp','.png':'image/png','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff'};
+const types={'.csv':'text/csv; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.ico':'image/x-icon','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.mp4':'video/mp4','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff'};
 const values = /^[a-zA-Z0-9_./-]{1,155}$/;
 const hosts = /^(?:[a-z0-9](?:[a-z0-9.-]{0,180}[a-z0-9])?)?$/i;
+
+function rangeFor(header,size){
+  if(typeof header!=='string') return null;
+  const value=header.trim();
+  if(!/^bytes=/i.test(value)) return null;
+  const spec=value.slice(6).trim();
+  if(spec.includes(',')) return null;
+  const match=/^(\d*)-(\d*)$/.exec(spec);
+  if(!match||(!match[1]&&!match[2])) return null;
+  if(size<=0) return {unsatisfiable:true};
+  let start;
+  let end;
+  if(!match[1]) {
+    const suffix=Number(match[2]);
+    if(!Number.isSafeInteger(suffix)||suffix<=0) return {unsatisfiable:true};
+    start=Math.max(0,size-suffix);
+    end=size-1;
+  }else{
+    start=Number(match[1]);
+    end=match[2]?Number(match[2]):size-1;
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=size||end<start) return {unsatisfiable:true};
+    end=Math.min(end,size-1);
+  }
+  return {start,end};
+}
+
+export function staticFileResponse({file,size,name,method,rangeHeader,success=true}){
+  const extension=extname(file).toLowerCase();
+  const noCache=extension==='.html'||name.startsWith('/datasets/');
+  const rangeable=success&&extension==='.mp4';
+  const range=rangeable?rangeFor(rangeHeader,size):null;
+  const headers={
+    'Content-Type':types[extension]||'application/octet-stream',
+    'Content-Length':size,
+    'Cache-Control':name.startsWith('/_astro/')?'public, max-age=31536000, immutable':noCache?'no-cache':'public, max-age=3600',
+  };
+  if(rangeable)headers['Accept-Ranges']='bytes';
+  if(range?.unsatisfiable)return {status:416,headers:{...headers,'Content-Length':0,'Content-Range':`bytes */${size}`},range:null};
+  if(range)return {
+    status:206,
+    headers:{...headers,'Content-Length':range.end-range.start+1,'Content-Range':`bytes ${range.start}-${range.end}/${size}`},
+    range,
+  };
+  return {status:success?200:404,headers,range:null};
+}
 
 export async function serve({ domain, port, host='127.0.0.1', root, events, liveRoot }) {
   if(!domains.includes(domain)) throw Error('Unknown SITE_DOMAIN');
@@ -81,7 +126,7 @@ export async function serve({ domain, port, host='127.0.0.1', root, events, live
           if(record?.isFile()) {file=asset;detail=record;}
         }
       }
-      const success=detail?.isFile()&&!name.endsWith('/404/');
+      const success=Boolean(detail?.isFile()&&!name.endsWith('/404/'));
       if(!success && (name.startsWith('/_astro/') || name.startsWith('/media/'))) return send(res,404,'Not found');
       if(!success){
         const locale=name.split('/')[1];
@@ -90,13 +135,11 @@ export async function serve({ domain, port, host='127.0.0.1', root, events, live
         detail=await stat(file).catch(()=>null);
       }
       if(!detail) return send(res,404,'Not found');
-      const noCache=extname(file)==='.html'||name.startsWith('/datasets/');
-      res.writeHead(success?200:404,{
-        'Content-Type':types[extname(file)]||'application/octet-stream','Content-Length':detail.size,
-        'Cache-Control':name.startsWith('/_astro/')?'public, max-age=31536000, immutable':noCache?'no-cache':'public, max-age=3600',
-      });
+      const response=staticFileResponse({file,size:detail.size,name,method:req.method,rangeHeader:req.headers.range,success});
+      res.writeHead(response.status,response.headers);
+      if(response.status===416)return res.end();
       if(req.method==='HEAD') return res.end();
-      createReadStream(file).on('error',()=>res.destroy()).pipe(res);
+      createReadStream(file,response.range?{start:response.range.start,end:response.range.end}:undefined).on('error',()=>res.destroy()).pipe(res);
     }catch{
       if(!res.headersSent) send(res,400,'Invalid request');
       else res.destroy();

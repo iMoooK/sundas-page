@@ -14,6 +14,8 @@ video|Video models|视频模型|Modèles vidéo|Видеомодели|動画モ
 image|Image models|图像模型|Modèles d’image|Модели изображений|画像モデル|Mô hình ảnh|圖像模型
 guides|Workflows|应用指南|Cas d’usage|Сценарии|活用ガイド|Quy trình|應用指南
 tools|Tools|计算工具|Outils|Калькуляторы|計算ツール|Công cụ|計算工具
+promptLibrary|Prompt library|提示词示例库|Bibliothèque de prompts|Библиотека промптов|プロンプト例|Thư viện prompt|提示詞範例庫
+promptLibraryDesc|Browse original prompt drafts by media, model and scenario. Copy plain text or share a link with a model preselected; the page never submits a generation request.|按媒介、模型和场景浏览原创提示词草稿。可复制纯文本，也可分享预选模型的链接；本页不会提交生成请求。|Parcourez des prompts originaux par média, modèle et scénario. Copiez le texte brut ou partagez un lien avec le modèle présélectionné ; la page ne lance aucune génération.|Выбирайте оригинальные промпты по типу, модели и сценарию. Копируйте обычный текст или делитесь ссылкой с выбранной моделью; страница не отправляет генерацию.|メディア・モデル・シーン別にオリジナルのプロンプト草案を探し、プレーンテキストをコピーしたりモデル選択付きリンクを共有できます。生成は送信しません。|Duyệt prompt nguyên bản theo loại nội dung, mô hình và kịch bản. Sao chép văn bản thuần hoặc chia sẻ liên kết đã chọn mô hình; trang không gửi yêu cầu tạo.|依媒介、模型與情境瀏覽原創提示詞草稿。可複製純文字，也可分享預選模型的連結；本頁不會送出生成請求。
 open|Open EVA API|前往 EVA API|Accéder à EVA API|Перейти в EVA API|EVA API を開く|Mở EVA API|前往 EVA API
 signup|Get an API key|获取 API Key|Obtenir une clé API|Получить ключ API|API キーを取得|Lấy khóa API|取得 API Key
 home|Home|首页|Accueil|Главная|ホーム|Trang chủ|首頁

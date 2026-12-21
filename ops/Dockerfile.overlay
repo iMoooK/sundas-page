@@ -1,0 +1,12 @@
+# Build from an already-built sundas application image. The base image owns
+# package.json, package-lock.json and node_modules; this overlay performs no
+# install, build or network operation.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+COPY --chown=node:node astro.config.mjs /app/astro.config.mjs
+COPY --chown=node:node src /app/src
+COPY --chown=node:node content /app/content
+COPY --chown=node:node public /app/public
+COPY --chown=node:node data /app/data
+COPY --chown=node:node scripts /app/scripts

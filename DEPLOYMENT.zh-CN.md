@@ -71,6 +71,8 @@ docker compose ps
 
 `SUNDAS_IMAGE` 用于指定两边共同使用的镜像标签。Docker Hub 不可用时，可把另一台服务器构建的同架构镜像用 `docker image save` 和 `docker image load` 传过去。
 
+只更新代码时，`ops/Dockerfile.overlay` 以已有的 `SUNDAS_IMAGE` 作为 `BASE_IMAGE`，把 `src`、`content`、`public`、`data`、`scripts` 和 `astro.config.mjs` 放回 `/app/` 对应位置。它沿用基础镜像里的锁文件与依赖，不运行安装、构建或联网命令。
+
 两个国际站的 Nginx 域名配置在海外机的 `/etc/nginx/conf.d/eva-landing-sites.conf`。HTTP ACME 验证使用 `/opt/eva-landing/acme`，两套证书独立续期。中文站沿用 `/etc/nginx/sites-available/lonemade.cn` 及既有 Certbot 证书与续期方式。
 
 ## 更新、版本与故障恢复
@@ -114,6 +116,9 @@ docker compose exec selection node scripts/report.mjs
 - 服务端在事件库的 crawl_daily 表按站点、日期、UA 类别、资源类型和 HTTP 状态码聚合 GET 与 HEAD 请求。请求未到达页面服务时不会被计入。UA 可伪造。
 - 两个国际站保留 sitemap.xml，另提供 sitemap-index.xml 和七份语言地图。看板启动后每小时从本机和两台部署主机分别读取主地图。
 - 看板从 .runtime/review/google-index-YYYY-MM-DD.csv 读取最近两份完整的 Search Console 检查结果，列名为 url,google_status,last_crawl_utc,google_canonical。数据行四列均使用双引号。按站点统计快照的收录净变化。没有登录凭据时保留上次数据。
+- 需要独立复核最近七个完整 UTC 日与前七天时，可按[监控对比说明](monitor/README.md)在服务器只读运行 `monitor/compare.mjs`。它复用现有查询行并单列搜索来源、AI 来源标记、EVA 点击、Google 抓取、sitemap 请求与人工核实引用；不加入价格同步或写作周期。
 - t2do.cc 的默认分组无参考素材报价由更新进程写入 operations 卷中的 price_daily 表。记录以同步时间为准，离线构建不会把旧报价标记为今天的价格。历史 JSON 最多展示 90 个有数据的日期。
 - 更新容器的 watch 模式根据上次成功同步时间推算下一轮。更换镜像后需要立即发布本地修改时，先使用对应项目的 docker compose run --rm --no-deps updater node scripts/update.mjs --offline。
 - `price-sync` 默认每 5 分钟读取 EVA 公开报价。已发布的模型、报价和线路没变时跳过构建，报价核验时间达到 24 小时会更新一次。取数失败时保留上次发布的报价。价格任务不会调用写作服务，两项任务共用发布锁。
+
+- 官方对比基准维护在 src/lib/official-pricing.mjs。按火山方舟公开表逐档复核后更新金额和 officialChecked。基准 30 天后自动停止报价和计算。EVA 继续沿用 5 分钟核验及 48 小时展示窗口。Seedance 只认 L 线，Seedream 的输入仅用于计算用户提供的同规格报价。

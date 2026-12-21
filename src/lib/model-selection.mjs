@@ -3,6 +3,8 @@ import { links } from './catalog.mjs';
 // Model names stay stable when EVA changes a billing or provider route.
 // Keep official variants such as Seedance Flash, Fast and Mini separate.
 const families = [
+  { match:/^seedance-2-6-flash(?:-|$)/, id:'seedance-2-6-flash', name:'Seedance 2.6 Flash', preferred:['seedance-2-6-flash-second-line-l'], requirePreferred:true },
+  { match:/^seedance-2-6(?:-|$)/, id:'seedance-2-6', name:'Seedance 2.6', preferred:['seedance-2-6-second-line-l'], requirePreferred:true },
   { match:/^(?:doubao-)?seedance-2-5-flash(?:-|$)/, id:'seedance-2-5-flash', name:'Seedance 2.5 Flash', preferred:['seedance-2-5-flash-second-line-l'], requirePreferred:true },
   { match:/^seedance-2-5(?:-|$)/, id:'seedance-2-5', name:'Seedance 2.5', preferred:['seedance-2-5-second-line-l'], requirePreferred:true },
   { match:/^seedance-2-0-fast(?:-|$)/, id:'seedance-2-0-fast', name:'Seedance 2.0 Fast', preferred:['seedance-2-0-fast-second-line-l'], requirePreferred:true },

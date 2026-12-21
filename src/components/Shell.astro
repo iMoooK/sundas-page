@@ -26,7 +26,7 @@ const home = page.key === 'home';
 const menu = site.type === 'studio' ? [
   ['models/video','video'], ['models/image','image'], ['compare/video','comparisons'], ['guides/ai-comics','guides'],
 ] : site.type === 'tool' ? [
-  ['tools/video-cost','videoTool'], ['tools/image-cost','imageTool'], ['tools/compare','compare'], ['tools/ai-comic-cost','comic'],
+  ['tools/video-cost','videoTool'], ['tools/image-cost','imageTool'], ['tools/prompts','promptLibrary'], ['tools/compare','compare'], ['tools/ai-comic-cost','comic'],
 ] : [['video','video'],['image','image'],['guides/ai-comics','comic'],['guides/ecommerce','commerce']];
 const schema = home ? { '@context':'https://schema.org','@type':'WebSite',url:base + path(),name:site.brand,inLanguage:locales[lang][1] }
  : { '@context':'https://schema.org','@type':article?'Article':'WebPage',url:canonical,name:title,headline:searchTitle,description,inLanguage:locales[lang][1],publisher:{'@type':'Organization',name:site.brand},
