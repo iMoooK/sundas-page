@@ -1,6 +1,7 @@
 import {datasets} from './prices.mjs';
 import {feeds} from "./feeds.mjs";
 import {prepareDiscovery} from './discovery.mjs';
+import {siteCurrency} from '../src/lib/currency.mjs';
 import { cp, mkdir, mkdtemp, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -57,7 +58,7 @@ export async function build(site, output, config = {}) {
   let stage;
   try{
     await render(site,local,config);
-    if(site==='t2do.cc') await datasets(local,config);
+    await datasets(local,config,siteCurrency({domain:site}));
     const paths=await addSearchFiles(site,local);
     await mkdir(dirname(root),{recursive:true});
     stage=await mkdtemp(resolve(dirname(root),'.'+basename(root)+'-'));

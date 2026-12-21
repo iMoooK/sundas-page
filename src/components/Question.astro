@@ -3,10 +3,12 @@ import {fromRow,translate,locales} from '../lib/i18n.mjs';
 import {estimateFresh,MAX_AGE_MS} from '../lib/pricing.mjs';
 import {exampleCopy} from '../../content/search-content.mjs';
 import EvaLink from './EvaLink.astro';
+import {formatCny,siteCurrency} from '../lib/currency.mjs';
 const {site,page,data,lang}=Astro.props;
 const {kind,seconds,count}=page;
 const t=k=>translate(lang,k);
-const currency=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:4});
+const displayCurrency=siteCurrency(site);
+const currency=value=>formatCny(value,locales[lang][2],displayCurrency,6);
 const rows=page.ids.flatMap(id=>{
  const model=data.models.find(m=>m.id===id);
  if(!model?.direct||!model.rule||model.rule.outputsPerRequest)return [];
@@ -35,9 +37,9 @@ const schema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.m
  {missing.map(model=><p>{model.name} · {t('unavailable')} <EvaLink site={site} lang={lang} page={page.slug} url={model.url} class="textlink">{t('checkPrice')}</EvaLink></p>)}
  {rows.length?<div class="models-table"><table>
  <thead><tr>{[t('model'),t('resolution'),fromRow(lang,exampleCopy.formula),t('total'),'EVA API'].map(x=><th scope="col">{x}</th>)}</tr></thead>
- <tbody>{rows.map(({model,fixed,size,rate,total,href})=><tr data-quote-expiry={Date.parse(model.checkedAt)+MAX_AGE_MS}>
- <th scope="row">{model.name}</th><td>{size}</td><td>{count} × {seconds&&!fixed?seconds+' s × ':''}{currency.format(rate)}{fixed&&<small> · {t('byRequest')}</small>}</td>
- <td><a class="textlink" href={href}>{currency.format(total)} ↗</a></td>
+ <tbody>{rows.map(({model,fixed,size,rate,total,href})=><tr data-quote-expiry={Date.parse(model.checkedAt)+MAX_AGE_MS} data-quote-url={model.url} data-quote-check={t('checkPrice')}>
+ <th scope="row">{model.name}</th><td>{size}</td><td data-quote-fallback>{count} × {seconds&&!fixed?seconds+' s × ':''}{currency(rate)}{fixed&&<small> · {t('byRequest')}</small>}</td>
+ <td data-quote-fallback><a class="textlink" href={href}>{currency(total)} ↗</a></td>
  <td><EvaLink site={site} lang={lang} page={page.slug} place="example" url={model.url} model={model.id} class="textlink">{t('checkPrice')}</EvaLink></td>
  </tr>)}</tbody></table></div>:<p>{t('unavailable')}</p>}
  <p>{t('checked')} <time datetime={data.checkedAt}>{data.checkedAt.slice(0,10)} UTC</time></p>

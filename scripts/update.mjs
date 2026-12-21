@@ -93,7 +93,7 @@ async function update(run){
     }
     if(!targets.length) return;
     const historyPath=resolve(state,'price-history.json');
-    if(targets.includes('t2do.cc')){
+    if(targets.length){
       recordPrices(db,catalog);
       const days=db.prepare('SELECT data FROM price_daily ORDER BY day DESC LIMIT 90').all();
       await atomicJSON(historyPath,days.map(row=>JSON.parse(row.data)));

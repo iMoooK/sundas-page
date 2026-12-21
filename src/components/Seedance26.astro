@@ -1,5 +1,5 @@
 ---
-import { fromRow, locales } from '../lib/i18n.mjs';
+import { fromRow, translate, locales } from '../lib/i18n.mjs';
 import { estimateFresh, MAX_AGE_MS } from '../lib/pricing.mjs';
 import { compareCost, officialExpiry, officialQuotes, officialSource } from '../lib/official-pricing.mjs';
 import { links } from '../lib/catalog.mjs';
@@ -9,10 +9,13 @@ import { seedance26Copy } from '../../content/seedance-26-copy.mjs';
 import { buildPromptLibrary, promptSources } from '../../content/prompt-library.mjs';
 import EvaLink from './EvaLink.astro';
 import Calculator from './Calculator.astro';
+import {formatCny,siteCurrency} from '../lib/currency.mjs';
 const {site,lang,page,data,hasSubmitTimeout=false}=Astro.props;
 const l=row=>fromRow(lang,row);
+const t=key=>translate(lang,key);
 const c=seedance26Copy(lang);
-const money=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:4});
+const currency=siteCurrency(site);
+const money=value=>formatCny(value,locales[lang][2],currency,6);
 const percent=new Intl.NumberFormat(locales[lang][2],{style:'percent',maximumFractionDigits:1});
 const ids=['seedance-2-6','seedance-2-6-flash'];
 const models=data.models.filter(model=>ids.includes(model.id));
@@ -140,8 +143,8 @@ const references=officialQuotes(data,'video')
     <p>{l('Each row uses one EVA route at 720p without input video. Both variants support 4–30 seconds. Use Flash for lower-cost previews and the standard model when you need 4K.|每个版本取一条 EVA 线路，按 720p、无输入视频估算。两个版本都支持 4–30 秒。低成本预览可用 Flash，需要 4K 时选标准版。|Chaque ligne repose sur une route EVA en 720p, sans vidéo en entrée. Les deux variantes acceptent de 4 à 30 secondes. Flash convient aux aperçus économiques et la version standard à la 4K.|Каждая строка использует один маршрут EVA в 720p без входного видео. Обе версии поддерживают 4–30 секунд. Flash подходит для недорогих черновиков, стандартная версия поддерживает 4K.|各行は入力動画なし・720p の EVA 料金です。両モデルとも 4～30 秒に対応します。プレビューは Flash、4K が必要なら標準版を選びます。|Mỗi dòng lấy giá một tuyến EVA ở 720p và không có video đầu vào. Cả hai hỗ trợ 4–30 giây. Dùng Flash để xem thử với chi phí thấp và bản tiêu chuẩn khi cần 4K.|每個版本取一條 EVA 線路，以 720p、無輸入影片估算。兩個版本都支援 4–30 秒。低成本預覽可用 Flash，需要 4K 時選標準版。')}</p>
     <div class="models-table" style="overflow:auto"><table>
       <thead><tr><th scope="col">{l('Model|模型|Modèle|Модель|モデル|Mẫu|模型')}</th><th scope="col">{l('Resolution|解析度|Résolution|Разрешение|解像度|Độ phân giải|解析度')}</th><th scope="col">5 s</th><th scope="col">100 × 5 s</th><th scope="col">EVA API</th></tr></thead>
-      <tbody>{examples.map(({model,name,sizes,price})=><tr data-launch-quote-expiry={model?.checkedAt&&Date.parse(model.checkedAt)+MAX_AGE_MS}>
-        <th scope="row">{name}</th><td>{sizes}</td><td data-price>{price===null?'—':money.format(price)}</td><td data-price>{price===null?'—':money.format(price*100)}</td>
+      <tbody>{examples.map(({model,name,sizes,price})=><tr data-launch-quote-expiry={model?.checkedAt&&Date.parse(model.checkedAt)+MAX_AGE_MS} data-quote-url={model?.url||links.pricing} data-quote-check={t('checkPrice')}>
+        <th scope="row">{name}</th><td>{sizes}</td><td data-price>{price===null?<a class="textlink" href={model?.url||links.pricing}>{t('checkPrice')}</a>:money(price)}</td><td data-price>{price===null?<a class="textlink" href={model?.url||links.pricing}>{t('checkPrice')}</a>:money(price*100)}</td>
         <td><EvaLink {site} {lang} page={page.slug} place="launch_price" model={model?.id} url={model?.url||links.pricing} class="textlink">{l('View pricing|查看报价|Voir les tarifs|Посмотреть цены|料金を見る|Xem giá|查看報價')}</EvaLink></td>
       </tr>)}</tbody>
     </table></div>
@@ -152,11 +155,11 @@ const references=officialQuotes(data,'video')
     <p>{c.referenceNote}</p>
     <div class="models-table" style="overflow:auto"><table>
       <thead><tr><th scope="col">{c.modelSize}</th><th scope="col">{c.official}</th><th scope="col">{c.eva}</th><th scope="col">{c.difference}</th><th scope="col">EVA API</th></tr></thead>
-      <tbody>{references.map(row=><tr data-reference-expiry={row.expiry} data-reference-official-expiry={officialExpiry}>
+      <tbody>{references.map(row=><tr data-reference-expiry={row.expiry} data-reference-official-expiry={officialExpiry} data-quote-url={row.url||links.pricing} data-quote-check={t('checkPrice')}>
         <th scope="row">{row.name} · {row.size}</th>
-        <td><span data-reference-official>{row.official===null?'—':money.format(row.official)}</span></td>
-        <td><span data-reference-eva>{row.eva===null?'—':money.format(row.eva)}</span></td>
-        <td><span data-reference-difference>{row.result?money.format(row.result.difference)+' ('+percent.format(row.result.percent/100)+')':'—'}</span></td>
+        <td><span data-reference-official>{row.official===null?<a class="textlink" href={officialSource}>{t('checkPrice')}</a>:money(row.official)}</span></td>
+        <td><span data-reference-eva>{row.eva===null?<a class="textlink" href={row.url||links.pricing}>{t('checkPrice')}</a>:money(row.eva)}</span></td>
+        <td><span data-reference-difference>{row.result?money(row.result.difference)+' ('+percent.format(row.result.percent/100)+')':<a class="textlink" href={row.url||links.pricing}>{t('checkPrice')}</a>}</span></td>
         <td>{row.url?<EvaLink {site} {lang} page={page.slug} place="seedance_reference" model={row.id} url={row.url} class="textlink">{l('View pricing|查看报价|Voir les tarifs|Посмотреть цены|料金を見る|Xem giá|查看報價')}</EvaLink>:'—'}</td>
       </tr>)}</tbody>
     </table></div>
@@ -179,12 +182,19 @@ const references=officialQuotes(data,'video')
 <script>
 function hideExpiredLaunchQuotes(){
   for(const row of document.querySelectorAll<HTMLElement>('[data-launch-quote-expiry]')){
-    if(Number(row.dataset.launchQuoteExpiry)<=Date.now())for(const field of row.querySelectorAll('[data-price]'))field.textContent='—';
+    if(Number(row.dataset.launchQuoteExpiry)<=Date.now())for(const field of row.querySelectorAll('[data-price]')){
+      const link=document.createElement('a'); link.className='textlink'; link.href=row.dataset.quoteUrl||'https://www.eveapis.com/pricing';
+      link.textContent=row.dataset.quoteCheck||'EVA API'; field.replaceChildren(link);
+    }
   }
   for(const row of document.querySelectorAll<HTMLElement>('[data-reference-expiry]')){
     const now=Date.now();
-    if(Number(row.dataset.referenceOfficialExpiry)<=now)for(const field of row.querySelectorAll<HTMLElement>('[data-reference-official],[data-reference-difference]'))field.textContent='—';
-    if(Number(row.dataset.referenceExpiry)<=now)for(const field of row.querySelectorAll<HTMLElement>('[data-reference-eva],[data-reference-difference]'))field.textContent='—';
+    const replace=(field:HTMLElement)=>{
+      const link=document.createElement('a'); link.className='textlink'; link.href=row.dataset.quoteUrl||'https://www.eveapis.com/pricing';
+      link.textContent=row.dataset.quoteCheck||'EVA API'; field.replaceChildren(link);
+    };
+    if(Number(row.dataset.referenceOfficialExpiry)<=now)for(const field of row.querySelectorAll<HTMLElement>('[data-reference-official],[data-reference-difference]'))replace(field);
+    if(Number(row.dataset.referenceExpiry)<=now)for(const field of row.querySelectorAll<HTMLElement>('[data-reference-eva],[data-reference-difference]'))replace(field);
   }
 }
 hideExpiredLaunchQuotes();

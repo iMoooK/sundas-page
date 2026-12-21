@@ -1,10 +1,14 @@
 ---
-import { fromRow, locales } from '../lib/i18n.mjs';
+import { fromRow, translate, locales } from '../lib/i18n.mjs';
 import { compareCost, officialChecked, officialExpiry, officialQuotes, officialSource } from '../lib/official-pricing.mjs';
 import EvaLink from './EvaLink.astro';
+import {amountFromCny,formatCny,formatInputAmount,siteCurrency} from '../lib/currency.mjs';
+import {links} from '../lib/catalog.mjs';
 const {site,lang,page,data}=Astro.props;
 const l=(row)=>fromRow(lang,row);
-const money=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:4});
+const t=(key)=>translate(lang,key);
+const currency=siteCurrency(site);
+const money=value=>formatCny(value,locales[lang][2],currency,6);
 const kinds=page.kind?[page.kind]:['video','image'];
 const toolPath='https://t2do.cc/'+lang+'/tools/api-savings/';
 const studioPath='https://lonemade.com/'+lang+'/pricing/';
@@ -14,9 +18,9 @@ const open=l('Check EVA price|去 EVA 核价|Vérifier le prix EVA|Провер�
 const unavailable=l('Check current rate|核对最新报价|Vérifier le tarif actuel|Проверить текущий тариф|最新料金を確認|Kiểm tra giá mới nhất|核對最新報價');
 const stale=Date.now()>=officialExpiry;
 ---
-<section class="shell inner-section official-pricing" aria-label={baseline}>
+<section class="shell inner-section official-pricing" aria-label={baseline} data-official-pricing data-currency={currency} data-locale={locales[lang][2]} data-check={t('checkPrice')}>
   <h2>{l('Official API prices and EVA cost estimates|官方 API 价格与 EVA 成本估算|Tarifs API officiels et estimations EVA|Официальные цены API и оценки EVA|公式 API 料金と EVA の費用見積もり|Giá API chính thức và chi phí ước tính của EVA|官方 API 價格與 EVA 成本估算')}</h2>
-  <p>{l('This site promotes EVA API. Prices are in CNY and estimates exclude promotions, taxes and retakes. Confirm the final billed amount before switching providers.|本站为 EVA API 推广站。金额以人民币计，估算不含优惠、税费和返工。换渠道前请核对实际账单。|Ce site promeut EVA API. Montants en CNY, hors promotions, taxes et reprises. Vérifiez la facture avant de changer de fournisseur.|Сайт продвигает EVA API. Цены в юанях без скидок, налогов и повторных генераций. Сверьте итоговый счёт перед сменой поставщика.|当サイトは EVA API を紹介します。料金は人民元で、割引・税金・再生成を含みません。切り替え前に実際の請求額をご確認ください。|Trang này quảng bá EVA API. Giá bằng CNY, chưa tính khuyến mại, thuế và tạo lại. Hãy kiểm tra hóa đơn trước khi đổi nhà cung cấp.|本站為 EVA API 推廣站。金額以人民幣計，估算不含優惠、稅費與重做。切換渠道前請核對實際帳單。')}</p>
+  <p>{l('This site promotes EVA API. Amounts use the currency shown on this site, and estimates exclude promotions, taxes and retakes. Confirm the final billed amount before switching providers.|本站为 EVA API 推广站。金额按本页显示币种换算，估算不含优惠、税费和返工。换渠道前请核对实际账单。|Ce site promeut EVA API. Les montants utilisent la devise affichée, hors promotions, taxes et reprises. Vérifiez la facture avant de changer de fournisseur.|Сайт продвигает EVA API. Суммы показаны в валюте страницы без скидок, налогов и повторных генераций. Сверьте итоговый счёт перед сменой поставщика.|当サイトは EVA API を紹介します。金額はこのページの表示通貨に換算し、割引・税金・再生成を含みません。切り替え前に実際の請求額をご確認ください。|Trang này quảng bá EVA API. Số tiền dùng đơn vị tiền tệ hiển thị trên trang, chưa tính khuyến mại, thuế và tạo lại. Hãy kiểm tra hóa đơn trước khi đổi nhà cung cấp.|本站為 EVA API 推廣站。金額換算為本頁顯示幣別，估算不含優惠、稅費與重做。切換渠道前請核對實際帳單。')}</p>
   <p><a class="textlink" href={officialSource}>{l('Volcengine ModelArk pricing|火山方舟官方定价|Tarifs Volcengine ModelArk|Тарифы Volcengine ModelArk|火山方舟の公式料金|Bảng giá Volcengine ModelArk|火山方舟官方定價')}</a> · <time datetime={officialChecked}>{officialChecked}</time></p>
   <p data-official-status data-expiry={officialExpiry} hidden={!stale}>{unavailable}</p>
   {kinds.map(kind=>{
@@ -33,22 +37,22 @@ const stale=Date.now()>=officialExpiry;
         <thead><tr><th scope="col">{l('Model and size|模型与规格|Modèle et format|Модель и размер|モデルとサイズ|Mẫu và kích thước|模型與規格')}</th><th scope="col">{baseline}</th><th scope="col">EVA API</th><th scope="col">{l('Official minus EVA|官方价减 EVA|Tarif officiel moins EVA|Официальная цена минус EVA|公式料金 − EVA 料金|Giá chính thức trừ giá EVA|官方價減 EVA')}</th></tr></thead>
         <tbody>{rows.map(row=>{
           const result=compareCost(row.official,row.eva,1);
-          return <tr data-comparison-row data-expiry={row.expiry} data-official-expiry={officialExpiry}>
+          return <tr data-comparison-row data-expiry={row.expiry} data-official-expiry={officialExpiry} data-url={row.url||officialSource}>
             <th scope="row">{row.name} · {row.size}</th>
-            <td><span data-amount="official">{row.official===null?'—':money.format(row.official)}</span></td>
-            <td><span data-amount>{row.eva===null?'—':money.format(row.eva)}</span> {row.url&&<EvaLink site={site} lang={lang} page={page.slug} model={row.id} url={row.url} place="official_comparison" class="textlink">{open}</EvaLink>}</td>
-            <td><span data-amount>{result ? money.format(result.difference)+' ('+new Intl.NumberFormat(locales[lang][2],{style:'percent',maximumFractionDigits:1}).format(result.percent/100)+')':'—'}</span></td>
+            <td><span data-amount="official">{row.official===null?<a class="textlink" href={officialSource}>{t('checkPrice')}</a>:money(row.official)}</span></td>
+            <td><span data-amount>{row.eva===null?<a class="textlink" href={row.url||links.pricing}>{t('checkPrice')}</a>:money(row.eva)}</span> {row.url&&<EvaLink site={site} lang={lang} page={page.slug} model={row.id} url={row.url} place="official_comparison" class="textlink">{open}</EvaLink>}</td>
+            <td><span data-amount>{result ? money(result.difference)+' ('+new Intl.NumberFormat(locales[lang][2],{style:'percent',maximumFractionDigits:1}).format(result.percent/100)+')':<a class="textlink" href={row.url||links.pricing}>{t('checkPrice')}</a>}</span></td>
           </tr>;
         })}</tbody>
       </table></div>
       {site.type==='tool'&&<form class="official-calculator" data-savings>
         <label>{l('Model and size|模型与规格|Modèle et format|Модель и размер|モデルとサイズ|Mẫu và kích thước|模型與規格')}
-          <select name="scenario">{rows.map((row,i)=><option selected={i===defaultIndex} data-official={row.official??''} data-eva={row.eva??''} data-expiry={row.expiry} data-official-expiry={officialExpiry}>{row.name} · {row.size}</option>)}</select>
+          <select name="scenario">{rows.map((row,i)=><option selected={i===defaultIndex} data-official={row.official==null?'':amountFromCny(row.official,currency)} data-eva={row.eva==null?'':amountFromCny(row.eva,currency)} data-expiry={row.expiry} data-official-expiry={officialExpiry}>{row.name} · {row.size}</option>)}</select>
         </label>
         <label>{l('Output count|产出数量|Nombre de résultats|Количество|生成数|Số lượng|產出數量')}
           <input type="number" name="quantity" min="1" max="100000" step="1" value="1000" required />
         </label>
-        <label>{quoteLabel} <input type="number" name="quote" min="0.0000001" max="10000" step="any" placeholder={selected.eva??undefined} inputmode="decimal" /></label>
+        <label>{quoteLabel} <input type="number" name="quote" min="0.0000001" max="10000" step="any" placeholder={selected.eva==null?undefined:formatInputAmount(amountFromCny(selected.eva,currency))} inputmode="decimal" /></label>
         <p>{l('Leave the quote blank to use the EVA price when available.|留空时采用表中可用的 EVA 报价。|Sans devis saisi, le tarif EVA du tableau est utilisé si disponible.|Оставьте поле пустым, чтобы использовать цену EVA из таблицы, если она доступна.|空欄の場合、表に掲載された EVA 料金を使用します。|Để trống để dùng giá EVA trong bảng nếu có.|留空時採用表中可用的 EVA 報價。')}</p>
         <dl aria-live="polite">
           <div><dt>{baseline}</dt><dd data-result="official">—</dd></div>
@@ -85,8 +89,11 @@ const stale=Date.now()>=officialExpiry;
 </style>
 <script>
 import { compareCost } from '../lib/official-pricing.mjs';
-const currency=new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'CNY',maximumFractionDigits:4});
-const percent=new Intl.NumberFormat(document.documentElement.lang,{style:'percent',maximumFractionDigits:1});
+import { formatInputAmount } from '../lib/currency.mjs';
+const section=document.querySelector<HTMLElement>('[data-official-pricing]');
+const currencyCode=section?.dataset.currency||'CNY';
+const currency=new Intl.NumberFormat(section?.dataset.locale||document.documentElement.lang,{style:'currency',currency:currencyCode,currencyDisplay:'code',minimumFractionDigits:2,maximumFractionDigits:6});
+const percent=new Intl.NumberFormat(section?.dataset.locale||document.documentElement.lang,{style:'percent',maximumFractionDigits:1});
 const forms=[...document.querySelectorAll<HTMLFormElement>('[data-savings]')];
 function update(form:HTMLFormElement){
   const scenario=form.elements.namedItem('scenario') as HTMLSelectElement;
@@ -95,7 +102,7 @@ function update(form:HTMLFormElement){
   const rates=scenario.selectedOptions[0].dataset;
   const evaFresh=Number(rates.expiry)>Date.now();
   const officialFresh=Number(rates.officialExpiry)>Date.now();
-  quote.placeholder=evaFresh ? rates.eva||'' : '';
+  quote.placeholder=evaFresh ? formatInputAmount(Number(rates.eva)) : '';
   const offer=quote.value==='' ? (evaFresh ? Number(rates.eva) : NaN) : quote.valueAsNumber;
   const result=officialFresh && form.checkValidity() ? compareCost(Number(rates.official),offer,quantity.valueAsNumber) : null;
   for(const field of form.querySelectorAll<HTMLElement>('[data-result]')){
@@ -108,7 +115,10 @@ function expire(){
   for(const row of document.querySelectorAll<HTMLElement>('[data-comparison-row]')){
     for(const field of row.querySelectorAll<HTMLElement>('[data-amount]')){
       const expiry=field.dataset.amount==='official' ? row.dataset.officialExpiry : row.dataset.expiry;
-      if(Number(expiry)<=Date.now()) field.textContent='—';
+      if(Number(expiry)<=Date.now()){
+        const link=document.createElement('a'); link.className='textlink'; link.href=row.dataset.url||'https://www.eveapis.com/pricing';
+        link.textContent=section?.dataset.check||'EVA API'; field.replaceChildren(link);
+      }
     }
   }
   for(const status of document.querySelectorAll<HTMLElement>('[data-official-status]')){

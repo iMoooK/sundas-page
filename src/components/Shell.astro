@@ -89,9 +89,16 @@ const json = (value) => JSON.stringify(value).replaceAll('<','\\u003c');
       </div>
       <SiteContact lang={lang}/>
     </footer>
-    <script>
-for(const row of document.querySelectorAll<HTMLElement>('tr[data-quote-expiry]')){
- if(Number(row.dataset.quoteExpiry)<Date.now()) row.remove();
+<script>
+for(const quote of document.querySelectorAll<HTMLElement>('[data-quote-expiry]')){
+  if(Number(quote.dataset.quoteExpiry)>=Date.now()) continue;
+  for(const slot of quote.querySelectorAll<HTMLElement>('[data-quote-fallback]')){
+    const link=document.createElement('a');
+    link.className='textlink';
+    link.href=quote.dataset.quoteUrl||'https://www.eveapis.com/pricing';
+    link.textContent=quote.dataset.quoteCheck||'EVA API';
+    slot.replaceChildren(link);
+  }
 }
       import {acquisition} from '../lib/acquisition.mjs';
       function report(event:string,slot='',model='',via=''){

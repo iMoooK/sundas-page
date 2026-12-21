@@ -7,7 +7,7 @@ import test from 'node:test';
 import { calculateSeedance26 } from '../examples/seedance-26/cost.mjs';
 import { seedance26Request } from '../examples/seedance-26/request.mjs';
 import { snapshot as pricingSnapshot } from '../scripts/prices.mjs';
-import { quoteRules } from '../src/lib/pricing.mjs';
+import { CNY_PER_USD_CREDIT, quoteRules } from '../src/lib/pricing.mjs';
 
 const snapshot = JSON.parse(readFileSync('examples/seedance-26/rates.snapshot.json', 'utf8'));
 
@@ -19,6 +19,11 @@ function publishedRates(checkedAt = snapshot.checkedAt) {
     source: 'https://www.eveapis.com/pricing',
     rates,
   };
+}
+
+function publishedUsdRates(checkedAt = snapshot.checkedAt) {
+  const { rates } = pricingSnapshot(snapshot, 'USD');
+  return {currency:'USD',checkedAt,source:'https://www.eveapis.com/pricing',rates};
 }
 
 function runCost(command, script, args) {
@@ -140,6 +145,28 @@ test('public pricing.json rates work in Node and Python while stale examples rep
   }
 });
 
+test('USD pricing.json uses usd fields in Node and Python while old CNY files stay supported', () => {
+  assert.equal(CNY_PER_USD_CREDIT,7.3);
+  assert.match(readFileSync('examples/seedance-26/cost.py','utf8'),/CNY_PER_USD_CREDIT = 7\.3/);
+  const pricing=publishedUsdRates('2000-01-01T00:00:00.000Z');
+  assert(pricing.rates.every(rate=>rate.usd>0&&!Object.hasOwn(rate,'cny')));
+  assert.equal(calculateSeedance26({model:'standard',resolution:'720p',seconds:5},pricing).estimateUsd,0.369863);
+  assert.equal(calculateSeedance26({model:'standard',resolution:'720p',seconds:5},pricing).estimateCny,2.7);
+  const directory=mkdtempSync(join(tmpdir(),'seedance-26-usd-'));
+  const file=join(directory,'pricing.json');
+  try{
+    writeFileSync(file,JSON.stringify(pricing));
+    for(const [command,script] of [[process.execPath,'examples/seedance-26/cost.mjs'],['python3','examples/seedance-26/cost.py']]){
+      const result=runCost(command,script,['--rates',file,'--model','standard','--seconds','5']);
+      assert.equal(result.status,0,result.stderr);
+      assert.equal(result.json.currency,'USD');
+      assert.equal(result.json.estimate,0.369863);
+      assert.equal(result.json.estimateCny,2.7);
+      assert.equal(result.json.estimateUsd,0.369863);
+    }
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test('Node, Python and shell examples run locally without network or key code', () => {
   const nodeRequest = JSON.parse(execFileSync(process.execPath, [
     'examples/seedance-26/request.mjs', '--model', 'flash', '--resolution', '1080p', '--seconds', '8',
@@ -173,11 +200,12 @@ test('the example documentation records the L routes, exact defaults and all-res
   assert(readme.includes('not a live quote'));
   assert(readme.includes('historical arithmetic example only'));
   assert(readme.includes('pricing.json'));
-  assert(readme.includes('`currency: "CNY"`, `checkedAt`, and `rates[]`'));
+  assert(readme.includes('`currency: "USD"`, `usd` rates, `checkedAt`, and `rates[]`'));
+  assert(readme.includes('historical public file with `currency: "CNY"`'));
   assert(readme.includes('canonical `id` `seedance-2-6`'));
   assert(readme.includes('`id` 必须为 `seedance-2-6`'));
   assert(readme.includes('`source` 严格等于标准版 `https://www.eveapis.com/pricing/seedance-2-6-second-line-l`'));
-  assert(readme.includes('finite positive `cny` rate'));
+  assert(readme.includes('finite positive `usd` or legacy `cny` rate'));
   assert(readme.includes('`fresh: false`'));
   assert(readme.includes('有限正数'));
   assert(readme.includes("Both standard and Flash use EVA's L route"));

@@ -64,7 +64,7 @@ export async function verifySite(site, folder) {
     for(const ref of references) {
       if(ref.startsWith('/')) {
         const path=new URL(ref,origin).pathname;
-        if(site==='t2do.cc' && /^\/datasets\/(?:video-pricing\.csv|image-pricing\.csv|pricing\.json|history\.json)$/.test(path)){
+        if(/^\/datasets\/(?:video-pricing\.csv|image-pricing\.csv|pricing\.json|history\.json)$/.test(path)){
           assetChecks.add(path);
           continue;
         }

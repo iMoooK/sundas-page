@@ -4,16 +4,18 @@ import { workedExample } from '../lib/worked-examples.mjs';
 import { fromRow, translate, locales } from '../lib/i18n.mjs';
 import { exampleCopy } from '../../content/search-content.mjs';
 import EvaLink from './EvaLink.astro';
+import {formatCny,siteCurrency} from '../lib/currency.mjs';
+import {links} from '../lib/catalog.mjs';
 const {site,lang,page,data,mode}=Astro.props;
 const example=workedExample(mode,data);
 const t=(key)=>translate(lang,key);
 const copy=(key)=>fromRow(lang,exampleCopy[key]);
-const money=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:4});
+const displayCurrency=siteCurrency(site);
 const localNumber=new Intl.NumberFormat(locales[lang][2]);
 const date=example?new Intl.DateTimeFormat(locales[lang][2],{dateStyle:'medium',timeZone:'Asia/Shanghai'}).format(new Date(example.checkedAt)):'';
-const price=(amount)=>money.format(amount);
+const price=(amount)=>formatCny(amount,locales[lang][2],displayCurrency,6);
 ---
-<section data-quote-expiry={example?Math.min(...example.rows.map(row=>Date.parse(row.model.checkedAt)))+MAX_AGE_MS:undefined} data-expired={t("unavailable")} class="worked-example" aria-labelledby="example-heading">
+<section data-quote-expiry={example?Math.min(...example.rows.map(row=>Date.parse(row.model.checkedAt)))+MAX_AGE_MS:undefined} data-expired={t("checkPrice")} data-expired-url={links.pricing} class="worked-example" aria-labelledby="example-heading">
   <h2 id="example-heading">{exampleCopy[mode]?copy(mode):copy('caseTitle')}</h2>
   {example ? <>
     <p>{copy('exampleNote')}</p>
@@ -30,10 +32,14 @@ const price=(amount)=>money.format(amount);
       {example.total!==null&&<tfoot><tr><th scope="row" colspan="2">{t('total')}</th><td><strong>{price(example.total)}</strong></td><td></td></tr></tfoot>}
     </table></div>
     <p class="date-label">{copy('verified')} <time datetime={example.checkedAt}>{date}</time></p>
-  </>:<p>{t('unavailable')}</p>}
+  </>:<p>{t('unavailable')} <a class="textlink" href={links.pricing}>{t('checkPrice')}</a></p>}
 </section>
 <script>
 for(const section of document.querySelectorAll<HTMLElement>('section[data-quote-expiry]')){
-  if(Number(section.dataset.quoteExpiry)<Date.now()) section.textContent=section.dataset.expired || '—';
+  if(Number(section.dataset.quoteExpiry)<Date.now()){
+    const link=document.createElement('a');
+    link.className='textlink'; link.href=section.dataset.expiredUrl||'https://www.eveapis.com/pricing';
+    link.textContent=section.dataset.expired||'EVA API'; section.replaceChildren(link);
+  }
 }
 </script>

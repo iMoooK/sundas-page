@@ -3,13 +3,14 @@ import {translate,fromRow,locales} from '../lib/i18n.mjs';
 import {estimateFresh,MAX_AGE_MS} from '../lib/pricing.mjs';
 import {exampleCopy} from '../../content/search-content.mjs';
 import EvaLink from './EvaLink.astro';
+import {formatCny,siteCurrency} from '../lib/currency.mjs';
 const {site,lang,page,model}=Astro.props;
 const l=s=>fromRow(lang,s),t=k=>translate(lang,k);
 const feature=page.story.feature;
 const studio=feature==='resolution';
 const video=model?.kind==='video';
-const fmt=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency:'CNY',maximumFractionDigits:4});
-const money=n=>n==null?'—':fmt.format(n);
+const currency=siteCurrency(site);
+const money=n=>n==null?'—':formatCny(n,locales[lang][2],currency,6);
 const quote=(size,count,seconds=0)=>model?.direct?estimateFresh(model,{size,count,seconds}):null;
 const url=(size,count,seconds=0)=>{
  const k=model.kind;
@@ -38,12 +39,12 @@ const delta=quote('1080p',100,6),low=quote('720p',100,6);
 const heading=studio?l('What does each resolution cost?|不同分辨率生成一条视频多少钱？|Quel prix par résolution ?|Сколько стоит ролик в каждом разрешении?|解像度ごとの料金は？|Giá mỗi độ phân giải là bao nhiêu?|不同解析度生成一條影片多少錢？'):t('estimate');
 const single=video&&!perSecond&&!model?.rule?.fixedDuration?model?.rule?.min:0;
 ---
-{valid&&(!feature||perSecond)?<section class="story-rates" data-rates-until={Date.parse(model.checkedAt)+MAX_AGE_MS} data-fallback={t('unavailable')}>
+{valid&&(!feature||perSecond)?<section class="story-rates" data-rates-until={Date.parse(model.checkedAt)+MAX_AGE_MS} data-fallback={t('checkPrice')} data-fallback-url={model.url}>
   {feature==='retakes'&&total!=null&&rate!=null?<><h2>{t('total')} · 720p</h2>
     <p class="story-sum">96 s × {money(rate)}/s = <strong>{money(total)}</strong></p>
     {base!=null&&half!=null&&<p>{l('Extra for full retakes|整条重做另付|Surcoût des reprises|Доплата за переделки|全編再生成の追加額|Phí làm lại|整條重做另付')} <b>{money(total-base)}</b> · {l('Extra for inserts|只补镜头另付|Surcoût des inserts|Доплата за вставки|差し替えの追加額|Phí thay đoạn|只補鏡頭另付')} <b>{money(half)}</b></p>}
     <div class="models-table"><table><thead><tr><th>{l('Scenario|方案|Scénario|Сценарий|ケース|Phương án|方案')}</th><th>{l(exampleCopy.formula)}</th><th>s</th><th>{t('total')}</th></tr></thead>
-    <tbody>{retakes.map(([label,formula,seconds,cost])=><tr><th scope="row">{label}</th><td>{formula}</td><td>{seconds}</td><td><strong>{money(cost)}</strong></td></tr>)}</tbody></table></div>
+    <tbody>{retakes.map(([label,formula,seconds,cost])=><tr><th scope="row">{label}</th><td>{formula}</td><td>{seconds}</td><td><strong>{cost==null?<a class="textlink" href={model.url}>{t('checkPrice')}</a>:money(cost)}</strong></td></tr>)}</tbody></table></div>
     <p>{t('clips')} 12 · {t('seconds')} 8 · {t('attempts')} 1 · {t('refSeconds')} 0</p>
     <a class="button secondary" href={url('720p',12,8)}>{t('videoTool')} · 12 × 8 s ↗</a>
   </>:<>
@@ -56,7 +57,7 @@ const single=video&&!perSecond&&!model?.rule?.fixedDuration?model?.rule?.min:0;
     <tbody>{sizes.map(size=><tr><th scope="row">{size.toUpperCase()}</th>{perSecond&&<td>{money(model.rule.tiers.find(x=>x.size===size).rate)}</td>}{times.map(n=>{
       const count=perSecond?1:n,seconds=perSecond?n:single;
       const price=quote(size,count,seconds);
-      return <td>{price==null?'—':<a class="textlink" href={url(size,count,seconds)}>{money(price)}</a>}</td>;
+      return <td>{price==null?<a class="textlink" href={model.url}>{t('checkPrice')}</a>:<a class="textlink" href={url(size,count,seconds)}>{money(price)}</a>}</td>;
     })}</tr>)}</tbody></table></div>
     {studio&&delta!=null&&low!=null&&<>
       <h2>{l('100 clips, six seconds each|100 条 6 秒短片，预算差多少？|100 clips de 6 secondes|100 роликов по 6 секунд|6秒の動画100本|100 video dài 6 giây|100 條 6 秒短片，預算差多少？')}</h2>
@@ -70,6 +71,10 @@ const single=video&&!perSecond&&!model?.rule?.fixedDuration?model?.rule?.min:0;
 </section>:<p>{t('unavailable')}</p>}
 <script>
 for(const block of document.querySelectorAll<HTMLElement>('[data-rates-until]')){
- if(Number(block.dataset.ratesUntil)<Date.now()) block.textContent=block.dataset.fallback||'—';
+ if(Number(block.dataset.ratesUntil)<Date.now()){
+  const link=document.createElement('a'); link.className='textlink';
+  link.href=block.dataset.fallbackUrl||'https://www.eveapis.com/pricing';
+  link.textContent=block.dataset.fallback||'EVA API'; block.replaceChildren(link);
+ }
 }
 </script>

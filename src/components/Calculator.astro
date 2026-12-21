@@ -4,10 +4,13 @@ import { links, trackedLink } from '../lib/catalog.mjs';
 import EvaLink from './EvaLink.astro';
 import Icon from './Icon.astro';
 import CostBenchmarks from './CostBenchmarks.astro';
+import {formatCny,siteCurrency} from '../lib/currency.mjs';
 const {site,lang,page,data,compact=false} = Astro.props;
 const t = key=>translate(lang,key);
 const mode = page.mode;
 const label=(row)=>fromRow(lang,row);
+const currency=siteCurrency(site);
+const defaultUsageRate=currency==='USD'?0.02:0.15;
 const project = ['comic','commerce'].includes(mode);
 const selectSets = mode==='usage'?[]:project?['image','video']:[mode==='compare'?'video':mode];
 const initialId = { video:'seedance-2-5', image:'gemini-3.1-flash-image' };
@@ -19,13 +22,13 @@ const priceData = JSON.stringify(Object.values(selectedKinds).flat().map(m=>({
 const videoSize = ['360p','480p','720p','768p','960p','1080p','4k'];
 const imageSize = ['512','1K','1.5K','2K','3K','4K'];
 ---
-<section class:list={['calculator',{'compact':compact}]} data-calculator data-mode={mode} data-locale={locales[lang][2]} data-unavailable={t('unavailable')} data-estimate={t('estimate')} data-check={t('checkPrice')}>
+<section class:list={['calculator',{'compact':compact}]} data-calculator data-mode={mode} data-locale={locales[lang][2]} data-currency={currency} data-unavailable={t('unavailable')} data-estimate={t('estimate')} data-check={t('checkPrice')}>
   <script type="application/json" data-records set:html={priceData}/>
   <div class="calc-input">
     <form>
       {mode==='usage' && <div class="input-grid">
         <label>{t('units')}<input type="number" name="units" value="10000" min="0" max="1000000000000" step="1" required/></label>
-        <label>{t('rate')}<input type="number" name="rate" value="0.15" min="0" max="1000000" step="any" required/></label>
+        <label>{t('rate')}<input type="number" name="rate" value={defaultUsageRate} min="0" max="1000000" step="any" required/></label>
       </div>}
       {project && <div class="input-grid project-input">
         <label>{t('shots')}<input type="number" name="items" value={mode==='comic'?12:20} min="1" max="1000" required/></label>
@@ -84,7 +87,7 @@ const imageSize = ['512','1K','1.5K','2K','3K','4K'];
 </section>
 {!compact && ['video','image','compare'].includes(mode) && <CostBenchmarks {site} {lang} {page} {data}/>}
 {!compact && ['video','image','compare'].includes(mode) && <div class="price-files">
-  <span>{label('Rates without references · CNY|无参考素材单价 · 人民币|Tarifs sans référence · CNY|Цены без референсов · CNY|参照素材なしの単価 · CNY|Đơn giá không có tham chiếu · CNY|無參考素材單價 · 人民幣')}</span>
+  <span>{label('Rates without references|无参考素材单价|Tarifs sans référence|Цены без референсов|参照素材なしの単価|Đơn giá không có tham chiếu|無參考素材單價')}</span>
   <a download data-action="download-prices" href={mode==='image'?'/datasets/image-pricing.csv':'/datasets/video-pricing.csv'}>CSV</a>
   <a download data-action="download-prices" href="/datasets/pricing.json">JSON</a>
   <a download data-action="download-prices" href="/datasets/history.json">{label('Daily history|每日历史|Historique journalier|История по дням|日別履歴|Lịch sử theo ngày|每日歷史')} JSON</a>
@@ -101,14 +104,17 @@ const imageSize = ['512','1K','1.5K','2K','3K','4K'];
 import {budgetURL} from '../lib/acquisition.mjs';
 import { estimateFresh, estimateSequence } from '../lib/pricing.mjs';
 import { modelKey } from '../lib/model-selection.mjs';
+import { formatCny } from '../lib/currency.mjs';
 
 for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) {
   type Record = { id:string; kind:string; label:string; url:string; checkedAt:string; rule:null|{kind:string; unit:string; fixedDuration?:boolean; tiers:Array<{size:string;rate:number;input:number}>} };
   const models:Record[] = JSON.parse(node.querySelector('[data-records]')?.textContent || '[]');
   const form = node.querySelector('form')!;
   const mode = node.dataset.mode;
+  const currency = node.dataset.currency || 'CNY';
   const countFormat = new Intl.NumberFormat(node.dataset.locale);
-  const money = new Intl.NumberFormat(node.dataset.locale, { style:'currency', currency:'CNY', maximumFractionDigits:4 });
+  const money = (value:number) => formatCny(value,node.dataset.locale||document.documentElement.lang,currency,6);
+  const directMoney = new Intl.NumberFormat(node.dataset.locale, { style:'currency', currency, currencyDisplay:'code', maximumFractionDigits:6 });
   const put = (selector:string, value:string) => {
     const target=node.querySelector(selector);
     if (target) target.textContent=value;
@@ -187,7 +193,7 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
       const cost=record && form.checkValidity() ? estimateSequence(record, inputs, sequence) : null;
       if (total!==null) total=cost===null?null:total+cost;
       put('[data-'+kind+'-count]',Number.isFinite(count)?countFormat.format(count):'—');
-      put('[data-'+kind+'-result]',cost===null?'—':money.format(cost));
+      put('[data-'+kind+'-result]',cost===null?'—':money(cost));
       const link=node.querySelector<HTMLAnchorElement>(project?'[data-quote="'+kind+'"]':'a[data-eva]');
       if (link && record) { link.href=record.url; link.dataset.model=record.id; }
       const rows=node.querySelector('[data-comparison]');
@@ -201,7 +207,10 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
           id.scope='row';
           id.textContent=entry.label;
           const value=document.createElement('td');
-          value.textContent=price===null?'—':money.format(price);
+          if(price===null){
+            const check=document.createElement('a'); check.className='textlink'; check.href=entry.url;
+            check.textContent=node.dataset.check||'EVA API'; value.append(check);
+          }else value.textContent=money(price);
           const cell=document.createElement('td');
           const a=document.createElement('a');
           a.href=entry.url; a.textContent=node.dataset.check||'EVA API';
@@ -214,7 +223,7 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
     if(share) share.disabled=total===null;
     if(fallback) fallback.hidden=true;
     if(sync && total!==null && !counted){counted=true;action('calculate')}
-    put('[data-total]',total===null?'—':money.format(total));
+    put('[data-total]',total===null?'—':mode==='usage'?directMoney.format(total):money(total));
     put('[data-calc-status]',total===null?node.dataset.unavailable||'':'');
     if(sync) {
       const url=new URL(location.href);

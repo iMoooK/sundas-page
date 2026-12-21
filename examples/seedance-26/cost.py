@@ -28,6 +28,8 @@ NAMES = {
     "flash": "Seedance 2.6 Flash",
 }
 
+CNY_PER_USD_CREDIT = 7.3
+
 
 def timestamp(value):
     if not isinstance(value, str):
@@ -45,8 +47,9 @@ def finite_positive(value):
 
 def pricing_model(catalog, variant):
     canonical, _ = IDS[variant]
-    if catalog.get("currency") != "CNY":
-        raise ValueError("pricing.json currency must be CNY")
+    currency = catalog.get("currency")
+    if currency not in ("CNY", "USD"):
+        raise ValueError("pricing.json currency must be CNY or USD")
     if timestamp(catalog.get("checkedAt")) is None:
         raise ValueError("pricing.json checkedAt must be a valid date")
     rows = [item for item in catalog["rates"] if isinstance(item, dict) and item.get("id") == canonical]
@@ -63,8 +66,10 @@ def pricing_model(catalog, variant):
             raise ValueError(NAMES[variant] + " pricing.json rows must bill one output by second")
         if row.get("source") != SOURCES[variant]:
             raise ValueError(NAMES[variant] + " pricing.json source must be exactly " + SOURCES[variant])
-        if not finite_positive(row.get("cny")):
-            raise ValueError(NAMES[variant] + " pricing.json cny must be a finite positive number")
+        field = "usd" if currency == "USD" else "cny"
+        if not finite_positive(row.get(field)):
+            raise ValueError(NAMES[variant] + " pricing.json " + field + " must be a finite positive number")
+        cny = round(float(row["usd"]) * CNY_PER_USD_CREDIT, 7) if currency == "USD" else float(row["cny"])
         size = row.get("size").lower() if isinstance(row.get("size"), str) else ""
         if size not in allowed_sizes:
             raise ValueError(NAMES[variant] + " pricing.json has an unsupported size: " + str(row.get("size")))
@@ -84,7 +89,7 @@ def pricing_model(catalog, variant):
             limits = (minimum, maximum)
         elif limits != (minimum, maximum):
             raise ValueError(NAMES[variant] + " pricing.json rows use different duration limits")
-        tiers[size] = {"size": size, "rate": float(row["cny"]), "input": 0, "meter": "seconds"}
+        tiers[size] = {"size": size, "rate": cny, "input": 0, "meter": "seconds"}
     sizes = [size for size in allowed_sizes if size in tiers]
     minimum, maximum = limits
     return {
@@ -182,6 +187,9 @@ def calculate(options, catalog):
     fresh = False if checked_at is None else 0 <= (datetime.now(timezone.utc) - checked_at).total_seconds() <= 48 * 3600
     source = catalog.get("source")
     historical = isinstance(source, dict) and isinstance(source.get("note"), str)
+    estimate_cny = round(total, 7)
+    estimate_usd = round(estimate_cny / CNY_PER_USD_CREDIT, 7)
+    currency = catalog.get("currency") if catalog.get("currency") in ("CNY", "USD") else "CNY"
     return {
         "model": model.get("name") or NAMES[options.model],
         "routeId": IDS[options.model][1],
@@ -190,7 +198,10 @@ def calculate(options, catalog):
         "referenceSeconds": reference,
         "count": options.count,
         "attempts": options.attempts,
-        "estimateCny": round(total, 7),
+        "currency": currency,
+        "estimate": estimate_usd if currency == "USD" else estimate_cny,
+        "estimateCny": estimate_cny,
+        "estimateUsd": estimate_usd,
         "checkedAt": checked,
         "fresh": fresh,
         "quoteStatus": "dated-offline-snapshot" if historical else "calculated-from-supplied-rates",

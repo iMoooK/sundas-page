@@ -1,30 +1,34 @@
 ---
-import {fromRow,translate} from '../lib/i18n.mjs';
+import {fromRow,translate,locales} from '../lib/i18n.mjs';
 import {links} from '../lib/catalog.mjs';
 import EvaLink from './EvaLink.astro';
+import {formatInputAmount,siteCurrency} from '../lib/currency.mjs';
 const {lang,site,page}=Astro.props;
 const l=s=>fromRow(lang,s), t=k=>translate(lang,k);
+const currency=siteCurrency(site);
+const examples=currency==='USD'?[[0.3,20,10],[0.5,20,18]]:[[2,20,10],[3,20,18]];
+const direct=new Intl.NumberFormat(locales[lang][2],{style:'currency',currency,currencyDisplay:'code',minimumFractionDigits:2,maximumFractionDigits:6});
 const fields=[
- l('Cost per clip or image (CNY)|每条视频或每张图的生成费（元）|Prix par vidéo ou image (CNY)|Цена ролика или изображения (CNY)|動画・画像1点の生成費（元）|Giá mỗi video hoặc ảnh (CNY)|每支影片或每張圖的生成費（元）'),
+ l('Cost per clip or image|每条视频或每张图的生成费|Prix par vidéo ou image|Цена ролика или изображения|動画・画像1点の生成費|Giá mỗi video hoặc ảnh|每支影片或每張圖的生成費'),
  l('Paid outputs|付费生成数|Résultats payés|Оплачено|有料生成数|Số lượt trả phí|付費生成數'),
  l('Usable outputs|最终采用数|Résultats retenus|Принято|採用数|Số được chọn|最終採用數')
 ];
 const cost=l('Cost per usable output|每份可用成品成本|Coût par résultat retenu|Цена принятой работы|採用1点あたり|Chi phí mỗi sản phẩm được chọn|每份可用成品成本');
 const note=l('Illustrative inputs only. Compare the same task and quality standard. For video, multiply the per-second rate by clip length before entering the cost.|初始数字仅为算例。请用同一任务和验收标准比较。视频按秒计费时，先用秒价乘以每条时长。|Exemple fictif. Comparez la même tâche à qualité égale. Pour la vidéo, multipliez le tarif par seconde par la durée du clip.|Начальные значения условны. Используйте одну задачу и одинаковые критерии. Умножьте тариф за секунду на длину ролика.|初期値は例です。同じ課題と採用基準で比較し、動画は秒単価に秒数を掛けて入力します。|Số liệu mẫu. So sánh cùng nhiệm vụ và tiêu chuẩn. Với video, nhân đơn giá mỗi giây với thời lượng clip.|初始數字僅為算例。請用相同任務和驗收標準比較。影片按秒計費時，先用秒價乘以每支時長。');
 ---
-<section class="shell inner-section delivery">
+<section class="shell inner-section delivery" data-delivery data-currency={currency} data-locale={locales[lang][2]}>
 <p>{note}</p>
 <div class="pair">
-{[[2,20,10],[3,20,18]].map((example,i)=><fieldset>
+{examples.map((example,i)=><fieldset>
 <legend>{t('model')} {'AB'[i]}</legend>
 {fields.map((label,k)=><label>{label}<input type="number" required step={k?'1':'any'} min={k?'1':'0.0000001'} max="1000000" inputmode={k?'numeric':'decimal'} value={example[k]}/></label>)}
 <p>{cost}</p>
-<output aria-live="polite">{i?'¥3.33':'¥4.00'}</output>
-<small>{i?'3 × 20 ÷ 18':'2 × 20 ÷ 10'}</small>
+<output aria-live="polite">{direct.format(example[0]*20/example[2])}</output>
+<small>{formatInputAmount(example[0])} × 20 ÷ {example[2]}</small>
 <p data-error hidden>{l('Enter positive values. Usable outputs cannot exceed paid outputs.|请填正数，采用数不能超过付费生成数。|Valeurs positives requises. Le nombre retenu ne peut dépasser le nombre payé.|Введите положительные значения. Принято не больше, чем оплачено.|正の値を入力し、採用数は生成数以下にしてください。|Nhập số dương. Số được chọn không được vượt số đã trả phí.|請填正數，採用數不能超過付費生成數。')}</p>
 </fieldset>)}
 </div>
-<p>{l('In the example, B costs more per generation but less per usable output. With 20 paid outputs at ¥3 each, B needs 15 usable results to match A at ¥4 each.|示例中 B 的单价更高，但每份成品更便宜。B 每次 3 元，生成 20 份花 60 元，采用 15 份就能与 A 的每份 4 元持平。|Dans cet exemple, B coûte 60 CNY pour 20 résultats. Avec 15 retenus, B égale A à 4 CNY par résultat.|В примере 20 генераций B стоят 60 юаней. При 15 принятых работах цена сравняется с A — 4 юаня.|例では B の生成20点で60元。15点採用なら A と同じ1点4元です。|Trong ví dụ, B tốn 60 CNY cho 20 lần tạo. Chọn 15 sản phẩm thì chi phí bằng A ở mức 4 CNY mỗi sản phẩm.|範例中 B 每次 3 元，生成 20 份花 60 元，採用 15 份即可與 A 的每份 4 元持平。')}</p>
+<p>{l('In the example, B costs more per generation but less per usable output. A higher unit price can still produce a lower accepted-output cost when more outputs pass review.|示例中 B 的单价更高，但每份成品更便宜。更多结果通过验收时，较高的生成单价仍可能得到更低的可用成品成本。|Dans cet exemple, B coûte plus par génération mais moins par résultat retenu. Un prix unitaire plus élevé peut rester plus économique si davantage de résultats sont acceptés.|В примере B дороже за генерацию, но дешевле за принятый результат. Более высокая цена генерации может оказаться выгоднее, если проходит больше результатов.|例では B の生成単価は高いものの、採用1点あたりでは安くなります。より多くの結果が採用できれば、単価が高くても有利です。|Trong ví dụ, B có giá mỗi lần tạo cao hơn nhưng chi phí mỗi sản phẩm được chọn thấp hơn. Đơn giá cao hơn vẫn có thể rẻ hơn khi nhiều kết quả được chấp nhận.|範例中 B 的生成單價較高，但每份成品較便宜。更多結果通過驗收時，較高的生成單價仍可能帶來較低的可用成品成本。')}</p>
 <div class="actions"><EvaLink {site} {lang} page={page.slug} url={links.pricing} place="delivery-price">{t('checkPrice')}</EvaLink>
 {['video','image'].map(k=><a class="button secondary" href={'/'+lang+'/tools/'+k+'-cost/'}>{t(k+'Tool')}</a>)}</div>
 </section>
@@ -36,14 +40,15 @@ output{color:var(--primary);font-size:2rem;font-weight:800;font-variant-numeric:
 </style>
 <script>
 import {delivery} from '../lib/delivery.mjs';
-const money=new Intl.NumberFormat(document.documentElement.lang,{currency:'CNY',style:'currency',maximumFractionDigits:5});
+const section=document.querySelector<HTMLElement>('[data-delivery]');
+const money=new Intl.NumberFormat(section?.dataset.locale||document.documentElement.lang,{currency:section?.dataset.currency||'CNY',style:'currency',currencyDisplay:'code',minimumFractionDigits:2,maximumFractionDigits:6});
 for(const group of document.querySelectorAll<HTMLFieldSetElement>('.delivery fieldset')){
  const inputs=Array.from(group.querySelectorAll('input'));
  function refresh(){
   const [price,n,k]=inputs.map(i=>i.valueAsNumber);
   const result=inputs.every(i=>i.validity.valid)&&delivery(price,n,k);
   group.querySelector('output')!.textContent=result?money.format(result.cost):'—';
-  group.querySelector('small')!.textContent=result?price+' × '+n+' ÷ '+k+' · '+(100*result.share).toFixed(1)+'%':'';
+  group.querySelector('small')!.textContent=result?formatInputAmount(price)+' × '+n+' ÷ '+k+' · '+(100*result.share).toFixed(1)+'%':'';
   group.querySelector<HTMLElement>('[data-error]')!.hidden=!!result;
   return !!result;
  }

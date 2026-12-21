@@ -2,7 +2,7 @@ import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { EVA, links } from '../src/lib/catalog.mjs';
-import { quoteRules } from '../src/lib/pricing.mjs';
+import { displayQuote, quoteRules } from '../src/lib/pricing.mjs';
 
 const validId = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,140}$/;
 
@@ -49,6 +49,7 @@ export function normalize(payload, officialUrls, date = new Date()) {
       direct: listed.has(modelUrl),
       group: row.enable_groups.includes('default') ? 'default' : null,
       rule: quoteRules(row, payload.group_ratio.default),
+      quote: displayQuote(row, payload.group_ratio.default),
       checkedAt: date.toISOString(),
     });
   }
@@ -89,5 +90,5 @@ export async function sync(destination = 'data/seed.json', inputs = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [destination, pricing, sitemap] = process.argv.slice(2);
   const next = await sync(destination, { pricing, sitemap });
-  console.log('Verified', next.models.length, 'model and route entries.', next.models.filter(m=>m.rule).length, 'calculator rules.');
+  console.log('Verified', next.models.length, 'model and route entries.', next.models.filter(m=>m.rule).length, 'calculator rules.', next.models.filter(m=>m.quote).length, 'directory quotes.');
 }

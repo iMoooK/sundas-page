@@ -6,7 +6,7 @@ How much will ten Seedance clips cost if two need a second take? Which image mod
 
 [Check current prices](https://www.eveapis.com/pricing?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_pricing) · [Video API docs](https://www.eveapis.com/docs/published/video-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_video_docs) · [Image API docs](https://www.eveapis.com/docs/published/image-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_image_docs)
 
-[Seedance API prices](https://lonemade.com/en/pricing/seedance/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_seedance_prices) · [Image API cost per 1,000](https://lonemade.com/en/pricing/image-api/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_image_prices) · [What can ¥100 buy?](https://t2do.cc/en/tools/budget-limit/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_limits) · [Node.js budget guard (中文)](https://lonemade.cn/guides/api-budget-guard/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_guard)
+[Seedance API prices](https://lonemade.com/en/pricing/seedance/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_seedance_prices) · [Image API cost per 1,000](https://lonemade.com/en/pricing/image-api/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_image_prices) · [What can $15 buy?](https://t2do.cc/en/tools/budget-limit/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_limits) · [Node.js budget guard](https://lonemade.cn/guides/api-budget-guard/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_guard)
 
 [Run the free budget check locally](examples/budgets/README.md)
 [Compare the cost per usable clip or image](https://t2do.cc/en/tools/usable-output-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_delivery) · [Node.js](examples/budgets/delivery.mjs)
@@ -48,7 +48,7 @@ Add `--send` only for a paid request. Set `EVA_API_KEY` on the server. For video
 
 [Video CSV](https://t2do.cc/datasets/video-pricing.csv) · [Image CSV](https://t2do.cc/datasets/image-pricing.csv) · [Current JSON](https://t2do.cc/datasets/pricing.json) · [Daily history](https://t2do.cc/datasets/history.json)
 
-The files cover models with a verified calculation rule and a direct pricing page. Rates are in CNY for the default group with no reference inputs. Check the unit before comparing models. A request can produce multiple images. Use `checkedAt` and `validUntil` to check freshness. History retains the last observation per Shanghai day for up to 90 observed days.
+The t2do.cc files cover models with a verified calculation rule and a direct pricing page. Their `currency` is `USD`, amounts use `usd`, and every rate is converted once from the CNY calculation basis at 7.3. History uses the same format. Domestic lonemade.cn downloads retain `currency: "CNY"` and `cny`. Check the unit before comparing models. A request can produce multiple images. Use `checkedAt` and `validUntil` to check freshness. History retains the last observation per Shanghai day for up to 90 observed days.
 
 Share a budget from the [video calculator](https://t2do.cc/en/tools/video-cost/?utm_source=github&utm_campaign=sundas_page&utm_medium=referral&utm_content=en_video) with **Copy budget link**. The link keeps the inputs and recalculates with the latest rates when opened.
 
@@ -68,18 +68,18 @@ Only the public rates are downloaded. The plan stays on your device. Keep the si
 
 Plan ten 8-second shots. If you regenerate two full shots once each, you pay for 12 generations at a flat per-second rate. Counting two attempts for every shot would budget for 160 seconds.
 
-| Plan | Generated seconds | Cost at an illustrative ¥0.50/s |
+| Plan | Generated seconds | Cost at an illustrative $0.07/s |
 | --- | ---: | ---: |
-| First takes | 10 × 8 = 80 | ¥40 |
-| Two full retakes | 80 + 2 × 8 = 96 | ¥48 |
-| Two 4-second inserts instead | 80 + 2 × 4 = 88 | ¥44 |
+| First takes | 10 × 8 = 80 | $5.60 |
+| Two full retakes | 80 + 2 × 8 = 96 | $6.72 |
+| Two 4-second inserts instead | 80 + 2 × 4 = 88 | $6.16 |
 
 [Open the 96-second estimate](https://t2do.cc/en/tools/video-cost/?videoModel=seedance-2-5&videoCount=12&videoSeconds=8&videoAttempts=1&videoSize=720p&videoReferenceSeconds=0&utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_retakes) · [Compare resolutions](https://lonemade.com/en/insights/seedance-2-5/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=en_resolution)
 
 Run the [offline example](examples/video-budget.mjs) with Node.js 24. The first argument is your rate per second. `8x2` means two attempts total for one 8-second shot. No key, installs or API calls required.
 
 ```sh
-node examples/video-budget.mjs 0.50 8x2 8x2 8 8 8 8 8 8 8 8
+node examples/video-budget.mjs 0.07 8x2 8x2 8 8 8 8 8 8 8 8
 # { plannedSeconds: 80, billedSeconds: 96, cost: 48 }
 ```
 

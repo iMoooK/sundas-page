@@ -6,7 +6,7 @@
 
 [查看最新价格](https://www.eveapis.com/pricing?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_pricing) · [视频生成 API 文档](https://www.eveapis.com/docs/published/video-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_video_docs) · [图像生成 API 文档](https://www.eveapis.com/docs/published/image-generation-api?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_image_docs)
 
-[Seedance API 秒价对比](https://lonemade.com/zh-cn/pricing/seedance/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_seedance_prices) · [千张生图报价](https://lonemade.com/zh-cn/pricing/image-api/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_image_prices) · [100 元能生成多少？](https://t2do.cc/zh-cn/tools/budget-limit/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_limits) · [提交前拦截超预算任务](https://lonemade.cn/guides/api-budget-guard/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_guard)
+[Seedance API 秒价对比](https://lonemade.com/zh-cn/pricing/seedance/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_seedance_prices) · [千张生图报价](https://lonemade.com/zh-cn/pricing/image-api/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_image_prices) · [15 美元能生成多少？](https://t2do.cc/zh-cn/tools/budget-limit/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_limits) · [提交前拦截超预算任务](https://lonemade.cn/guides/api-budget-guard/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_guard)
 
 [本地运行免费预算检查](examples/budgets/README.md)
 [按实际采用数量比较成片和生图成本](https://t2do.cc/zh-cn/tools/usable-output-cost/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_delivery) · [Node.js](examples/budgets/delivery.mjs)
@@ -40,7 +40,7 @@ sh examples/video/request.sh
 
 [视频 CSV](https://t2do.cc/datasets/video-pricing.csv) · [图片 CSV](https://t2do.cc/datasets/image-pricing.csv) · [当前报价 JSON](https://t2do.cc/datasets/pricing.json) · [每日历史 JSON](https://t2do.cc/datasets/history.json)
 
-仅收录计费规则明确、可直接核价的模型。默认分组，不含参考素材，单位为人民币。比较前先区分按秒、按次和按张计费，部分模型一次请求会输出多张。用 `checkedAt` 和 `validUntil` 核对时效。历史文件按北京时间保留每天最后一份有效快照，最多展示最近 90 个有记录的日期。
+t2do.cc 文件仅收录计费规则明确、可直接核价的模型。默认分组，不含参考素材；展示金额为美元，JSON 使用 `currency: "USD"` 和 `usd` 字段，并按 7.3 从内部人民币计算值换算一次。历史文件使用同一币种和字段。域名 lonemade.cn 的下载继续使用 `currency: "CNY"` 与 `cny`。比较前先区分按秒、按次和按张计费，部分模型一次请求会输出多张。用 `checkedAt` 和 `validUntil` 核对时效。历史文件按北京时间保留每天最后一份有效快照，最多展示最近 90 个有记录的日期。
 
 在[视频计算器](https://t2do.cc/zh-cn/tools/video-cost/?utm_source=github&utm_campaign=sundas_page&utm_medium=referral&utm_content=zh-cn_video)里点 **复制预算链接**，对方打开后会用相同参数和最新报价重新计算。
 
@@ -60,19 +60,19 @@ node examples/budgets/estimate.mjs examples/budgets/commerce.csv .sundas-rates.j
 
 10 个镜头，每个 8 秒。假设按生成秒数计费，只有两个镜头各完整重做一次，其他八个一次通过。把所有镜头的尝试次数都填成 2，会误算成 160 秒。
 
-| 方案 | 生成秒数 | 假设每秒 ¥0.50 |
+| 方案 | 生成秒数 | 假设每秒 $0.07 |
 | --- | ---: | ---: |
-| 全部一次通过 | 10 × 8 = 80 | ¥40 |
-| 重做两个完整镜头 | 80 + 2 × 8 = 96 | ¥48 |
-| 只补两段 4 秒的特写 | 80 + 2 × 4 = 88 | ¥44 |
+| 全部一次通过 | 10 × 8 = 80 | $5.60 |
+| 重做两个完整镜头 | 80 + 2 × 8 = 96 | $6.72 |
+| 只补两段 4 秒的特写 | 80 + 2 × 4 = 88 | $6.16 |
 
 [打开已填好参数的 96 秒估算](https://t2do.cc/zh-cn/tools/video-cost/?videoModel=seedance-2-5&videoCount=12&videoSeconds=8&videoAttempts=1&videoSize=720p&videoReferenceSeconds=0&utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_retakes) · [比较不同分辨率的报价](https://lonemade.com/zh-cn/insights/seedance-2-5/?utm_source=github&utm_medium=referral&utm_campaign=sundas_page&utm_content=zh-cn_resolution)
 
 用 Node.js 24 运行[本地算例](examples/video-budget.mjs)。第一个参数是每秒单价，`8x2` 表示一个 8 秒镜头总共生成两次。无需安装依赖、填写密钥或调用模型。
 
 ```sh
-node examples/video-budget.mjs 0.50 8x2 8x2 8 8 8 8 8 8 8 8
-# { plannedSeconds: 80, billedSeconds: 96, cost: 48 }
+node examples/video-budget.mjs 0.07 8x2 8x2 8 8 8 8 8 8 8 8
+# { plannedSeconds: 80, billedSeconds: 96, cost: 6.72 }
 ```
 
 示例单价仅供演算。若按次计费，补两段短镜头和重做两个完整镜头的请求数相同，缩短时长未必省钱。正式报价前请核对分辨率、参考素材与计费单位。

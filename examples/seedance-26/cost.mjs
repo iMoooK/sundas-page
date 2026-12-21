@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { selectModels } from '../../src/lib/model-selection.mjs';
-import { estimate, MAX_AGE_MS } from '../../src/lib/pricing.mjs';
+import { CNY_PER_USD_CREDIT, estimate, MAX_AGE_MS } from '../../src/lib/pricing.mjs';
 
 const bundled = new URL('./rates.snapshot.json', import.meta.url);
 const routes = {
@@ -37,7 +37,7 @@ function number(value, name) {
 
 function pricingModel(catalog, variant) {
   const config = routes[variant];
-  if (catalog.currency !== 'CNY') throw Error('pricing.json currency must be CNY');
+  if (!['CNY', 'USD'].includes(catalog.currency)) throw Error('pricing.json currency must be CNY or USD');
   if (!Number.isFinite(Date.parse(catalog.checkedAt))) throw Error('pricing.json checkedAt must be a valid date');
   const rows = catalog.rates.filter(row => row?.id === config.canonical);
   if (rows.length === 0) return null;
@@ -53,9 +53,11 @@ function pricingModel(catalog, variant) {
     if (row.source !== config.source) {
       throw Error(config.name + ' pricing.json source must be exactly ' + config.source);
     }
-    if (typeof row.cny !== 'number' || !Number.isFinite(row.cny) || row.cny <= 0) {
-      throw Error(config.name + ' pricing.json cny must be a finite positive number');
+    const field=catalog.currency==='USD'?'usd':'cny';
+    if (typeof row[field] !== 'number' || !Number.isFinite(row[field]) || row[field] <= 0) {
+      throw Error(config.name + ' pricing.json '+field+' must be a finite positive number');
     }
+    const cny=catalog.currency==='USD'?Number((row.usd*CNY_PER_USD_CREDIT).toFixed(7)):row.cny;
     const size = typeof row.size === 'string' ? row.size.toLowerCase() : '';
     if (!allowedSizes.has(size)) throw Error(config.name + ' pricing.json has an unsupported size: ' + row.size);
     if (bySize.has(size)) throw Error(config.name + ' pricing.json repeats the ' + size + ' rate');
@@ -68,7 +70,7 @@ function pricingModel(catalog, variant) {
     if (row.minSeconds !== minSeconds || row.maxSeconds !== maxSeconds) {
       throw Error(config.name + ' pricing.json rows use different duration limits');
     }
-    bySize.set(size, { size, rate: row.cny, input: 0, meter: 'seconds' });
+    bySize.set(size, { size, rate: cny, input: 0, meter: 'seconds' });
   }
   const sizes = config.sizes.filter(size => bySize.has(size));
   return {
@@ -134,11 +136,16 @@ export function calculateSeedance26(options = {}, catalog) {
   const checked = Date.parse(model.checkedAt || data.checkedAt);
   const fresh = Number.isFinite(checked) && Date.now() - checked >= 0 && Date.now() - checked <= MAX_AGE_MS;
   const historical = data.source && typeof data.source === 'object' && typeof data.source.note === 'string';
+  const estimateUsd = Number((estimateCny / CNY_PER_USD_CREDIT).toFixed(7));
+  const currency = data.currency === 'USD' ? 'USD' : 'CNY';
   return {
     model: model.name || routes[variant].name,
     routeId: routes[variant].route,
     ...inputs,
+    currency,
+    estimate: currency === 'USD' ? estimateUsd : estimateCny,
     estimateCny,
+    estimateUsd,
     checkedAt: model.checkedAt || data.checkedAt || null,
     fresh,
     quoteStatus: historical ? 'dated-offline-snapshot' : 'calculated-from-supplied-rates',

@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {requestBody,example,presets} from '../src/lib/requests.mjs';
 
 for(const [kind,p] of Object.entries(presets)){
@@ -35,6 +37,23 @@ test('CSV totals include shot-level attempts and reject missing, stale or ambigu
  const plan=readFileSync('examples/budgets/comic.csv','utf8');
  assert.equal(budget(plan,prices,now).totalCNY,45.76);
  assert.equal(budget(readFileSync('examples/budgets/commerce.csv','utf8'),prices,now).totalCNY,103);
+ const usd={...prices,currency:'USD',rates:prices.rates.map(rate=>({...rate,usd:rate.cny/7.3,cny:undefined}))};
+ const converted=budget(plan,usd,now);
+ assert(converted.lines.every(line=>line.USD>0));
+ assert.equal(Number(converted.total.toFixed(7)),Number((45.76/7.3).toFixed(7)));
  assert.throws(()=>budget(plan,prices,now+86400000));
  for(const invalid of [plan.replace('720p','unknown'),plan.replace('8,8,1','8,1,1'),plan.replace('shots-09-10','shots-01-08')])assert.throws(()=>budget(invalid,prices,now));
+
+ const directory=mkdtempSync(join(tmpdir(),'sundas-budget-cny-'));
+ try{
+   const file=join(directory,'pricing.json');
+   const checkedAt=new Date(Date.now()-1000).toISOString();
+   writeFileSync(file,JSON.stringify({currency:'CNY',checkedAt,validUntil:new Date(Date.now()+86400000).toISOString(),rates:[{
+     kind:'video',id:'seedance-2-5',size:'720p',minSeconds:4,maxSeconds:30,unit:'second',outputs:1,cny:0.46,
+   }]}));
+   const result=spawnSync(process.execPath,['examples/budgets/limit.mjs',file,'seedance-2-5','720p','5','100','40','3'],{encoding:'utf8'});
+   assert.equal(result.status,0,result.stderr);
+   assert.deepEqual(JSON.parse(result.stdout),{id:'seedance-2-5',size:'720p',currency:'CNY',required:98.9,
+     requiredCNY:98.9,requiredUSD:13.5479452,maxJobs:43,allowed:true});
+ }finally{rmSync(directory,{recursive:true,force:true});}
 });

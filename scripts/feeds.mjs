@@ -7,6 +7,7 @@ const clean=s=>s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()
 
 export async function feeds(site,root,paths){
  const base='https://'+site, cn=site==='lonemade.cn';
+ const currency=cn?'CNY':'USD';
  const groups=new Map();
  for(const path of paths){
    const html=await readFile(resolve(root,'.'+path,'index.html'),'utf8');
@@ -21,10 +22,10 @@ export async function feeds(site,root,paths){
    groups.get(lang).push({url:base+path,title,desc,date,facts:[...new Set(facts)].filter(x=>x!==desc)});
  }
  const brief=['# '+site,'','- [Sitemap]('+base+'/sitemap.xml)','- [Full index]('+base+'/llms-full.txt)'];
- const full=['# '+site,'','Source: '+base+' · EVA API prices are dated estimates in CNY. Check current terms before use.'];
- if(site==='t2do.cc') for(const list of [brief,full]){
+ const full=['# '+site,'','Source: '+base+' · EVA API prices are dated estimates in '+currency+'. Check current terms before use.'];
+ if(!cn) for(const list of [brief,full]){
    list.push('- [Default rates, no reference inputs](https://t2do.cc/datasets/pricing.json)',
-     '- [Daily rates in CNY](https://t2do.cc/datasets/history.json)');
+     '- [Daily rates in '+currency+'](https://t2do.cc/datasets/history.json)');
  }
  for(const [lang,pages] of groups){
    pages.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||a.url.localeCompare(b.url));
