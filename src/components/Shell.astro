@@ -83,7 +83,7 @@ const json = (value) => JSON.stringify(value).replaceAll('<','\\u003c');
   </head>
   <body data-domain={site.domain} data-lang={lang} data-page={page.slug || 'home'} class:list={['site', 'site-' + site.type, { 'is-home': home }]}>
     <a class="skip" href="#content">{t('skip')}</a>
-    <header class:list={['topbar', { 'topbar-studio-home': home && site.type === 'studio' }]}>
+    <header class:list={['topbar', { 'topbar-studio-home': home && site.type === 'studio', 'topbar-docs-home': home && site.type === 'docs' }]}>
       <div class="shell top-inner">
         <a class="brand" href={path()}><img class="brand-logo" src={brandAssets+'/logo.svg'} width={brandWidth} height="48" alt={site.brand}/></a>
         <nav class="mainnav" aria-label={t('menu')}>

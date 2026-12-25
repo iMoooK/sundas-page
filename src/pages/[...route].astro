@@ -104,6 +104,16 @@ const ribbonSecond = ['veo3.1-fast', 'happywan'].map(id => data.models.find(mode
 const ribbon = [...new Map([ribbonVideo, ribbonImage, ribbonSecond].filter(Boolean).map(model => [model.id, model])).values()].slice(0, 3);
 const heroRequest = { ...imageVideoRequest, prompt: '保持 @图片1 中的商品外观，镜头缓慢向前' };
 const displaySize = value => /^(?:image|video)$/i.test(value || '') ? null : value;
+const docsEndpoints = [
+  { method: 'POST', path: '/v1/videos' },
+  { method: 'GET', path: '/v1/videos/{task_id}' },
+  { method: 'GET', path: '/v1/videos/{task_id}/content' },
+  { method: 'HDR', path: 'Idempotency-Key' },
+  { method: 'POST', path: '/v1/images/generations' },
+  { method: 'HDR', path: 'Authorization: Bearer $EVA_API_KEY' },
+  { method: 'STATE', path: 'queued → in_progress → completed' },
+  { method: 'HDR', path: 'Retry-After' },
+];
 const heroJsonLines = JSON.stringify(heroRequest, null, 2).split('\n');
 const heroWords = splitWords(title, lang);
 const titleSeries = page.type === 'model' ? seriesStats.find(item => item.slug === page.model) : null;
@@ -251,23 +261,45 @@ const year = new Date().getFullYear();
   </>}
 
   {page.type==='docsHome' && <>
-    <section class="shell docs-cover">
-      <div class="docs-cover-copy">
-        <h1><span class="docs-title-line">生视频与生图 <span class="nb">API</span></span> <span class="docs-title-line">开发实战</span></h1>
-        <p>{description}</p>
-        <div class="docs-cover-meta">
-          <span><b>{guides.length}</b> 篇接入教程</span>
-          <span>Python · Node.js · cURL</span>
-          <span><code>POST /v1/videos</code></span>
+    <section class="docs-stage" data-docs-stage>
+      <div class="docs-stage-grid" aria-hidden="true"></div>
+      <svg class="docs-stage-trace" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="trace-line trace-a" d="M-60 600 C 180 600 220 430 470 430 S 760 240 1010 240 S 1320 300 1500 130"/>
+        <path class="trace-line trace-b" d="M-40 700 C 240 700 340 560 600 560 S 960 470 1160 470 S 1350 420 1500 380"/>
+        <path class="trace-line trace-c" d="M 520 -20 C 540 120 680 140 760 140 S 980 90 1120 -20"/>
+        <circle class="trace-node" cx="470" cy="430" r="4"/>
+        <circle class="trace-node trace-node-b" cx="1010" cy="240" r="3.5"/>
+        <circle class="trace-node trace-node-c" cx="1160" cy="470" r="3"/>
+      </svg>
+      <div class="shell docs-cover">
+        <div class="docs-cover-copy">
+          <h1><span class="docs-title-line">生视频与生图 <span class="nb">API</span></span> <span class="docs-title-line">开发实战<span class="docs-cursor" aria-hidden="true"></span></span></h1>
+          <p>{description}</p>
+          <div class="docs-cover-meta">
+            <span><b>{guides.length}</b> 篇接入教程</span>
+            <span>Python · Node.js · cURL</span>
+            <span><code>POST /v1/videos</code></span>
+          </div>
+          <div class="actions"><a class="button primary" href="/guides/image-to-video/">从图生视频开始 <Icon name="right" size={16}/></a><a class="button secondary" href="/guides/text-to-image/">阅读文生图教程</a></div>
         </div>
-        <div class="actions"><a class="button primary" href="/guides/image-to-video/">从图生视频开始 <Icon name="right" size={16}/></a><a class="button secondary" href="/guides/text-to-image/">阅读文生图教程</a></div>
+        <div class="docs-console">
+          <div class="terminal docs-request" data-request-demo>
+            <div class="docs-request-heading">
+              <strong>POST</strong><code>/v1/videos</code><span class="docs-request-badge">JSON</span>
+              <button type="button" class="copy-code docs-request-copy" data-copy-code data-copied="已复制">复制请求</button>
+            </div>
+            <pre><code>{heroJsonLines.map((line, index) => <span class="request-line" style={`--line:${index}`} set:html={highlightLine(line, 'json') + '\n'}/>)}</code></pre>
+            <a class="docs-request-link" href="/guides/image-to-video/">查看请求、轮询和结果处理 <Icon name="diagonal" size={17}/></a>
+          </div>
+        </div>
       </div>
-      <div class="terminal docs-request" data-request-demo>
-        <div class="docs-request-heading"><strong>POST</strong><code>/v1/videos</code><span class="docs-request-badge">JSON</span></div>
-        <pre><code>{heroJsonLines.map((line, index) => <span class="request-line" style={`--line:${index}`} set:html={highlightLine(line, 'json') + '\n'}/>)}</code></pre>
-        <a class="docs-request-link" href="/guides/image-to-video/">查看请求、轮询和结果处理 <Icon name="diagonal" size={17}/></a>
+      <div class="docs-endpoint-ticker" aria-hidden="true">
+        <div class="docs-endpoint-track">
+          {[...docsEndpoints, ...docsEndpoints].map(item => <span class="endpoint-item"><b data-method={item.method}>{item.method}</b><code>{item.path}</code></span>)}
+        </div>
       </div>
     </section>
+    <RequestFlow site={site} lang={lang} page={page}/>
     <section class="shell section docs-articles">
       <div class="section-head"><h2>按任务阅读</h2><span class="section-note">视频模型接入 · 图像模型接入</span></div>
       <div class="docs-topic-columns">
@@ -280,7 +312,6 @@ const year = new Date().getFullYear();
         </section>)}
       </div>
     </section>
-    <RequestFlow site={site} lang={lang} page={page}/>
   </>}
 
   {page.type==='offer'&&<>
@@ -413,7 +444,7 @@ const year = new Date().getFullYear();
 for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-code]')) {
   const label=button.textContent;
   button.addEventListener('click', async()=>{
-    const code=button.closest('.terminal')?.querySelector('code');
+    const code=button.closest('.terminal')?.querySelector('pre code');
     if(!code?.textContent) return;
     try {
       await navigator.clipboard.writeText(code.textContent);

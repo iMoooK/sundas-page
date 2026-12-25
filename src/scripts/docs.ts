@@ -183,8 +183,33 @@ function setupGuideToc() {
 
 // Reading progress is independent of TOC; only the first article on the page
 // drives the bar (guide or story templates never share a page).
+function setupStageDepth() {
+  const stage = document.querySelector<HTMLElement>('[data-docs-stage]');
+  const consoleBox = stage?.querySelector<HTMLElement>('.docs-console');
+  const trace = stage?.querySelector<HTMLElement>('.docs-stage-trace');
+  if (!stage || !consoleBox || reduceMotion.matches || !window.matchMedia('(pointer: fine)').matches) return;
+  let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+  let frame = 0;
+  const tick = () => {
+    currentX += (targetX - currentX) * 0.085;
+    currentY += (targetY - currentY) * 0.085;
+    consoleBox.style.transform = `translate3d(${(currentX * -9).toFixed(2)}px, ${(currentY * -6).toFixed(2)}px, 0)`;
+    if (trace) trace.style.transform = `translate3d(${(currentX * 16).toFixed(2)}px, ${(currentY * 9).toFixed(2)}px, 0)`;
+    frame = Math.abs(targetX - currentX) > 0.001 || Math.abs(targetY - currentY) > 0.001 ? requestAnimationFrame(tick) : 0;
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(tick); };
+  stage.addEventListener('pointermove', event => {
+    const box = stage.getBoundingClientRect();
+    targetX = (event.clientX - box.left) / box.width - 0.5;
+    targetY = (event.clientY - box.top) / box.height - 0.5;
+    schedule();
+  }, { passive: true });
+  stage.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; schedule(); }, { passive: true });
+}
+
 export function setupDocs() {
   setupHeroRequest();
+  setupStageDepth();
   setupFlow();
   setupReading();
   setupGuideToc();
