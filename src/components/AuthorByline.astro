@@ -1,0 +1,20 @@
+---
+import { translate } from '../lib/i18n.mjs';
+const { lang } = Astro.props;
+const t = (key) => translate(lang,key);
+const links = { github: 'https://github.com/iMoooK', x: 'https://x.com/iMoK715' };
+---
+<aside class="author-card" aria-label={t('authorAbout')}>
+  <p class="author-card-title">{t('authorAbout')}</p>
+  <p class="author-card-name"><a href={links.github} target="_blank" rel="author noopener">Aiden Developer</a> <span>· {t('authorRole')}</span></p>
+  <p class="author-card-bio">{t('authorBio')}</p>
+  <p class="author-card-links"><a href={links.github} target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">·</span><a href={links.x} target="_blank" rel="noopener">X</a></p>
+</aside>
+<style>
+  .author-card { margin-top: 28px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); max-width: 760px; }
+  .author-card-title { margin: 0 0 6px; font: 600 .7rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .author-card-name { margin: 0 0 4px; font-weight: 700; color: var(--ink); }
+  .author-card-name span { font-weight: 400; color: var(--muted); }
+  .author-card-bio { margin: 0 0 6px; color: var(--muted); line-height: 1.7; }
+  .author-card-links { display: flex; gap: 8px; margin: 0; font-size: .85rem; }
+</style>

@@ -28,8 +28,9 @@ const canonical = base + path(page.slug);
 const title = titleFor(page,site,lang);
 const searchTitle = searchTitleFor(page,site,lang);
 const description = descFor(page,site,lang);
+const documentTitle = searchTitle.length + site.brand.length + 3 <= 60 ? searchTitle + ' | ' + site.brand : searchTitle;
 const image = base + shareImageFor(page,site);
-const article = (site.type==='docs'&&page.type==='offer')||['guide','story','scenario','question'].includes(page.type);
+const article = (site.type==='docs'&&page.type==='offer')||(site.type==='studio'&&page.type==='offer')||['guide','story','scenario','question'].includes(page.type);
 const home = page.key === 'home';
 const menu = site.type === 'studio' ? [
   ['models/video','video'], ['models/image','image'], ['compare/video','comparisons'], ['guides/ai-comics','guides'],
@@ -39,9 +40,12 @@ const menu = site.type === 'studio' ? [
 const siteHome = base + pathFor(site,site.defaultLang,'');
 const org = {'@type':'Organization','@id':base+'/#publisher',name:site.brand,url:siteHome,logo:base+brandAssets+'/apple-touch-icon.png',
   parentOrganization:{'@type':'Organization',name:'EVA API',url:'https://www.eveapis.com/'}};
+const author = {'@type':'Person',name:'Aiden Developer',url:'https://github.com/iMoooK',
+  sameAs:['https://github.com/iMoooK','https://x.com/iMoK715'],jobTitle:t('authorRole'),description:t('authorBio'),
+  worksFor:{'@type':'Organization',name:'EVA API',url:'https://www.eveapis.com/'}};
 const schema = home ? { '@context':'https://schema.org','@type':'WebSite','@id':base+'/#website',url:base + path(),name:site.brand,inLanguage:locales[lang][1],publisher:org }
  : { '@context':'https://schema.org','@type':article?'Article':'WebPage',url:canonical,name:title,headline:searchTitle,description,inLanguage:locales[lang][1],publisher:org,
-    ...(article?{image,mainEntityOfPage:canonical,author:{'@type':'Organization',name:site.brand,url:siteHome}}:{}),
+    ...(article?{image,mainEntityOfPage:canonical,author}:{}),
     ...(page.published?{datePublished:page.published}:{}), ...(page.modified?{dateModified:page.modified}:{}) };
 if(page.type==='calculator'||(page.type==='offer'&&site.type==='tool'))Object.assign(schema,{'@type':'WebApplication',applicationCategory:'FinanceApplication',operatingSystem:'Web',isAccessibleForFree:true});
 if(page.type==='question')schema.abstract=description;
@@ -56,7 +60,7 @@ const json = (value) => JSON.stringify(value).replaceAll('<','\\u003c');
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>{searchTitle + ' | ' + site.brand}</title>
+    <title>{documentTitle}</title>
     <meta name="description" content={description}/>
     {(page.type==='error'||page.slug==='404')&&<meta name="robots" content="noindex"/>}
     <link rel="alternate" type="application/rss+xml" title={site.brand+' · RSS'} href={base+path()+'rss.xml'}/>

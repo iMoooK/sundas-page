@@ -105,6 +105,8 @@ node examples/video-budget.mjs 0.07 8x2 8x2 8 8 8 8 8 8 8 8
 
 供文档检索工具读取的文本索引 · [lonemade.com](https://lonemade.com/llms.txt) · [t2do.cc](https://t2do.cc/llms.txt) · [lonemade.cn](https://lonemade.cn/llms.txt)
 
+机器可读报价 · [lonemade.com/pricing.md](https://lonemade.com/pricing.md) · [t2do.cc/pricing.md](https://t2do.cc/pricing.md) · [lonemade.cn/pricing.md](https://lonemade.cn/pricing.md) · [pricing.json](https://t2do.cc/datasets/pricing.json)
+
 ## 本地运行
 
 ```sh
@@ -125,6 +127,10 @@ CATALOG_FILE="$PWD/.runtime/catalog-preview.json" npm run build
 ```
 
 [Docker、Nginx 与部署说明](DEPLOYMENT.zh-CN.md) · [模型选择规则](src/lib/model-selection.mjs) · [计费逻辑](src/lib/pricing.mjs)
+
+## 维护者
+
+由 EVA API 团队的 [Aiden Developer](https://github.com/iMoooK)（X：[@iMoK715](https://x.com/iMoK715)）维护。站外发布草稿与检查清单见 [`marketing/offsite/`](marketing/offsite/README.md)。
 
 ## 联系方式
 

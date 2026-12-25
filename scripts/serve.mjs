@@ -77,9 +77,10 @@ export async function serve({ domain, port, host='127.0.0.1', root, events, live
   const server=createServer(async (req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
-    res.setHeader('Strict-Transport-Security','max-age=31536000');
+    res.setHeader('Strict-Transport-Security','max-age=31536000; includeSubDomains');
     res.setHeader('X-Frame-Options','SAMEORIGIN');
     res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+    res.setHeader('Content-Security-Policy',"default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data:; media-src 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'");
     try{
       const url=new URL(req.url,'http://localhost');
       if(url.pathname==='/healthz'&&req.method==='GET') {

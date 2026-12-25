@@ -3,6 +3,7 @@ import {fromRow,translate,locales} from '../lib/i18n.mjs';
 import {estimateFresh,MAX_AGE_MS} from '../lib/pricing.mjs';
 import {exampleCopy} from '../../content/search-content.mjs';
 import EvaLink from './EvaLink.astro';
+import AuthorByline from './AuthorByline.astro';
 import {formatCny,siteCurrency} from '../lib/currency.mjs';
 const {site,page,data,lang}=Astro.props;
 const {kind,seconds,count}=page;
@@ -32,6 +33,7 @@ const schema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.m
 ---
 <section class="shell inner-section">
  <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}/>
+ <p class="story-byline date-label">{t('by')} <a href="https://github.com/iMoooK" target="_blank" rel="author noopener">Aiden Developer</a></p>
  <article class="editorial-detail">{faq.map(([q,a])=><><h2>{q}</h2><p>{a}</p></>)}</article>
  {rows.some(r=>r.fixed)&&<p>{fromRow(lang,'Veo is quoted per request. Confirm the fixed clip length before comparing it with an eight-second shot.|Veo 按次报价，先核对固定片长能否满足 8 秒要求。|Veo est facturé par requête. Vérifiez la durée fixe avant de comparer avec 8 s.|Veo оплачивается за запрос. Проверьте фиксированную длительность перед сравнением с 8 с.|Veo はリクエスト単位です。固定尺が8秒の条件を満たすか確認してください。|Veo tính phí theo yêu cầu. Kiểm tra thời lượng cố định trước khi so với 8 giây.|Veo 按次報價，先核對固定片長能否滿足 8 秒要求。')}</p>}
  {missing.map(model=><p>{model.name} · {t('unavailable')} <EvaLink site={site} lang={lang} page={page.slug} url={model.url} class="textlink">{t('checkPrice')}</EvaLink></p>)}
@@ -45,4 +47,5 @@ const schema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.m
  <p>{t('checked')} <time datetime={data.checkedAt}>{data.checkedAt.slice(0,10)} UTC</time></p>
  <p>{t('limits')}</p>
  <a class="button secondary" href={'https://t2do.cc/'+lang+'/tools/'+kind+'-cost/'}>{t(kind+'Tool')}</a>
+ <AuthorByline lang={lang} />
 </section>

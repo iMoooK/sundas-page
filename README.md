@@ -109,6 +109,8 @@ A timeout can occur after the service accepts a job. Save the task ID as soon as
 
 Text indexes for documentation tools · [lonemade.com](https://lonemade.com/llms.txt) · [t2do.cc](https://t2do.cc/llms.txt) · [lonemade.cn](https://lonemade.cn/llms.txt)
 
+Machine-readable pricing · [lonemade.com/pricing.md](https://lonemade.com/pricing.md) · [t2do.cc/pricing.md](https://t2do.cc/pricing.md) · [lonemade.cn/pricing.md](https://lonemade.cn/pricing.md) · [pricing.json](https://t2do.cc/datasets/pricing.json)
+
 ## Run locally
 
 ```sh
@@ -129,6 +131,10 @@ CATALOG_FILE="$PWD/.runtime/catalog-preview.json" npm run build
 ```
 
 [Docker, Nginx and deployment (中文)](DEPLOYMENT.zh-CN.md) · [Model selection](src/lib/model-selection.mjs) · [Pricing logic](src/lib/pricing.mjs)
+
+## Maintainer
+
+Maintained by [Aiden Developer](https://github.com/iMoooK) ([@iMoK715 on X](https://x.com/iMoK715)) on the EVA API team. Off-site publication drafts and checklists live in [`marketing/offsite/`](marketing/offsite/README.md).
 
 ## Contact
 

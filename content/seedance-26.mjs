@@ -1,10 +1,10 @@
 const studio = {
   site:'studio',
-  question:'Seedance 2.6 vs 2.5: prompts, resolution, references and API cost|Seedance 2.6 还是 2.5？提示词、分辨率、参考素材与 API 费用|Seedance 2.6 ou 2.5 : prompts, résolution, références et coût API|Seedance 2.6 или 2.5: промпты, разрешение, референсы и цена API|Seedance 2.6 と 2.5：プロンプト・解像度・参照・API 料金|Seedance 2.6 hay 2.5: prompt, độ phân giải, tham chiếu và chi phí API|Seedance 2.6 還是 2.5？提示詞、解析度、參考素材與 API 費用',
+  question:'Seedance 2.6 vs 2.5: prompts, resolution and API cost|Seedance 2.6 还是 2.5？提示词、分辨率、参考素材与 API 费用|Seedance 2.6 ou 2.5 : prompts, résolution et coût API|Seedance 2.6 или 2.5: промпты, разрешение и цена API|Seedance 2.6 と 2.5：プロンプト・解像度・参照・API 料金|Seedance 2.6 hay 2.5: prompt, độ phân giải và chi phí API|Seedance 2.6 還是 2.5？提示詞、解析度、參考素材與 API 費用',
 };
 const tool = {
   site:'tool',
-  question:'Seedance 2.6 prompt examples, 2.5 cost comparison and video calculator|Seedance 2.6 提示词示例、2.5 成本对比与视频计算器|Exemples de prompts Seedance 2.6, coût comparé à 2.5 et calculateur vidéo|Примеры промптов Seedance 2.6, сравнение цены с 2.5 и видеокалькулятор|Seedance 2.6 のプロンプト例・2.5 との料金比較・動画計算機|Ví dụ prompt Seedance 2.6, so chi phí với 2.5 và máy tính video|Seedance 2.6 提示詞範例、2.5 成本比較與影片計算器',
+  question:'Seedance 2.6 prompts, 2.5 cost comparison and calculator|Seedance 2.6 提示词示例、2.5 成本对比与视频计算器|Prompts Seedance 2.6, coût vs 2.5 et calculateur vidéo|Примеры промптов Seedance 2.6 и цены 2.5: видеокалькулятор|Seedance 2.6 のプロンプト例・2.5 との料金比較・動画計算機|Prompt Seedance 2.6, so chi phí 2.5 và máy tính video|Seedance 2.6 提示詞範例、2.5 成本比較與影片計算器',
 };
 const docs = {
   site:'docs',title:'Seedance 2.6 API 接入教程：首帧、多模态参考与 2.5/Flash 选型',

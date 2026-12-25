@@ -39,7 +39,7 @@ export async function feeds(site,root,paths){
    brief.push(heading);full.push(heading);
    for(const p of pages){
      const link='['+p.title+']('+p.url+')';
-     if(cn||lang==='en'||p.url.endsWith('/'+lang+'/'))brief.push('- '+link+' — '+p.desc);
+     brief.push('- '+link+' — '+p.desc);
      full.push('### '+link,p.desc,...p.facts.map(x=>'- '+x),'');
    }
    const items=pages.filter(p=>p.date).map(p=>'<item><title>'+escape(p.title)+'</title><link>'+p.url+'</link><guid>'+p.url+'</guid><pubDate>'+new Date(p.date).toUTCString()+'</pubDate><description>'+escape(p.desc)+'</description></item>');

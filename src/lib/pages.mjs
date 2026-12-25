@@ -78,7 +78,7 @@ export function descFor(page, site, lang) {
   if (editorial && (page.type==='model'||page.type==='scenario')) return fromRow(lang,editorial.desc);
   if (page.type==='studioHome') return translate(lang,'heroDesc');
   if (page.type==='toolHome') return translate(lang,'toolDesc');
-  if (page.type==='promptLibrary') return translate(lang,'promptLibraryDesc');
+  if (page.type==='promptLibrary') return translate(lang,'promptLibraryMeta');
   if (page.type==='docsHome') return '文生图、图生视频、参考素材、异步轮询与失败恢复。通过可复制的示例接入 EVA API。';
   if (page.type==='docIndex') return page.kind==='video'
     ? '视频模型接入教程：Seedance 文生视频、图生视频与首尾帧、异步任务轮询与超时恢复，以及计费排查。含可复制的 Python、Node.js 与 cURL 示例。'

@@ -10,6 +10,7 @@ import {questions} from '../../content/questions.mjs';
 import StoryCosts from '../components/StoryCosts.astro';
 import SeedanceRecovery from '../components/SeedanceRecovery.astro';
 import Shell from '../components/Shell.astro';
+import AuthorByline from '../components/AuthorByline.astro';
 import EvaLink from '../components/EvaLink.astro';
 import Icon from '../components/Icon.astro';
 import Calculator from '../components/Calculator.astro';
@@ -29,6 +30,7 @@ import { notes, scenarios } from '../../content/editorial.mjs';
 import { guides } from '../../content/guides.mjs';
 import { guideDetails, imageVideoRequest } from '../../content/workflows.mjs';
 import { exampleCopy, scenarioDecisions } from '../../content/search-content.mjs';
+import { modelGuides } from '../../content/model-guides.mjs';
 import { promptCopy } from '../../content/prompt-library-copy.mjs';
 import { realPromptExamples } from '../../content/prompt-examples.mjs';
 
@@ -428,6 +430,10 @@ const year = new Date().getFullYear();
     <section class="shell sub-hero brief"><div class="sub-hero-main"><div class="breadcrumbs"><a href={href()}>{t('home')}</a></div><h1 set:html={softBreak(title)}/><p>{description}</p></div></section>
     {['pricing/seedance','pricing/image-api','tools/api-savings','guides/low-cost-generation-api'].includes(page.slug)&&<OfficialPricing {site} {lang} {page} {data}/>}
     {page.slug==='insights/seedance-2-6'?<Seedance26 {site} {lang} {page} {data} hasSubmitTimeout={stories.some(story=>story.slug==='insights/seedance-2-6-submit-timeout')}/>:page.slug==='tools/usable-output-cost'?<Delivery {site} {lang} {page}/>:!['tools/api-savings','guides/low-cost-generation-api'].includes(page.slug)&&<Budget {site} {lang} {page} {data}/>}
+    {(site.type==='docs'||site.type==='studio')&&<div class="shell inner-section">
+      <p class="story-byline date-label">{t('by')} <a href="https://github.com/iMoooK" target="_blank" rel="author noopener">Aiden Developer</a>{page.published&&<> · <time datetime={page.modified||page.published}>{page.modified||page.published}</time></>}</p>
+      <AuthorByline lang={lang} />
+    </div>}
   </>}
   {page.type==='promptLibrary'&&<PromptLibrary {site} {lang} {page} {data}/>}
   {['insights/seedance-2-5','guides/seedance-python','pricing/seedance','tools/api-savings','tools/video-cost','models/seedance','video'].includes(page.slug)&&
@@ -463,6 +469,14 @@ const year = new Date().getFullYear();
         <div class="editorial-detail"><h2>{fromRow(lang,exampleCopy.choose)}</h2><p>{fromRow(lang,exampleCopy.budgetAdvice)}</p></div>
         <WorkedExample site={site} lang={lang} page={page} data={data} mode="compare"/>
       </>}
+      {modelGuides[page.model]&&<div class="editorial-detail model-guide">
+        <h2>{fromRow(lang,exampleCopy.choose)}</h2>
+        <p>{fromRow(lang,modelGuides[page.model].choose)}</p>
+        <p>{fromRow(lang,modelGuides[page.model].billing)}</p>
+        <h3>{t('takeaway')}</h3>
+        <ul>{modelGuides[page.model].checks.map(row=><li>{fromRow(lang,row)}</li>)}</ul>
+        <p class="minor">{t('modelNote')} <a class="textlink" href={modelGuides[page.model].source} target="_blank" rel="noopener">{t('showModel')} <Icon name="diagonal" size={13}/></a></p>
+      </div>}
     </section>}
     {page.type==='compare'&&<section class="shell inner-section compare-page">
       <div class="reference-list">{picks.map(([slug,item])=><article><h2><a href={href('models/'+slug)}>{item.label}</a></h2><p>{fromRow(lang,notes[item.topic])}</p></article>)}</div>
@@ -471,14 +485,14 @@ const year = new Date().getFullYear();
     {page.type==='scenario'&&<section class="shell inner-section scenario-story">
       <div class="scenario-story-copy"><h2>{t('takeaway')}</h2><p>{fromRow(lang,scenarios[page.mode][1])}</p><p>{t('limits')}</p><div class="actions"><a class="button secondary" href={href('compare/video')}>{t('videoCompare')}</a><a class="button secondary" href={href('compare/image')}>{t('imageCompare')}</a><a class="textlink" href={`https://t2do.cc/${lang}/tools/${page.mode==='comic'?'ai-comic':'ecommerce'}-cost/`}>{t(page.mode==='comic'?'comicTool':'commerceTool')} <Icon name="diagonal" size={15}/></a></div></div>
       <figure class="scenario-story-media" data-reveal="clip"><img src={page.mode==='comic'?'/media/storyboard.webp':'/media/studio.webp'} width="720" height="480" loading="lazy" decoding="async" alt=""/><figcaption>{t('illustration')}</figcaption></figure>
-      <div class="editorial-detail"><h2>{fromRow(lang,exampleCopy.choose)}</h2><p>{fromRow(lang,scenarioDecisions[page.mode])}</p></div>
+      <div class="editorial-detail"><h2>{fromRow(lang,exampleCopy.choose)}</h2><p>{fromRow(lang,scenarioDecisions[page.mode])}</p><AuthorByline lang={lang} /></div>
     </section>}
     {page.type==='docIndex'&&<section class="shell inner-section guide-grid">{guides.filter(g=>g.kind===page.kind).map((guide, index)=><a class="guide-card" href={href('guides/'+guide.slug)}><span class="guide-card-icon"><Icon name="code" size={19}/></span><span class="guide-card-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><strong>{guide.title}</strong><p>{guide.desc}</p><span class="guide-card-go">{t('docs')} <Icon name="right" size={16}/></span></a>)}</section>}
     {page.type==='guide'&&<section class="shell inner-section docs-layout">
       <aside class="docs-sidebar"><strong>相关教程</strong>{guides.map(g=><a href={href('guides/'+g.slug)} aria-current={g.slug===page.guide.slug?'page':undefined}>{g.title}</a>)}</aside>
       <article class="doc-body" data-doc-body>
         <header class="doc-intro">
-          <p class="docs-meta date-label">{site.brand} · <time datetime={page.modified||page.published}>{page.modified||page.published}</time>{page.modified?' 核验':' 发布'}</p>
+          <p class="docs-meta date-label">{t('by')} <a href="https://github.com/iMoooK" target="_blank" rel="author noopener">Aiden Developer</a> · <time datetime={page.modified||page.published}>{page.modified||page.published}</time>{page.modified?' 核验':' 发布'}</p>
           {detail&&<p class="doc-summary">{detail.summary}</p>}
           {['seedance-python','seedance-node','text-to-video','image-to-video'].includes(page.guide.slug)&&<p class="doc-context">提交前先<a class="textlink" href="https://lonemade.com/zh-cn/pricing/seedance/">核对 Seedance 不同时长的报价</a>，再按分镜数量<a class="textlink" href="https://t2do.cc/zh-cn/tools/video-cost/">计算视频预算</a>。</p>}
           {['text-to-image','reference-image-editing','ecommerce'].includes(page.guide.slug)&&<p class="doc-context">先用<a class="textlink" href="https://lonemade.com/zh-cn/pricing/image-api/">千张商品图报价</a>比较基础费用，带参考图时再用<a class="textlink" href="https://t2do.cc/zh-cn/tools/image-cost/">生图计算器</a>核算输入成本。</p>}
@@ -523,9 +537,11 @@ const year = new Date().getFullYear();
           <div><h2>继续接入</h2><p>在 EVA API 核对当前线路、密钥分组和接口参数后，再提交真实任务。</p></div>
           <div class="actions"><EvaLink site={site} lang={lang} page={page.slug} url={page.guide.target}>{t('docs')}</EvaLink><EvaLink site={site} lang={lang} page={page.slug} url={links.signup} place="registration" class="button secondary">{t('signup')}</EvaLink></div>
         </section>
+        <AuthorByline lang={lang} />
       </article>
     </section>}
     {page.type==='story'&&article&&<section class="shell inner-section story-shell"><article class="doc-body story-body" data-doc-body>
+      {page.published&&<p class="story-byline date-label">{t('by')} <a href="https://github.com/iMoooK" target="_blank" rel="author noopener">Aiden Developer</a> · <time datetime={page.modified||page.published}>{page.modified||page.published}</time></p>}
       {page.story.curated?<div class="story-prose"><SeedanceRecovery paragraphs={article.paragraphs}/></div>:<>
         {isResolution&&<div class="story-prose story-choices"><h2>{t('takeaway')}</h2><ul>{article.choices.map(s=><li>{s}</li>)}</ul></div>}
         {site.type!=='docs'&&<StoryCosts {site} {lang} {page} model={storyModel}/>}
@@ -541,6 +557,7 @@ const year = new Date().getFullYear();
         <EvaLink {site} {lang} page={page.slug} url={page.story.curated?links.videoReference:storyModel?.url||links.pricing} place="article-end" model={storyModel?.id}>{page.story.curated?'查看 EVA 视频接口文档':t('showModel')}</EvaLink>
         {site.type==='studio'&&<EvaLink {site} {lang} page={page.slug} url={page.kind==='image'?links.imageDocs:links.videoReference} place="article-docs" class="button secondary">{t('docs')}</EvaLink>}
       </div>
+      <AuthorByline lang={lang} />
     </article></section>}
   </>}
   {site.type!=='docs'&&page.type!=='error'&&<section class="shell section guide-questions"><div class="section-head"><h2>{t('guides')}</h2><span class="section-note">{t('startHere')}</span></div><div class="guide-grid">

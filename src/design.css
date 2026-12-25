@@ -4,6 +4,8 @@
    ========================================================================== */
 .story-shell { margin-top: clamp(20px, 3vw, 34px); }
 .story-body { max-width: 880px; margin-inline: auto; }
+.story-byline { margin: 0 0 18px; }
+.model-guide h3 { margin: 1.2em 0 .4em; color: var(--ink); font-size: 1.05rem; }
 .story-prose { max-width: 760px; margin-inline: auto; color: var(--muted); font-size: 1.04rem; line-height: 1.86; overflow-wrap: break-word; }
 .story-prose h2 { margin: 1.9em 0 .6em; color: var(--ink); font-size: clamp(1.35rem, 2.2vw, 1.72rem); line-height: 1.35; letter-spacing: -.03em; scroll-margin-top: 100px; }
 .story-prose h2:first-child { margin-top: 0; }
