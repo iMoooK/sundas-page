@@ -169,7 +169,7 @@ const references=officialQuotes(data,'video')
   {site.type==='docs'&&<div class="worked-example">
     <h2>从 2.5 迁移时改哪些参数</h2>
     <p>下面是标准版 720p 的请求体示例，提交地址为 <code>POST /v1/videos</code>。2.6 标准版和 Flash 都没有 480p 或样片模式。需要接续旧项目的 480p 样片流程时，可以先保留原来的 2.5 线路。</p>
-    <pre style="overflow:auto"><code>{sample}</code></pre>
+    <pre data-code-kind="json" style="overflow:auto"><code>{sample}</code></pre>
     <p>要用首尾帧，提交首帧和尾帧，避免单独提交尾帧或同时传多素材参考。提交后保存任务 ID，再通过 <code>GET /v1/videos/&#123;task_id&#125;</code> 轮询。请求超时而任务状态还不清楚时，先核对原任务，避免重新提交产生第二笔费用。</p>
     <p><a class="textlink" href="/guides/seedance-python/">查看 Python 示例和任务恢复步骤</a></p>
   </div>}

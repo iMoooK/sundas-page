@@ -64,11 +64,11 @@ const stale=Date.now()>=officialExpiry;
   })}
   {site.type==='docs'&&<div class="worked-example">
     <h2>接入前怎么验报价</h2>
-    <ol>
+    <div class="doc-callout"><ol>
       <li>先用订单里的实际交付规格比价。视频记录时长、分辨率、画幅和是否输入视频。商品图记录实际宽高、参考图张数和有没有拆层。</li>
       <li>拿同一组素材做小批试跑。分别记录计费任务数和验收通过数，用实际总费用除以通过数。漫剧镜头重做和电商图片返工都算进预算。</li>
       <li>核对失败任务是否计费、并发配额、超时和结果保留时间。遇到请求超时时先查原任务，确认状态再决定是否重提。</li>
-    </ol>
+    </ol></div>
     <a class="textlink" href="/guides/seedance-python/">查看 Seedance Python 接入与超时恢复</a>
   </div>}
   <div class="actions">

@@ -1,0 +1,40 @@
+---
+import EvaLink from './EvaLink.astro';
+import Icon from './Icon.astro';
+import { links } from '../lib/catalog.mjs';
+const { site, lang, page } = Astro.props;
+const steps = [
+  { tag: 'POST /v1/videos', title: '提交任务', body: '发送模型、提示词和输出参数，拿到任务顶层 id 后立即保存。', note: '只创建一次任务' },
+  { tag: 'EVA API', title: '校验与路由', body: '核对密钥、请求参数和幂等键，再把任务交给对应的模型线路。', note: '服务端接入' },
+  { tag: 'queued → in_progress', title: '异步生成', body: '按文档间隔轮询同一个任务编号。遇到限流先遵守 Retry-After。', note: '不重复提交' },
+  { tag: 'completed / failed', title: '状态确认', body: '完成后准备下载；失败时先读取 error，确认原因再决定是否重做。', note: '以原任务为准' },
+  { tag: 'GET …/content', title: '获取成片', body: '任务完成后保存视频文件，并在保留期内下载到自己的存储。', note: '校验再交付' },
+];
+---
+<section class="shell section docs-flow" data-flow aria-labelledby="flow-title">
+  <div class="flow-head">
+    <h2 id="flow-title">一次视频任务，从请求到成片</h2>
+    <p>流程示意：按异步视频接口的典型阶段绘制，可点选步骤查看，不代表实时服务状态或处理时长。</p>
+  </div>
+  <ol class="flow-track">
+    {steps.map((step, index) => <>
+      <li class="flow-node" data-flow-node>
+        <button type="button" class="flow-node-btn" data-flow-trigger aria-pressed={index === 0 ? 'true' : 'false'}>
+          <span class="flow-num">{String(index + 1).padStart(2, '0')}</span>
+          <span class="flow-tag">{step.tag}</span>
+          <strong>{step.title}</strong>
+          <span class="flow-body">{step.body}</span>
+          <span class="flow-note">{step.note}</span>
+        </button>
+      </li>
+      {index < steps.length - 1 && <li class="flow-link" aria-hidden="true"><span class="flow-beam"></span><Icon name="chevron" size={15}/></li>}
+    </>)}
+  </ol>
+  <div class="flow-foot">
+    <p><span class="flow-foot-dot" aria-hidden="true"></span>提交前核对当前线路、密钥分组和参数；真实生成会按线路计费。</p>
+    <div class="actions">
+      <EvaLink site={site} lang={lang} page={page.slug} url={links.signup} place="flow" class="button primary">{lang === 'zh-cn' ? '获取 API Key' : 'Get an API key'}</EvaLink>
+      <a class="button secondary" href="/guides/image-to-video/">对照完整图生视频教程 <Icon name="diagonal" size={15}/></a>
+    </div>
+  </div>
+</section>

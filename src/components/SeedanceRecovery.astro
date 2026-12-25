@@ -14,7 +14,7 @@ const query=guideDetails['image-to-video'].sections[1].command;
 <p>例如你在做一集漫剧，先提交了“列车进站”，再提交“主角下车”。第二次提交后断网了。重新联网时，两条任务的完成顺序可能刚好倒过来。</p>
 <p>{p[0]}</p>
 <p>比如，提交“主角下车”后收到下面这行回复。这里的 <code>task_demo_B</code> 就是编号，<code>queued</code> 表示已经排队。示例编号不能用来查询真实视频。</p>
-<div class="terminal"><pre><code>{'{"id":"task_demo_B","status":"queued"}'}</code></pre></div>
+<div class="terminal"><pre data-code-kind="json"><code>{'{"id":"task_demo_B","status":"queued"}'}</code></pre></div>
 <p>做多条视频时，把镜头名和编号记在一起。一张表就够了。</p>
 <div class="models-table"><table>
 <thead><tr><th>镜头</th><th>接口返回的编号</th><th>保存成</th></tr></thead>
@@ -24,7 +24,7 @@ const query=guideDetails['image-to-video'].sections[1].command;
 <h2 id="lookup">用原来的编号查一次进度</h2>
 <p>自己用 API 的开发者可以在终端运行下面的查询命令。它只查进度，不会创建新视频。</p>
 <p>先把提交任务时用的密钥放在环境变量 <code>EVA_API_KEY</code> 里，再把第一行引号中的文字换成真实任务编号。</p>
-<div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>终端 · 查询视频</span><button type="button" class="copy-code" data-copy-code>复制命令</button></div><pre><code>{'TASK_ID="换成主角下车的镜头的任务编号"\n'+query}</code></pre></div>
+<div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>终端 · 查询视频</span><button type="button" class="copy-code" data-copy-code>复制命令</button></div><pre data-code-kind="shell"><code>{'TASK_ID="换成主角下车的镜头的任务编号"\n'+query}</code></pre></div>
 <h2>看回复里的 status，决定下一步</h2>
 <ul>
 <li><code>queued</code> 或 <code>in_progress</code> 表示还在排队或生成。等几秒，再用同一个编号查一次。</li>
@@ -37,7 +37,7 @@ const query=guideDetails['image-to-video'].sections[1].command;
 {[['Python 3','recover.py','python3 recover.py',pythonRecovery],['Node.js 22+','recover.mjs','node recover.mjs',nodeRecovery]].map(([label,file,run,code])=><details>
   <summary>{label} · 查看完整代码</summary>
   <p>把下面的代码保存为 <code>{file}</code>，在文件所在目录运行 <code>{run}</code>。</p>
-  <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{file}</span><button type="button" class="copy-code" data-copy-code>复制代码</button></div><pre><code>{code}</code></pre></div>
+  <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{file}</span><button type="button" class="copy-code" data-copy-code>复制代码</button></div><pre data-code-kind={file.endsWith('.py')?'python':'javascript'}><code>{code}</code></pre></div>
 </details>)}
 <p>成功后，当前目录会出现以任务编号命名的 MP4 文件。播放确认后再改名。只有 .part 文件时下载还没完成，网络恢复后可重新运行脚本。不要同时运行两份脚本下载同一条视频。</p>
 <h2>查询成功了，为什么还是拿不到视频？</h2>

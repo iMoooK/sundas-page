@@ -8,5 +8,5 @@ const t = key=>translate(lang,key);
 const page={title:t('notFound'),desc:t('notFound'),slug:'404'};
 ---
 <Shell site={site} lang={lang} page={page}>
-<section class="shell sub-hero"><p>404</p><h1>{t('notFound')}</h1><div class="actions"><a class="button primary" href={pathFor(site,lang)}>{t('home')}</a></div></section>
+<section class="shell sub-hero not-found"><div class="sub-hero-main"><p class="not-found-code">404</p><h1>{t('notFound')}</h1><div class="actions"><a class="button primary" href={pathFor(site,lang)}>{t('home')}</a></div></div></section>
 </Shell>

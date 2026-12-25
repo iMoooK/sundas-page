@@ -16,10 +16,15 @@ import Calculator from '../components/Calculator.astro';
 import ModelTable from '../components/ModelTable.astro';
 import WorkedExample from '../components/WorkedExample.astro';
 import PromptLibrary from '../components/PromptLibrary.astro';
+import RequestFlow from '../components/RequestFlow.astro';
 import { currentSite, topics, pathFor, titleFor, descFor, targetFor, tools, toolNavigation } from '../lib/pages.mjs';
 import { translate, fromRow, locales } from '../lib/i18n.mjs';
-import { series, links } from '../lib/catalog.mjs';
+import { series, links, trackedLink } from '../lib/catalog.mjs';
 import { data, stories } from '../lib/data.mjs';
+import { modelQuote, MAX_AGE_MS } from '../lib/pricing.mjs';
+import { formatCny, siteCurrency } from '../lib/currency.mjs';
+import { splitWords, softBreak } from '../lib/typography.mjs';
+import { highlightLine } from '../lib/highlight.mjs';
 import { notes, scenarios } from '../../content/editorial.mjs';
 import { guides } from '../../content/guides.mjs';
 import { guideDetails, imageVideoRequest } from '../../content/workflows.mjs';
@@ -62,58 +67,183 @@ const command = page.guide?.path.startsWith('/v1/')
       ]),
     ].join(' '+String.fromCharCode(92)+'\n')
   : null;
+
+// All values below are derived from the live catalog and existing copy. They
+// only change how verified information is presented, never its calculation.
+const currency = siteCurrency(site);
+const money = (value, digits = 4) => formatCny(value, locales[lang][2], currency, digits);
+const freshQuote = model => {
+  const quote = model ? modelQuote(model) : null;
+  return quote && Date.parse(model.checkedAt) + MAX_AGE_MS >= Date.now() ? quote : null;
+};
+const quoteUnit = (model, quote) => model?.rule?.outputsPerRequest
+  ? t('byImageRequest')
+  : t({ second:'bySecond', image:'byImage', request:'byRequest' }[quote?.unit] || 'byRequest');
+const seriesStats = Object.entries(series).map(([slug, info]) => {
+  const models = data.models.filter(model => info.match.test(model.id));
+  const priced = models.map(model => ({ model, quote: freshQuote(model) })).filter(item => item.quote)
+    .sort((a, b) => a.quote.amount - b.quote.amount);
+  return { slug, ...info, count: models.length, quoted: priced.length, cheapest: priced[0] || null };
+});
+const reelItems = picks.map(([slug, item], index) => ({
+  slug, ...item, tone: index % 8, stats: seriesStats.find(entry => entry.slug === slug) || { count: 0, quoted: 0, cheapest: null },
+}));
+const reelSlides = [];
+for (const item of reelItems) {
+  if (!reelSlides.some(slide => slide.type === 'group' && slide.kind === item.kind)) {
+    reelSlides.push({ type: 'group', kind: item.kind, count: kindModels(item.kind).length });
+  }
+  reelSlides.push({ type: 'model', ...item, index: reelItems.filter(entry => entry.kind === item.kind).indexOf(item) + 1 });
+}
+const ribbonVideo = ['seedance-2-6', 'seedance-2-5'].map(id => data.models.find(model => model.id === id)).find(model => freshQuote(model))
+  || data.models.find(model => model.kind === 'video' && model.direct && freshQuote(model));
+const ribbonImage = data.models.find(model => model.id === 'gemini-3.1-flash-image' && freshQuote(model))
+  || data.models.find(model => model.kind === 'image' && model.direct && freshQuote(model));
+const ribbonSecond = ['veo3.1-fast', 'happywan'].map(id => data.models.find(model => model.id === id)).find(model => freshQuote(model) && model.id !== ribbonVideo?.id)
+  || data.models.find(model => model.kind === 'video' && model.direct && freshQuote(model) && model.id !== ribbonVideo?.id);
+const ribbon = [...new Map([ribbonVideo, ribbonImage, ribbonSecond].filter(Boolean).map(model => [model.id, model])).values()].slice(0, 3);
+const heroRequest = { ...imageVideoRequest, prompt: '保持 @图片1 中的商品外观，镜头缓慢向前' };
+const displaySize = value => /^(?:image|video)$/i.test(value || '') ? null : value;
+const heroJsonLines = JSON.stringify(heroRequest, null, 2).split('\n');
+const heroWords = splitWords(title, lang);
+const titleSeries = page.type === 'model' ? seriesStats.find(item => item.slug === page.model) : null;
+const guideAt = page.type === 'guide' ? guides.findIndex(guide => guide.slug === page.guide?.slug) : -1;
+const previousGuide = guideAt > 0 ? guides[guideAt - 1] : null;
+const nextGuide = guideAt >= 0 && guideAt < guides.length - 1 ? guides[guideAt + 1] : null;
+const catalogCount = page.type === 'catalog' ? kindModels(page.kind).length : page.type === 'compare' ? kindModels(page.kind).length : data.models.length;
+const year = new Date().getFullYear();
 ---
 <Shell site={site} lang={lang} page={page}>
-  {page.type==='error'&&<section class="shell sub-hero"><p>404</p><h1>{t('notFound')}</h1><div class="actions"><a class="button primary" href={href()}>{t('home')}</a></div></section>}
+  {page.type==='error'&&<section class="shell sub-hero not-found"><div class="sub-hero-main"><p class="not-found-code">404</p><h1>{t('notFound')}</h1><div class="actions"><a class="button primary" href={href()}>{t('home')}</a></div></div></section>}
   {page.type==='studioHome' && <>
-    <section class="studio-stage">
-      <figure class="hero-art">
-        <img src="/media/canyon.webp" alt="" width="1320" height="880" fetchpriority="high"/>
+    <section class="studio-stage" data-studio-stage>
+      <figure class="hero-art" data-hero-media>
+        <img src="/media/canyon.webp" srcset="/media/canyon-480.webp 480w, /media/canyon-768.webp 768w, /media/canyon.webp 1320w" sizes="100vw" alt="" width="1320" height="880" fetchpriority="high"/>
         <figcaption>{t('illustration')}</figcaption>
       </figure>
+      <div class="studio-atmosphere" aria-hidden="true"></div>
+      <div class="studio-frame-marks" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       <div class="shell studio-stage-content">
         <div class="hero-copy">
-          <h1>{title}</h1>
+          <h1 class="hero-split" aria-label={title}>{heroWords.map((word, index) => word.space ? ' ' : <span class="hero-word" style={`--w:${index}`}><span class="hero-word-in">{word.text}</span></span>)}</h1>
           <p>{description}</p>
         </div>
-        <div class="studio-stage-links">
-          {['video','image'].map(kind=><a href={href('models/'+kind)}>
-            <Icon name={kind==='video'?'film':'image'} size={21}/>
-            <span><strong>{t(kind)}</strong><small>{kindModels(kind).length} {t('routes')}</small></span>
-            <Icon name="diagonal" size={16}/>
-          </a>)}
+        <div class="studio-stage-aside">
+          <div class="studio-stage-meta">
+            <span><b>{kindModels('video').length}</b> {t('video')}</span>
+            <span><b>{kindModels('image').length}</b> {t('image')}</span>
+            <time datetime={data.checkedAt}>{date}</time>
+          </div>
+          <div class="studio-stage-links">
+            {['video','image'].map(kind=><a href={href('models/'+kind)}>
+              <span class="stage-link-icon"><Icon name={kind==='video'?'film':'image'} size={19}/></span>
+              <span><strong>{t(kind)}</strong><small>{kindModels(kind).length} {t('routes')}</small></span>
+              <Icon name="diagonal" size={16}/>
+            </a>)}
+          </div>
+        </div>
+      </div>
+      <div class="studio-scroll-cue" aria-hidden="true"><span></span>{t('scrollExplore')}</div>
+    </section>
+
+    <div class="studio-ticker" aria-hidden="true">
+      <div class="studio-ticker-track">
+        {[...reelItems, ...reelItems].map(item => <span>{item.label}<i></i></span>)}
+      </div>
+    </div>
+
+    <section class="shell section studio-reel" id="featured" data-reel>
+      <div class="reel-pin" data-reel-pin>
+        <div class="reel-head">
+          <div><h2>{t('featured')}</h2><p>{t('featuredNote')}</p></div>
+          <span class="date-label">{t('checked')} <time datetime={data.checkedAt}>{date}</time></span>
+        </div>
+        <div class="reel-viewport" data-reel-viewport>
+          <div class="reel-track" data-reel-track>
+            {reelSlides.map(slide => slide.type === 'group'
+              ? <div class="reel-group" data-kind={slide.kind}>
+                  <span class="reel-group-mark" aria-hidden="true">{slide.kind === 'video' ? 'A' : 'B'}</span>
+                  <h3>{t(slide.kind)}</h3>
+                  <span class="reel-group-count">{slide.count} {t('routes')}</span>
+                </div>
+              : <article class="reel-card" data-kind={slide.kind} data-tone={slide.tone}>
+                  <a class="reel-card-link" href={href('models/'+slide.slug)}>
+                    <div class="reel-card-top">
+                      <span class="reel-kind"><Icon name={slide.kind === 'video' ? 'film' : 'image'} size={16}/>{t(slide.kind)}</span>
+                      <span class="reel-count">{String(slide.index).padStart(2,'0')}</span>
+                    </div>
+                    <div class="reel-card-art" aria-hidden="true">
+                      <span class="reel-arc reel-arc-a"></span>
+                      <span class="reel-arc reel-arc-b"></span>
+                      <span class="reel-arc reel-arc-c"></span>
+                      <span class="reel-ghost">{String(slide.index).padStart(2,'0')}</span>
+                      <span class="reel-wordmark">{slide.label}</span>
+                    </div>
+                    <div class="reel-card-body">
+                      <h3>{slide.label}</h3>
+                      <p class="reel-card-stat">{slide.stats.quoted} / {slide.stats.count} {t('routes')}{slide.stats.cheapest && <> · {t('from')} <b>{money(slide.stats.cheapest.quote.amount, 4)}</b> <span>{quoteUnit(slide.stats.cheapest.model, slide.stats.cheapest.quote)}</span></>}</p>
+                    </div>
+                    <span class="reel-card-go">{t('start')} <Icon name="diagonal" size={16}/></span>
+                  </a>
+                </article>)}
+          </div>
+        </div>
+        <div class="reel-foot">
+          <div class="reel-progress" aria-hidden="true"><span data-reel-progress></span></div>
+          <span class="reel-hint">{t('scrollExplore')}</span>
         </div>
       </div>
     </section>
-    <section class="shell section studio-index">
-      <div class="section-head"><div><h2>{t('featured')}</h2><p>{t('featuredNote')}</p></div><span class="date-label">{t('checked')} <time datetime={data.checkedAt}>{date}</time></span></div>
-      <div class="studio-index-columns">{['video','image'].map(kind=><div class="studio-model-group">
-        <h3>{t(kind)}</h3>
-        <ul>{picks.filter(([,item])=>item.kind===kind).map(([slug,item])=><li><a href={href('models/'+slug)}><strong>{item.label}</strong><Icon name="diagonal" size={17}/></a></li>)}</ul>
-      </div>)}</div>
-    </section>
+
     <section class="shell section studio-workflows">
-      <div class="section-head"><h2>{t('scenarios')}</h2></div>
-      <div class="scenario-grid">{[['comic','ai-comics','storyboard'],['commerce','ecommerce','studio']].map(([kind,slug,image])=><a class="scenario-card" href={href('guides/'+slug)}>
-        <img src={'/media/'+image+'.webp'} alt="" width="720" height="400" loading="lazy"/><div><strong>{t(kind)}</strong><Icon name="diagonal" size={19}/></div>
-      </a>)}</div>
+      <div class="section-head">
+        <h2>{t('scenarios')}</h2>
+        <span class="section-note">{year} · Lonemade</span>
+      </div>
+      <div class="scenario-grid">
+        {[['comic','ai-comics','storyboard',52,700],['commerce','ecommerce','studio',40,510]].map(([kind,slug,image,vw,max])=><a class="scenario-card" href={href('guides/'+slug)} data-reveal="clip">
+          <figure class="scenario-media"><img src={'/media/'+image+'.webp'} srcset={'/media/'+image+'-480.webp 480w, /media/'+image+'-720.webp 720w, /media/'+image+'.webp 900w'} sizes={`(max-width: 620px) calc(100vw - 32px), (max-width: 1240px) ${vw}vw, ${max}px`} alt="" width="720" height="400" loading="lazy" decoding="async"/></figure>
+          <div class="scenario-caption"><strong>{t(kind)}</strong><span class="scenario-arrow"><Icon name="diagonal" size={19}/></span></div>
+        </a>)}
+      </div>
     </section>
   </>}
 
   {page.type==='toolHome' && <>
-    <section class="shell tool-intro">
-      <h1>{title}</h1><p>{description}</p>
-      <div class="actions"><a class="button primary" href={href('insights/seedance-2-6')}>{fromRow(lang,'Seedance 2.6 guide and cost|Seedance 2.6 指南与成本|Guide et coût Seedance 2.6|Руководство и стоимость Seedance 2.6|Seedance 2.6 ガイドと料金|Hướng dẫn và chi phí Seedance 2.6|Seedance 2.6 指南與成本')}</a><a class="button secondary" href={href('tools/prompts')}>{t('promptLibrary')}</a></div>
+    <section class="tool-masthead">
+      <span class="tool-glyph tool-glyph-a" aria-hidden="true">×</span>
+      <span class="tool-glyph tool-glyph-b" aria-hidden="true">=</span>
+      <div class="shell tool-intro">
+        <div class="tool-intro-copy">
+          <h1>{title}</h1>
+          <p>{description}</p>
+          <div class="actions"><a class="button primary" href={href('insights/seedance-2-6')}>{fromRow(lang,'Seedance 2.6 guide and cost|Seedance 2.6 指南与成本|Guide et coût Seedance 2.6|Руководство и стоимость Seedance 2.6|Seedance 2.6 ガイドと料金|Hướng dẫn và chi phí Seedance 2.6|Seedance 2.6 指南與成本')}</a><a class="button secondary" href={href('tools/prompts')}>{t('promptLibrary')}</a></div>
+        </div>
+        {ribbon.length > 0 && <aside class="rate-ribbon" aria-label={t('recommendedQuote')}>
+          <div class="rate-ribbon-head"><span class="rate-signal" aria-hidden="true"></span><span>{t('recommendedQuote')}</span><time datetime={data.checkedAt}>{date}</time></div>
+          <div class="rate-ribbon-list">
+            {ribbon.map((model, index) => {
+              const quote = freshQuote(model);
+              const target = model.url?.startsWith('https://www.eveapis.com') ? model.url : links.pricing;
+              return <a href={trackedLink(target, site.domain, lang, page.slug, 'hero_quote', model.id)} data-eva data-placement="hero_quote" data-model={model.id}>
+                <span class="rate-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <span class="rate-body"><span class="rate-name">{model.name}</span><span class="rate-meta">{displaySize(quote.size) && <>{displaySize(quote.size).toUpperCase()} · </>}{quoteUnit(model, quote)}</span></span>
+                <span class="rate-price">{money(quote.amount, 4)}</span>
+              </a>;
+            })}
+          </div>
+        </aside>}
+      </div>
     </section>
     <section class="shell tool-workspace" id="calculators">
       <div class="tool-workbench">
-        <h2>{t('videoTool')}</h2>
+        <div class="workbench-head"><h2>{t('videoTool')}</h2><span class="workbench-status"><i aria-hidden="true"></i>{t('estimate')}</span></div>
         <Calculator site={site} lang={lang} page={{...tools[0],slug:''}} data={data} compact={true}/>
       </div>
       <nav class="tool-rail" aria-label={t('tools')}>
         <h2>{t('tools')}</h2>
-        {toolNavigation.map((item,index)=><a href={href(item.slug)} class:list={{'tool-current':index===0}}>
-          <Icon name={item.type==='promptLibrary'?'layers':item.kind==='video'?'film':item.kind==='image'?'image':'calc'} size={18}/>
+        {toolNavigation.map((item,index)=><a href={href(item.slug)} class:list={{'tool-current':index===0}} aria-current={index===0?'page':undefined}>
+          <span class="tool-rail-icon"><Icon name={item.type==='promptLibrary'?'layers':item.kind==='video'?'film':item.kind==='image'?'image':'calc'} size={18}/></span>
           <span>{t(item.key)}</span>
         </a>)}
       </nav>
@@ -123,31 +253,38 @@ const command = page.guide?.path.startsWith('/v1/')
   {page.type==='docsHome' && <>
     <section class="shell docs-cover">
       <div class="docs-cover-copy">
-        <h1>生视频与生图 API<br/>开发实战</h1>
+        <h1><span class="docs-title-line">生视频与生图 <span class="nb">API</span></span> <span class="docs-title-line">开发实战</span></h1>
         <p>{description}</p>
-        <div class="actions"><a class="button primary" href="/guides/image-to-video/">从图生视频开始</a><a class="button secondary" href="/guides/text-to-image/">阅读文生图教程</a></div>
+        <div class="docs-cover-meta">
+          <span><b>{guides.length}</b> 篇接入教程</span>
+          <span>Python · Node.js · cURL</span>
+          <span><code>POST /v1/videos</code></span>
+        </div>
+        <div class="actions"><a class="button primary" href="/guides/image-to-video/">从图生视频开始 <Icon name="right" size={16}/></a><a class="button secondary" href="/guides/text-to-image/">阅读文生图教程</a></div>
       </div>
-      <div class="terminal docs-request">
-        <div class="docs-request-heading"><strong>POST</strong><code>/v1/videos</code></div>
-        <pre><code>{JSON.stringify({...imageVideoRequest,prompt:'保持 @图片1 中的商品外观，镜头缓慢向前'},null,2).split('\n').map(line=><span class="request-line">{line}{'\n'}</span>)}</code></pre>
+      <div class="terminal docs-request" data-request-demo>
+        <div class="docs-request-heading"><strong>POST</strong><code>/v1/videos</code><span class="docs-request-badge">JSON</span></div>
+        <pre><code>{heroJsonLines.map((line, index) => <span class="request-line" style={`--line:${index}`} set:html={highlightLine(line, 'json') + '\n'}/>)}</code></pre>
         <a class="docs-request-link" href="/guides/image-to-video/">查看请求、轮询和结果处理 <Icon name="diagonal" size={17}/></a>
       </div>
     </section>
     <section class="shell section docs-articles">
-      <div class="section-head"><h2>按任务阅读</h2></div>
+      <div class="section-head"><h2>按任务阅读</h2><span class="section-note">视频模型接入 · 图像模型接入</span></div>
       <div class="docs-topic-columns">
         {['video','image'].map(kind=><section class="docs-topic-list">
-          <h3><a href={href(kind)}><Icon name={kind==='video'?'film':'image'} size={21}/>{t(kind)}接入</a></h3>
-          <ul>{guides.filter(guide=>guide.kind===kind).map(guide=><li><a href={href('guides/'+guide.slug)}>
-            <span><strong>{guide.title}</strong><small>{guide.desc}</small></span><Icon name="diagonal" size={17}/>
+          <h3><a href={href(kind)}><span class="docs-topic-icon"><Icon name={kind==='video'?'film':'image'} size={19}/></span>{t(kind)}接入<Icon name="right" size={17}/></a></h3>
+          <ul>{guides.filter(guide=>guide.kind===kind).map((guide, index)=><li><a href={href('guides/'+guide.slug)}>
+            <span class="docs-topic-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <span class="docs-topic-copy"><strong>{guide.title}</strong><small>{guide.desc}</small></span><span class="docs-topic-arrow"><Icon name="diagonal" size={17}/></span>
           </a></li>)}</ul>
         </section>)}
       </div>
     </section>
+    <RequestFlow site={site} lang={lang} page={page}/>
   </>}
 
   {page.type==='offer'&&<>
-    <section class="shell sub-hero brief"><div class="breadcrumbs"><a href={href()}>{t('home')}</a></div><h1>{title}</h1><p>{description}</p></section>
+    <section class="shell sub-hero brief"><div class="sub-hero-main"><div class="breadcrumbs"><a href={href()}>{t('home')}</a></div><h1 set:html={softBreak(title)}/><p>{description}</p></div></section>
     {['pricing/seedance','pricing/image-api','tools/api-savings','guides/low-cost-generation-api'].includes(page.slug)&&<OfficialPricing {site} {lang} {page} {data}/>}
     {page.slug==='insights/seedance-2-6'?<Seedance26 {site} {lang} {page} {data} hasSubmitTimeout={stories.some(story=>story.slug==='insights/seedance-2-6-submit-timeout')}/>:page.slug==='tools/usable-output-cost'?<Delivery {site} {lang} {page}/>:!['tools/api-savings','guides/low-cost-generation-api'].includes(page.slug)&&<Budget {site} {lang} {page} {data}/>}
   </>}
@@ -156,49 +293,63 @@ const command = page.guide?.path.startsWith('/v1/')
     <div class="shell actions price-entry"><a class="textlink" href={href('insights/seedance-2-6')}>{titleFor(offers.find(o=>o.site===site.type&&o.slug==='insights/seedance-2-6'),site,lang)} <Icon name="right"/></a></div>}
   {page.type!=='error'&&page.type!=='offer'&&page.key==='home'&&<div class="shell actions price-entry">{offers.filter(o=>o.site===site.type).map(o=><a class="textlink" href={href(o.slug)}>{titleFor(o,site,lang)} <Icon name="right"/></a>)}</div>}
   {['question','catalog','model','compare','scenario','calculator','docIndex','guide','story'].includes(page.type)&&<>
-    <section class:list={['shell sub-hero',{brief:page.type==='calculator'}]}>
-      <div class="breadcrumbs"><a href={href()}>{t('home')}</a><span>›</span><span>{title}</span></div>
-      <h1>{title}</h1>
-      {page.type==='calculator' ? <p>{page.mode==='usage'?t('usageNote'):t(page.mode==='compare'?'sameSpecs':'assumptions')}</p> : <p>{page.type==='model'?fromRow(lang,notes[page.model]):page.type==='scenario'?fromRow(lang,scenarios[page.mode][0]):description}</p>}
-      {!['calculator','story'].includes(page.type)&&<div class="actions"><EvaLink site={site} lang={lang} page={page.slug} url={primary}>{t(page.type==='guide'||page.type==='docIndex'?'docs':page.type==='model'?'showModel':'open')}</EvaLink>{site.type==='studio'&&page.kind&&<a class="button secondary" href={href('compare/'+page.kind)}>{t(page.kind==='video'?'videoCompare':'imageCompare')}</a>}</div>}
-      <div class="actions price-entry">{offers.filter(o=>o.site===site.type&&(!o.kind||!page.kind||o.kind===page.kind)).map(o=><a class="textlink" href={href(o.slug)}>{titleFor(o,site,lang)} <Icon name="right"/></a>)}</div>
+    <section class:list={['shell sub-hero',{'brief':page.type==='calculator'}]} data-page-type={page.type}>
+      <div class="sub-hero-main">
+        <div class="breadcrumbs"><a href={href()}>{t('home')}</a><span aria-hidden="true">/</span><span>{title}</span></div>
+        <h1 set:html={softBreak(title)}/>
+        {page.type==='calculator' ? <p>{page.mode==='usage'?t('usageNote'):t(page.mode==='compare'?'sameSpecs':'assumptions')}</p> : <p>{page.type==='model'?fromRow(lang,notes[page.model]):page.type==='scenario'?fromRow(lang,scenarios[page.mode][0]):description}</p>}
+        {!['calculator','story'].includes(page.type)&&<div class="actions"><EvaLink site={site} lang={lang} page={page.slug} url={primary}>{t(page.type==='guide'||page.type==='docIndex'?'docs':page.type==='model'?'showModel':'open')}</EvaLink>{site.type==='studio'&&page.kind&&<a class="button secondary" href={href('compare/'+page.kind)}>{t(page.kind==='video'?'videoCompare':'imageCompare')}</a>}</div>}
+        <div class="actions price-entry">{offers.filter(o=>o.site===site.type&&(!o.kind||!page.kind||o.kind===page.kind)).map(o=><a class="textlink" href={href(o.slug)}>{titleFor(o,site,lang)} <Icon name="right"/></a>)}</div>
+      </div>
+      {site.type==='studio' && ['catalog','compare','model'].includes(page.type) && <aside class="sub-hero-aside" aria-label={t('checked')}>
+        <span class="sub-hero-aside-label">{page.type==='model' && titleSeries ? titleSeries.label : t(page.kind || 'models')}</span>
+        <strong>{page.type==='model' && titleSeries ? titleSeries.count : catalogCount}</strong>
+        <span>{t('routes')}</span>
+        <small>{t('checked')} <time datetime={data.checkedAt}>{date}</time></small>
+      </aside>}
     </section>
     {page.type==='question'&&<Question {site} {lang} {page} {data}/>}
-    {page.type==='calculator' && <section class="shell inner-section"><Calculator site={site} lang={lang} page={page} data={data}/>{page.mode!=='usage'&&<WorkedExample site={site} lang={lang} page={page} data={data} mode={page.mode}/>}{['image','video'].includes(page.mode)&&<RequestLab {site} {page} {lang} kind={page.mode}/>}<div class="section-head related"><h2>{t('seeTools')}</h2></div><div class="tool-choices">{tools.filter(x=>x.slug!==page.slug).map(item=><a class="model-tile" href={href(item.slug)}><strong>{t(item.key)}</strong><Icon name="right"/></a>)}</div></section>}
-    {page.type==='catalog'&&<section class="shell inner-section"><div class="section-head"><h2>{t('all')}</h2><span class="date-label">{t('checked')} <time datetime={data.checkedAt}>{date}</time></span></div><ModelTable site={site} lang={lang} page={page} models={kindModels(page.kind)}/></section>}
-    {page.type==='model'&&<section class="shell inner-section">
+    {page.type==='calculator' && <section class="shell inner-section tool-page"><div class="tool-page-grid"><Calculator site={site} lang={lang} page={page} data={data}/></div>{page.mode!=='usage'&&<WorkedExample site={site} lang={lang} page={page} data={data} mode={page.mode}/>}{['image','video'].includes(page.mode)&&<RequestLab {site} {page} {lang} kind={page.mode}/>}<div class="section-head related"><h2>{t('seeTools')}</h2><span class="section-note">{t('startHere')}</span></div><div class="tool-choices">{tools.filter(x=>x.slug!==page.slug).map(item=><a class="model-tile" href={href(item.slug)}><span class="tile-icon"><Icon name={item.kind==='video'?'film':item.kind==='image'?'image':'calc'} size={18}/></span><strong>{t(item.key)}</strong><Icon name="right"/></a>)}</div></section>}
+    {page.type==='catalog'&&<section class="shell inner-section catalog-page"><div class="section-head"><h2>{t('all')}</h2><span class="date-label">{t('checked')} <time datetime={data.checkedAt}>{date}</time></span></div><ModelTable site={site} lang={lang} page={page} models={kindModels(page.kind)}/></section>}
+    {page.type==='model'&&<section class="shell inner-section model-page">
       <div class="section-head"><h2>{t('details')}</h2><span class="date-label">{t('checked')} <time datetime={data.checkedAt}>{date}</time></span></div>
       <p class="intro-copy">{t('limits')}</p>
       <ModelTable site={site} lang={lang} page={page} models={data.models.filter(model=>series[page.model].match.test(model.id))}/>
+      {site.type==='studio'&&<nav class="series-index" aria-label={t('models')}>
+        {seriesStats.map(item=><a href={href('models/'+item.slug)} aria-current={item.slug===page.model?'page':undefined} class:list={{'is-current':item.slug===page.model}}><span>{item.label}</span><small>{item.count} {t('routes')}</small></a>)}
+      </nav>}
       {page.model==='seedance'&&<>
         <div class="editorial-detail"><h2>{fromRow(lang,exampleCopy.choose)}</h2><p>{fromRow(lang,exampleCopy.budgetAdvice)}</p></div>
         <WorkedExample site={site} lang={lang} page={page} data={data} mode="compare"/>
       </>}
     </section>}
-    {page.type==='compare'&&<section class="shell inner-section">
+    {page.type==='compare'&&<section class="shell inner-section compare-page">
       <div class="reference-list">{picks.map(([slug,item])=><article><h2><a href={href('models/'+slug)}>{item.label}</a></h2><p>{fromRow(lang,notes[item.topic])}</p></article>)}</div>
       <ModelTable site={site} lang={lang} page={page} models={kindModels(page.kind)}/>
     </section>}
     {page.type==='scenario'&&<section class="shell inner-section scenario-story">
-      <div><h2>{t('takeaway')}</h2><p>{fromRow(lang,scenarios[page.mode][1])}</p><p>{t('limits')}</p><div class="actions"><a class="button secondary" href={href('compare/video')}>{t('videoCompare')}</a><a class="button secondary" href={href('compare/image')}>{t('imageCompare')}</a><a class="textlink" href={`https://t2do.cc/${lang}/tools/${page.mode==='comic'?'ai-comic':'ecommerce'}-cost/`}>{t(page.mode==='comic'?'comicTool':'commerceTool')} <Icon name="diagonal" size={15}/></a></div></div>
-      <figure><img src={page.mode==='comic'?'/media/storyboard.webp':'/media/studio.webp'} width="720" height="480" loading="lazy" alt=""/><figcaption>{t('illustration')}</figcaption></figure>
+      <div class="scenario-story-copy"><h2>{t('takeaway')}</h2><p>{fromRow(lang,scenarios[page.mode][1])}</p><p>{t('limits')}</p><div class="actions"><a class="button secondary" href={href('compare/video')}>{t('videoCompare')}</a><a class="button secondary" href={href('compare/image')}>{t('imageCompare')}</a><a class="textlink" href={`https://t2do.cc/${lang}/tools/${page.mode==='comic'?'ai-comic':'ecommerce'}-cost/`}>{t(page.mode==='comic'?'comicTool':'commerceTool')} <Icon name="diagonal" size={15}/></a></div></div>
+      <figure class="scenario-story-media" data-reveal="clip"><img src={page.mode==='comic'?'/media/storyboard.webp':'/media/studio.webp'} width="720" height="480" loading="lazy" decoding="async" alt=""/><figcaption>{t('illustration')}</figcaption></figure>
       <div class="editorial-detail"><h2>{fromRow(lang,exampleCopy.choose)}</h2><p>{fromRow(lang,scenarioDecisions[page.mode])}</p></div>
     </section>}
-    {page.type==='docIndex'&&<section class="shell inner-section guide-grid">{guides.filter(g=>g.kind===page.kind).map(guide=><a class="guide-card" href={href('guides/'+guide.slug)}><Icon name="code"/><strong>{guide.title}</strong><p>{guide.desc}</p><Icon name="right"/></a>)}</section>}
+    {page.type==='docIndex'&&<section class="shell inner-section guide-grid">{guides.filter(g=>g.kind===page.kind).map((guide, index)=><a class="guide-card" href={href('guides/'+guide.slug)}><span class="guide-card-icon"><Icon name="code" size={19}/></span><span class="guide-card-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><strong>{guide.title}</strong><p>{guide.desc}</p><span class="guide-card-go">{t('docs')} <Icon name="right" size={16}/></span></a>)}</section>}
     {page.type==='guide'&&<section class="shell inner-section docs-layout">
       <aside class="docs-sidebar"><strong>相关教程</strong>{guides.map(g=><a href={href('guides/'+g.slug)} aria-current={g.slug===page.guide.slug?'page':undefined}>{g.title}</a>)}</aside>
-      <article class="doc-body">
-        <p class="docs-meta date-label">{site.brand} · <time datetime={page.modified||page.published}>{page.modified||page.published}</time>{page.modified?' 核验':' 发布'}</p>
-        {detail&&<p>{detail.summary}</p>}
-        {['seedance-python','seedance-node','text-to-video','image-to-video'].includes(page.guide.slug)&&<p>提交前先<a class="textlink" href="https://lonemade.com/zh-cn/pricing/seedance/">核对 Seedance 不同时长的报价</a>，再按分镜数量<a class="textlink" href="https://t2do.cc/zh-cn/tools/video-cost/">计算视频预算</a>。</p>}
-        {['text-to-image','reference-image-editing','ecommerce'].includes(page.guide.slug)&&<p>先用<a class="textlink" href="https://lonemade.com/zh-cn/pricing/image-api/">千张商品图报价</a>比较基础费用，带参考图时再用<a class="textlink" href="https://t2do.cc/zh-cn/tools/image-cost/">生图计算器</a>核算输入成本。</p>}
-        {['ai-comics','billing-troubleshooting'].includes(page.guide.slug)&&<p>如果返工较多，可以按实际采用数量<a class="textlink" href="https://t2do.cc/zh-cn/tools/usable-output-cost/">比较每条成片和每张成图的成本</a>。</p>}
-        <h2>操作步骤</h2><ol>{page.guide.steps.map(step=><li>{step}</li>)}</ol>{builder?<RequestLab {site} {page} {lang} kind={page.guide.kind}/>:<div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.path}</span><button type="button" class="copy-code" data-copy-code>复制示例</button></div><pre><code>{JSON.stringify(guideSample,null,2)}</code></pre><span class="terminal-foot">参数或记录示例 · 按实际线路替换字段与值</span></div>}
+      <article class="doc-body" data-doc-body>
+        <header class="doc-intro">
+          <p class="docs-meta date-label">{site.brand} · <time datetime={page.modified||page.published}>{page.modified||page.published}</time>{page.modified?' 核验':' 发布'}</p>
+          {detail&&<p class="doc-summary">{detail.summary}</p>}
+          {['seedance-python','seedance-node','text-to-video','image-to-video'].includes(page.guide.slug)&&<p class="doc-context">提交前先<a class="textlink" href="https://lonemade.com/zh-cn/pricing/seedance/">核对 Seedance 不同时长的报价</a>，再按分镜数量<a class="textlink" href="https://t2do.cc/zh-cn/tools/video-cost/">计算视频预算</a>。</p>}
+          {['text-to-image','reference-image-editing','ecommerce'].includes(page.guide.slug)&&<p class="doc-context">先用<a class="textlink" href="https://lonemade.com/zh-cn/pricing/image-api/">千张商品图报价</a>比较基础费用，带参考图时再用<a class="textlink" href="https://t2do.cc/zh-cn/tools/image-cost/">生图计算器</a>核算输入成本。</p>}
+          {['ai-comics','billing-troubleshooting'].includes(page.guide.slug)&&<p class="doc-context">如果返工较多，可以按实际采用数量<a class="textlink" href="https://t2do.cc/zh-cn/tools/usable-output-cost/">比较每条成片和每张成图的成本</a>。</p>}
+        </header>
+        <section class="doc-steps-section"><h2>操作步骤</h2><ol class="doc-steps">{page.guide.steps.map(step=><li><span>{step}</span></li>)}</ol></section>
+        {builder?<RequestLab {site} {page} {lang} kind={page.guide.kind}/>:<div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.path}</span><button type="button" class="copy-code" data-copy-code>复制示例</button></div><pre data-code-kind="json"><code>{JSON.stringify(guideSample,null,2)}</code></pre><span class="terminal-foot">参数或记录示例 · 按实际线路替换字段与值</span></div>}
         {page.guide.code&&<>
-          <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.codeLabel}</span><button type="button" class="copy-code" data-copy-code>复制代码</button></div><pre><code>{page.guide.code}</code></pre></div>
-          <a class="textlink" href={href('guides/'+page.guide.next)}>{page.guide.nextTitle}</a>
+          <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{page.guide.codeLabel}</span><button type="button" class="copy-code" data-copy-code>复制代码</button></div><pre data-code-kind={page.guide.slug==='seedance-node'?'javascript':'shell'}><code>{page.guide.code}</code></pre></div>
+          <a class="textlink next-step-link" href={href('guides/'+page.guide.next)}>{page.guide.nextTitle} <Icon name="right" size={15}/></a>
         </>}
-        {page.guide.slug==='seedance-python'&&<section class="editorial-detail">
+        {page.guide.slug==='seedance-python'&&<section class="editorial-detail doc-callout">
           <h2>提交超时后怎么继续</h2>
           <p>有 <code>task.id</code> 时直接运行 <code>recover</code>。如果只留下 <code>submission.json</code>，先按请求时间和业务编号在 EVA 核对是否已接单。找到任务后，可用 <code>recover --task-id 真实编号</code> 继续查询。需要重发时，先核对幂等记录的有效期，保留原请求体和原 <code>Idempotency-Key</code>。</p>
           <h2>查到什么状态才下载</h2>
@@ -213,22 +364,29 @@ const command = page.guide?.path.startsWith('/v1/')
           <h2>用 cURL 发起请求</h2>
           <p>{page.guide.slug==='async-recovery'?'把原任务编号替换到网址中，使用创建任务时的密钥。':'把上方参数保存为 request.json，按官方文档填写线路支持的模型 ID 和参数。'}在终端通过环境变量 EVA_API_KEY 提供密钥。</p>
           {videoGuide&&<p>设置 REQUEST_ID 为该业务任务的唯一幂等键。发起真实生成会按线路计费。</p>}
-          <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>cURL</span><button type="button" class="copy-code" data-copy-code>复制命令</button></div><pre><code>{command}</code></pre></div>
+          <div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>cURL</span><button type="button" class="copy-code" data-copy-code>复制命令</button></div><pre data-code-kind="shell"><code>{command}</code></pre></div>
         </>}
         {detail?.sections.map(section=><section class="editorial-detail">
           <h2>{section.title}</h2>
           {section.body.map(text=><p>{text}</p>)}
-          {section.command&&<div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>查询命令</span><button type="button" class="copy-code" data-copy-code>复制查询命令</button></div><pre><code>{section.command}</code></pre></div>}
-          {section.examples?.map(([label,sample])=><div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{label}</span></div><pre><code>{JSON.stringify(sample,null,2)}</code></pre></div>)}
+          {section.command&&<div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>查询命令</span><button type="button" class="copy-code" data-copy-code>复制查询命令</button></div><pre data-code-kind="shell"><code>{section.command}</code></pre></div>}
+          {section.examples?.map(([label,sample])=><div class="terminal"><div class="terminal-head"><span></span><span></span><span></span><span>{label}</span></div><pre data-code-kind="json"><code>{JSON.stringify(sample,null,2)}</code></pre></div>)}
         </section>)}
-        {detail&&<section><h2>文档来源</h2><ul>{detail.sources.map(([label,url])=><li><a class="textlink" href={url}>{label}</a></li>)}</ul></section>}
-        {builder&&<p><a class="textlink" href={page.guide.kind==='image'?'https://t2do.cc/zh-cn/tools/image-cost/?imageModel=gpt-image-2-fast&imageSize=1024x1024&imageCount=1':'https://t2do.cc/zh-cn/tools/video-cost/?videoModel=seedance-2-5&videoSize=720p&videoCount=1&videoSeconds=5'}>按示例规格核算费用</a> · <a class="textlink" href={page.guide.kind==='image'?'/guides/ecommerce/':'/guides/seedance-node/'}>{page.guide.kind==='image'?'批量处理商品图':'用任务编号恢复查询'}</a></p>}
-        <h2>继续接入</h2><p>在 EVA API 核对当前线路、密钥分组和接口参数后，再提交真实任务。</p><div class="actions"><EvaLink site={site} lang={lang} page={page.slug} url={page.guide.target}>{t('docs')}</EvaLink><EvaLink site={site} lang={lang} page={page.slug} url={links.signup} place="registration" class="button secondary">{t('signup')}</EvaLink></div>
+        {detail&&<section class="doc-sources"><h2>文档来源</h2><ul>{detail.sources.map(([label,url])=><li><a class="textlink" href={url}>{label} <Icon name="diagonal" size={13}/></a></li>)}</ul></section>}
+        {builder&&<p class="doc-related-links"><a class="textlink" href={page.guide.kind==='image'?'https://t2do.cc/zh-cn/tools/image-cost/?imageModel=gpt-image-2-fast&imageSize=1024x1024&imageCount=1':'https://t2do.cc/zh-cn/tools/video-cost/?videoModel=seedance-2-5&videoSize=720p&videoCount=1&videoSeconds=5'}>按示例规格核算费用</a> · <a class="textlink" href={page.guide.kind==='image'?'/guides/ecommerce/':'/guides/seedance-node/'}>{page.guide.kind==='image'?'批量处理商品图':'用任务编号恢复查询'}</a></p>}
+        {(previousGuide||nextGuide)&&<nav class="guide-pager" aria-label="教程导航">
+          {previousGuide?<a class="pager-prev" href={href('guides/'+previousGuide.slug)}><small>上一篇</small><strong>{previousGuide.title}</strong></a>:<span></span>}
+          {nextGuide&&<a class="pager-next" href={href('guides/'+nextGuide.slug)}><small>下一篇</small><strong>{nextGuide.title}</strong></a>}
+        </nav>}
+        <section class="doc-cta">
+          <div><h2>继续接入</h2><p>在 EVA API 核对当前线路、密钥分组和接口参数后，再提交真实任务。</p></div>
+          <div class="actions"><EvaLink site={site} lang={lang} page={page.slug} url={page.guide.target}>{t('docs')}</EvaLink><EvaLink site={site} lang={lang} page={page.slug} url={links.signup} place="registration" class="button secondary">{t('signup')}</EvaLink></div>
+        </section>
       </article>
     </section>}
-    {page.type==='story'&&article&&<section class="shell inner-section"><article class="doc-body story-body">
+    {page.type==='story'&&article&&<section class="shell inner-section story-shell"><article class="doc-body story-body" data-doc-body>
       {page.story.curated?<div class="story-prose"><SeedanceRecovery paragraphs={article.paragraphs}/></div>:<>
-        {isResolution&&<div class="story-prose"><h2>{t('takeaway')}</h2><ul>{article.choices.map(s=><li>{s}</li>)}</ul></div>}
+        {isResolution&&<div class="story-prose story-choices"><h2>{t('takeaway')}</h2><ul>{article.choices.map(s=><li>{s}</li>)}</ul></div>}
         {site.type!=='docs'&&<StoryCosts {site} {lang} {page} model={storyModel}/>}
         <div class="story-prose">
         {article.paragraphs.map((text,i)=><>
@@ -238,17 +396,17 @@ const command = page.guide?.path.startsWith('/v1/')
         {site.type==='docs'&&<p><a class="textlink" href={href(page.kind)}>{t(page.kind)}接入教程</a></p>}
       </>}
       {isResolution&&<div class="actions"><a class="button secondary" href={href('models/seedance')}>Seedance · {t('details')}</a></div>}
-      <div class="actions">
+      <div class="actions story-actions">
         <EvaLink {site} {lang} page={page.slug} url={page.story.curated?links.videoReference:storyModel?.url||links.pricing} place="article-end" model={storyModel?.id}>{page.story.curated?'查看 EVA 视频接口文档':t('showModel')}</EvaLink>
         {site.type==='studio'&&<EvaLink {site} {lang} page={page.slug} url={page.kind==='image'?links.imageDocs:links.videoReference} place="article-docs" class="button secondary">{t('docs')}</EvaLink>}
       </div>
     </article></section>}
   </>}
-  {site.type!=='docs'&&page.type!=='error'&&<section class="shell section"><h2>{t('guides')}</h2><div class="guide-grid">
-  {questions.filter(q=>q.site===site.type&&q.slug!==page.slug).map(q=><a class="guide-card" href={href(q.slug)}><strong>{titleFor(q,site,lang)}</strong><p>{descFor(q,site,lang)}</p></a>)}
+  {site.type!=='docs'&&page.type!=='error'&&<section class="shell section guide-questions"><div class="section-head"><h2>{t('guides')}</h2><span class="section-note">{t('startHere')}</span></div><div class="guide-grid">
+  {questions.filter(q=>q.site===site.type&&q.slug!==page.slug).map(q=><a class="guide-card" href={href(q.slug)}><strong>{titleFor(q,site,lang)}</strong><p>{descFor(q,site,lang)}</p><span class="guide-card-arrow"><Icon name="right" size={18}/></span></a>)}
   </div></section>}
-  {page.key==='home'&&stories.length>0&&<section class="shell section"><h2>{t(site.type==='docs'?'allTopics':'guides')}</h2><div class="guide-grid">{stories.slice().reverse().map(s=><a class="guide-card" href={href(s.slug)}><strong>{s.translations[lang].title}</strong><p>{s.translations[lang].summary}</p></a>)}</div></section>}
-  {site.type==='studio'&&<section class="shell method"><h2>{t('method')}</h2><p>{t('methodBody')}</p><EvaLink site={site} lang={lang} page={page.slug} url={links.pricing} place="catalog" class="textlink">{t('open')}</EvaLink></section>}
+  {page.key==='home'&&stories.length>0&&<section class="shell section story-index"><div class="section-head"><h2>{t(site.type==='docs'?'allTopics':'guides')}</h2><span class="section-note">{site.type==='docs' ? stories.length + ' 篇' : stories.length + ' ' + t('routes')}</span></div><div class="guide-grid">{stories.slice().reverse().map(s=><a class="guide-card" href={href(s.slug)}><strong>{s.translations[lang].title}</strong><p>{s.translations[lang].summary}</p><span class="guide-card-arrow"><Icon name="right" size={18}/></span></a>)}</div></section>}
+  {site.type==='studio'&&<section class="shell method"><div class="method-inner"><h2>{t('method')}</h2><p>{t('methodBody')}</p><EvaLink site={site} lang={lang} page={page.slug} url={links.pricing} place="catalog" class="textlink">{t('open')}</EvaLink></div></section>}
 </Shell>
 
 <script>
@@ -261,6 +419,7 @@ for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-cod
       await navigator.clipboard.writeText(code.textContent);
       document.dispatchEvent(new CustomEvent('sundas-action',{detail:'copy-code'}));
       button.textContent=button.dataset.copied||'已复制';
+      button.classList.add('is-copied');
     } catch {
       const range=document.createRange();
       range.selectNodeContents(code);
@@ -268,7 +427,7 @@ for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-cod
       window.getSelection()?.addRange(range);
       button.textContent=button.dataset.selected||'已选中';
     }
-    setTimeout(()=>{button.textContent=label},1600);
+    setTimeout(()=>{button.textContent=label;button.classList.remove('is-copied')},1600);
   });
 }
 </script>

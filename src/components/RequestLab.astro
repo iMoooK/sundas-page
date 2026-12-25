@@ -20,13 +20,20 @@ const initial=example(kind,requestBody(kind,prompt,p.sizes[0],p.count),'python')
     <label>{t('Size|尺寸|Dimensions|Размер|サイズ|Kích thước|尺寸')}<select data-size>{p.sizes.map(size=><option>{size}</option>)}</select></label>
     {video&&<label>{t('Aspect ratio|画幅|Format|Формат|縦横比|Tỷ lệ|畫幅')}<select data-ratio><option>16:9</option><option>9:16</option><option>1:1</option></select></label>}
     <label>{video?t('Seconds|秒数|Secondes|Секунды|秒数|Giây|秒數'):t('Images|张数|Images|Изображения|枚数|Số ảnh|張數')} ({p.min}–{p.max})<input type="number" required value={p.count} min={p.min} max={p.max}/></label>
-    <label>{t('Code|代码|Code|Код|コード|Mã|程式碼')}<select data-lang><option value="python">Python 3</option><option value="node">Node.js 24</option><option value="curl">cURL · sh</option><option value="json">JSON</option></select></label>
+    <label class="lab-lang-field">{t('Code|代码|Code|Код|コード|Mã|程式碼')}<select data-lang><option value="python">Python 3</option><option value="node">Node.js 24</option><option value="curl">cURL · sh</option><option value="json">JSON</option></select></label>
   </div>
-  <p>{t('Scripts preview locally. Running with --send makes a paid request. Set server environment variables only|脚本默认离线预览。加 --send 会真实提交并计费。只在服务端设置环境变量|Aperçu local. Avec --send la requête est payante. Variables côté serveur uniquement|Локальный просмотр. Флаг --send отправит платный запрос. Переменные только на сервере|通常はローカルで確認のみ。--send で有料リクエストを送信。環境変数はサーバー側で設定|Mặc định chỉ xem trước. Dùng --send sẽ phát sinh phí. Chỉ đặt biến trên máy chủ|腳本預設離線預覽。加 --send 會送出付費請求。僅在伺服器設定環境變數')} <code>EVA_API_KEY{video?' + REQUEST_ID':''}</code></p>
-  <div class="terminal">
+  <div class="lab-tabs" role="tablist" aria-label={t('Code|代码|Code|Код|コード|Mã|程式碼')}>
+    <span class="lab-tab-indicator" data-lang-indicator aria-hidden="true"></span>
+    <button type="button" role="tab" data-lang-tab="python" aria-selected="true">Python 3</button>
+    <button type="button" role="tab" data-lang-tab="node" aria-selected="false">Node.js 24</button>
+    <button type="button" role="tab" data-lang-tab="curl" aria-selected="false">cURL · sh</button>
+    <button type="button" role="tab" data-lang-tab="json" aria-selected="false">JSON</button>
+  </div>
+  <p class="lab-note">{t('Scripts preview locally. Running with --send makes a paid request. Set server environment variables only|脚本默认离线预览。加 --send 会真实提交并计费。只在服务端设置环境变量|Aperçu local. Avec --send la requête est payante. Variables côté serveur uniquement|Локальный просмотр. Флаг --send отправит платный запрос. Переменные только на сервере|通常はローカルで確認のみ。--send で有料リクエストを送信。環境変数はサーバー側で設定|Mặc định chỉ xem trước. Dùng --send sẽ phát sinh phí. Chỉ đặt biến trên máy chủ|腳本預設離線預覽。加 --send 會送出付費請求。僅在伺服器設定環境變數')} <code>EVA_API_KEY{video?' + REQUEST_ID':''}</code></p>
+  <div class="terminal lab-terminal">
     <div class="terminal-head"><span></span><span></span><span></span><span data-file>request.py</span>
     <button type="button" class="copy-code" data-copy-code data-copied={t('Copied|已复制|Copié|Скопировано|コピー済み|Đã sao chép|已複製')} data-selected={t('Selected|已选中|Sélectionné|Выделено|選択済み|Đã chọn|已選取')}>{t('Copy|复制代码|Copier|Копировать|コピー|Sao chép|複製程式碼')}</button></div>
-    <pre><code>{initial}</code></pre>
+    <pre data-code-kind="python"><code>{initial}</code></pre>
   </div>
   <p hidden data-warning role="alert">{t('Check the prompt and quantity.|请填写提示词，并检查数量或时长。|Vérifiez la consigne et la quantité.|Проверьте промпт и количество.|入力と数値を確認してください。|Kiểm tra mô tả và số lượng.|請填寫提示詞並確認數量或時長。')}</p>
   <div class="lab-foot">
@@ -35,20 +42,6 @@ const initial=example(kind,requestBody(kind,prompt,p.sizes[0],p.count),'python')
     <EvaLink site={site} page={page.slug} lang={lang} url={video?links.videoReference:links.imageDocs} place="builder" class="textlink">{t('EVA API docs|EVA API 接口文档|Documentation EVA API|Документация EVA API|EVA API ドキュメント|Tài liệu EVA API|EVA API 文件')}</EvaLink>
   </div>
 </section>
-<style>
-.lab{scroll-margin-top:90px;margin:2rem 0;padding:clamp(16px,3vw,28px);border:1px solid #87879755;border-radius:16px;min-width:0;background:#ffffffa8;color:#202337}
-.lab h2{font-size:clamp(20px,2.5vw,29px);margin:0;letter-spacing:-.025em}
-.lab p{margin:.85rem 0;line-height:1.6;overflow-wrap:anywhere;font-size:14px}
-.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:12px;margin-top:12px}
-.lab label{display:grid;gap:6px;font-size:14px;font-weight:600}
-.lab :is(textarea,select,input){width:100%;min-width:0;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #9496a8;background:white;color:inherit;font:400 16px/1.4 system-ui}
-.lab textarea{resize:vertical}
-.lab pre{max-height:330px;overflow:auto;margin:0;padding:16px;font-size:13px}
-.lab-foot{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:16px}
-.lab-foot button{background:#24273c;color:white;font:inherit;border:0;border-radius:8px;padding:.6rem 1rem;cursor:pointer}
-.lab button:disabled{opacity:.5;cursor:default}
-.lab [data-warning]{color:#a11b28}
-</style>
 <script>
 import {requestBody,example} from '../lib/requests.mjs';
 for(const root of document.querySelectorAll<HTMLElement>('[data-lab]')){
@@ -56,16 +49,36 @@ for(const root of document.querySelectorAll<HTMLElement>('[data-lab]')){
   const value=(key:string)=>root.querySelector<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>(key)!.value;
   const save=root.querySelector<HTMLButtonElement>('[data-save]')!;
   const copy=root.querySelector<HTMLButtonElement>('[data-copy-code]')!;
-  const code=find('pre code'),file=find('[data-file]');
+  const code=find('pre code'), pre=code.closest('pre')!, file=find('[data-file]');
+  const lang=root.querySelector<HTMLSelectElement>('[data-lang]')!;
+  const tabs=[...root.querySelectorAll<HTMLButtonElement>('[data-lang-tab]')];
+  const indicator=root.querySelector<HTMLElement>('[data-lang-indicator]');
   const files:Record<string,string>={python:'request.py',node:'request.mjs',curl:'request.sh',json:'request.json'};
+  function moveIndicator(instant=false){
+    const active=tabs.find(tab=>tab.getAttribute('aria-selected')==='true');
+    if(!active||!indicator)return;
+    if(instant)indicator.style.transition='none';
+    indicator.style.width=active.offsetWidth+'px';
+    indicator.style.transform='translateX('+active.offsetLeft+'px)';
+    if(instant)requestAnimationFrame(()=>{indicator.style.transition=''});
+  }
+  function selectLang(next:string){
+    lang.value=next;
+    for(const tab of tabs)tab.setAttribute('aria-selected',String(tab.dataset.langTab===next));
+    moveIndicator();
+    refresh();
+  }
   function refresh(){
     const kind=root.dataset.lab!;
-    file.textContent=files[value('[data-lang]')];
+    const current=lang.value;
+    file.textContent=files[current];
     const estimate=root.querySelector<HTMLAnchorElement>('[data-estimate-link]')!;
     estimate.hidden=true;
     try{
       const payload=requestBody(kind,value('textarea'),value('[data-size]'),Number(value('input')),kind==='video'?value('[data-ratio]'):'16:9');
-      code.textContent=example(kind,payload,value('[data-lang]'));
+      code.textContent=example(kind,payload,current);
+      pre.dataset.codeKind=current==='node'?'javascript':current;
+      code.dispatchEvent(new CustomEvent('sundas:code',{bubbles:true}));
       const params=new URLSearchParams();
       params.set(kind+'Model',kind==='video'?'seedance-2-5':payload.model);
       params.set(kind+'Size',value('[data-size]'));
@@ -73,11 +86,22 @@ for(const root of document.querySelectorAll<HTMLElement>('[data-lab]')){
       if(kind==='video') params.set('videoSeconds',value('input'));
       estimate.href='https://t2do.cc/'+root.dataset.tools+'/tools/'+kind+'-cost/?'+params;
       estimate.hidden=false;
-    }catch{code.textContent=''}
+    }catch{code.textContent='';code.dispatchEvent(new CustomEvent('sundas:code',{bubbles:true}))}
     save.disabled=copy.disabled=!code.textContent;
     find('[data-warning]').hidden=!save.disabled;
   }
-  root.addEventListener('input',refresh);
+  root.classList.add('is-ready');
+  root.addEventListener('input',event=>{if((event.target as HTMLElement)?.matches?.('[data-lang]'))return;refresh()});
+  lang.addEventListener('change',refresh);
+  for(const tab of tabs)tab.addEventListener('click',()=>selectLang(tab.dataset.langTab||'python'));
+  root.addEventListener('keydown',event=>{
+    if(!(event.target as HTMLElement).closest('[data-lang-tab]'))return;
+    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();
+    const at=tabs.indexOf(event.target as HTMLButtonElement);
+    const next=tabs[(at+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
+    selectLang(next.dataset.langTab||'python'); next.focus();
+  });
   save.addEventListener('click',()=>{
     refresh();
     if(!code.textContent)return;
@@ -89,5 +113,7 @@ for(const root of document.querySelectorAll<HTMLElement>('[data-lab]')){
     document.dispatchEvent(new CustomEvent('sundas-action',{detail:'download-code'}));
   });
   refresh();
+  requestAnimationFrame(()=>moveIndicator(true));
+  window.addEventListener('resize',()=>moveIndicator(true),{passive:true});
 }
 </script>

@@ -40,6 +40,7 @@ output{color:var(--primary);font-size:2rem;font-weight:800;font-variant-numeric:
 </style>
 <script>
 import {delivery} from '../lib/delivery.mjs';
+import {formatInputAmount} from '../lib/currency.mjs';
 const section=document.querySelector<HTMLElement>('[data-delivery]');
 const money=new Intl.NumberFormat(section?.dataset.locale||document.documentElement.lang,{currency:section?.dataset.currency||'CNY',style:'currency',currencyDisplay:'code',minimumFractionDigits:2,maximumFractionDigits:6});
 for(const group of document.querySelectorAll<HTMLFieldSetElement>('.delivery fieldset')){

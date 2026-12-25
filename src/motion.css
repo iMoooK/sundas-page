@@ -1,0 +1,93 @@
+/* Motion layer: authored moments for each publication. All readable content
+   exists in its final state without JavaScript; animation only enhances it. */
+@keyframes heroWordRise {
+  from { transform: translateY(112%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes tickerScroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes cuePulse {
+  0%, 100% { transform: scaleX(.35); opacity: .5; }
+  50% { transform: scaleX(1); opacity: 1; }
+}
+@keyframes digitOut {
+  0% { opacity: .62; transform: translateY(0); filter: blur(0); }
+  100% { opacity: 0; transform: translateY(-42%); filter: blur(4px); }
+}
+@keyframes digitIn {
+  0% { opacity: .25; transform: translateY(26%); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes barGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes signalPulse {
+  0% { box-shadow: 0 0 0 0 rgba(200, 243, 106, .55); }
+  100% { box-shadow: 0 0 0 9px rgba(200, 243, 106, 0); }
+}
+@keyframes resultWash {
+  0% { opacity: .18; }
+  100% { opacity: 0; }
+}
+@keyframes flowNodePulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 35%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+@keyframes beamTravel {
+  0% { transform: scale(.7); opacity: .4; }
+  50% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(.7); opacity: .4; }
+}
+
+/* Studio hero ------------------------------------------------------------- */
+.studio-stage .hero-word-in {
+  animation: heroWordRise 980ms var(--ease-out) both;
+  animation-delay: calc(90ms + var(--w, 0) * 46ms);
+  will-change: transform;
+}
+.studio-stage .hero-copy p { animation: heroFadeUp 900ms 620ms var(--ease-out) both; }
+.studio-stage-aside { animation: heroFadeUp 900ms 760ms var(--ease-out) both; }
+.studio-ticker-track { animation: tickerScroll 46s linear infinite; }
+.studio-scroll-cue span { animation: cuePulse 2.4s var(--ease-in-out) infinite; }
+
+/* Tool result digits ------------------------------------------------------ */
+.calc-result [data-total].is-settling { animation: digitIn 280ms var(--ease-out) both; }
+.result-echo.is-rolling { animation: digitOut 300ms var(--ease-out) both; }
+.calc-result.is-updated .result-badge i { animation: signalPulse 620ms var(--ease-out); }
+.calc-result.is-updated { animation: none; }
+.calc-result.is-updated::before { animation: none; }
+
+/* Docs flow --------------------------------------------------------------- */
+.docs-flow.is-playing .flow-link.is-live .flow-beam { animation: beamTravel 1.3s var(--ease-in-out) infinite; }
+
+/* Phones skip the staggered hero title so the LCP text paints with the first
+   frame. The image parallax and pinned reel are already desktop-only. */
+@media (max-width: 900px) {
+  .studio-stage .hero-word-in,
+  .studio-stage .hero-copy p,
+  .studio-stage-aside { animation: none !important; }
+}
+
+/* Reveal fallback safety: GSAP sets inline initial states only after it loads.
+   If scripts are blocked, none of these selectors hide content. */
+.motion-ready [data-reveal] { will-change: transform, opacity; }
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-stage .hero-word-in,
+  .studio-stage .hero-copy p,
+  .studio-stage-aside { animation: none !important; }
+  .studio-ticker-track { animation: none !important; transform: none !important; }
+  .calc-result [data-total].is-settling,
+  .result-echo.is-rolling { animation: none !important; }
+  .result-echo { display: none; }
+  .compare-bar i { animation: none !important; }
+  .docs-flow.is-playing .flow-link.is-live .flow-beam { animation: none !important; }
+  .motion-ready [data-reveal] { will-change: auto; }
+}

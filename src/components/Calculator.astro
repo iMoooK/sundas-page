@@ -65,8 +65,14 @@ const imageSize = ['512','1K','1.5K','2K','3K','4K'];
     </form>
   </div>
   <aside class="calc-result" aria-live="polite">
-    <span class="result-label">{t('total')}</span>
-    <output data-total>—</output>
+    <div class="result-head">
+      <span class="result-label">{t('total')}</span>
+      <span class="result-badge"><i aria-hidden="true"></i>{t('estimate')}</span>
+    </div>
+    <div class="result-value">
+      <output data-total>—</output>
+      <span class="result-echo" data-total-echo aria-hidden="true"></span>
+    </div>
     {project && <div class="calc-breakdown">
       <div><span>{t('images')} <strong data-image-count></strong></span><output data-image-result>—</output></div>
       <div><span>{t('clips')} <strong data-video-count></strong></span><output data-video-result>—</output></div>
@@ -115,9 +121,34 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
   const countFormat = new Intl.NumberFormat(node.dataset.locale);
   const money = (value:number) => formatCny(value,node.dataset.locale||document.documentElement.lang,currency,6);
   const directMoney = new Intl.NumberFormat(node.dataset.locale, { style:'currency', currency, currencyDisplay:'code', maximumFractionDigits:6 });
-  const put = (selector:string, value:string) => {
-    const target=node.querySelector(selector);
-    if (target) target.textContent=value;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const setText = (target:Element|null, value:string, animate = false) => {
+    if (!target || target.textContent === value) return;
+    if (animate && target.matches('[data-total]') && !reduceMotion.matches) {
+      const echo=node.querySelector<HTMLElement>('[data-total-echo]');
+      const panel=target.closest<HTMLElement>('.calc-result');
+      if (echo) {
+        echo.textContent=target.textContent||'';
+        echo.style.fontSize=getComputedStyle(target as HTMLElement).fontSize;
+        echo.classList.remove('is-rolling'); void echo.offsetWidth; echo.classList.add('is-rolling');
+      }
+      target.classList.remove('is-settling'); void (target as HTMLElement).offsetWidth; target.classList.add('is-settling');
+      if (panel) { panel.classList.remove('is-updated'); void panel.offsetWidth; panel.classList.add('is-updated'); }
+    }
+    target.textContent=value;
+    if (target.matches('[data-total]')) fitOutput(target as HTMLElement);
+  };
+  const fitOutput = (target:HTMLElement|null) => {
+    if (!target) return;
+    target.style.fontSize='';
+    const available=target.clientWidth;
+    if (available>0 && target.scrollWidth>available+1) {
+      const size=parseFloat(getComputedStyle(target).fontSize) || 40;
+      target.style.fontSize=Math.max(18, Math.floor(size * available / target.scrollWidth * 0.97))+'px';
+    }
+  };
+  const put = (selector:string, value:string, animate = false) => {
+    setText(node.querySelector(selector), value, animate);
   };
   const saved = new URLSearchParams(location.search);
   for (const field of form.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[name]')) {
@@ -193,7 +224,7 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
       const cost=record && form.checkValidity() ? estimateSequence(record, inputs, sequence) : null;
       if (total!==null) total=cost===null?null:total+cost;
       put('[data-'+kind+'-count]',Number.isFinite(count)?countFormat.format(count):'—');
-      put('[data-'+kind+'-result]',cost===null?'—':money(cost));
+      put('[data-'+kind+'-result]',cost===null?'—':money(cost),sync);
       const link=node.querySelector<HTMLAnchorElement>(project?'[data-quote="'+kind+'"]':'a[data-eva]');
       if (link && record) { link.href=record.url; link.dataset.model=record.id; }
       const rows=node.querySelector('[data-comparison]');
@@ -201,16 +232,29 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
         const comparable = models.filter(x=>x.kind===kind)
           .map(x=>[x,form.checkValidity()&&Boolean(x.rule?.fixedDuration)===Boolean(record?.rule?.fixedDuration)?estimateFresh(x,inputs):null] as const)
           .sort((a,b)=>(a[1]??Infinity)-(b[1]??Infinity));
-        rows.replaceChildren(...comparable.map(([entry,price])=>{
+        const priced=comparable.map(([,price])=>price).filter((price):price is number=>price!==null);
+        const maxPrice=priced.length?Math.max(...priced):0;
+        const lowestIndex=comparable.findIndex(([,price])=>price!==null);
+        rows.replaceChildren(...comparable.map(([entry,price],index)=>{
           const tr=document.createElement('tr');
+          if(price!==null&&index===lowestIndex) tr.className='is-lowest';
           const id=document.createElement('th');
           id.scope='row';
           id.textContent=entry.label;
           const value=document.createElement('td');
+          value.className='compare-value';
           if(price===null){
             const check=document.createElement('a'); check.className='textlink'; check.href=entry.url;
             check.textContent=node.dataset.check||'EVA API'; value.append(check);
-          }else value.textContent=money(price);
+          }else{
+            value.textContent=money(price);
+            if(maxPrice>0){
+              const bar=document.createElement('span'); bar.className='compare-bar'; bar.setAttribute('aria-hidden','true');
+              const fill=document.createElement('i');
+              fill.style.setProperty('--share',Math.max(2,Math.round(price/maxPrice*1000)/10)+'%');
+              bar.append(fill); value.append(bar);
+            }
+          }
           const cell=document.createElement('td');
           const a=document.createElement('a');
           a.href=entry.url; a.textContent=node.dataset.check||'EVA API';
@@ -223,7 +267,7 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
     if(share) share.disabled=total===null;
     if(fallback) fallback.hidden=true;
     if(sync && total!==null && !counted){counted=true;action('calculate')}
-    put('[data-total]',total===null?'—':mode==='usage'?directMoney.format(total):money(total));
+    put('[data-total]',total===null?'—':mode==='usage'?directMoney.format(total):money(total),sync);
     put('[data-calc-status]',total===null?node.dataset.unavailable||'':'');
     if(sync) {
       const url=new URL(location.href);
@@ -241,5 +285,7 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
     recalculate(true);
   }));
   recalculate();
+  requestAnimationFrame(()=>fitOutput(node.querySelector('[data-total]')));
+  window.addEventListener('resize',()=>fitOutput(node.querySelector('[data-total]')),{passive:true});
 }
 </script>

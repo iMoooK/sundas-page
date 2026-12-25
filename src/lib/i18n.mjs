@@ -102,6 +102,8 @@ perUnit|Price and billing|价格与计费|Prix et facturation|Цена и тар
 startHere|Choose a tool|选择计算器|Choisir un calculateur|Выбрать калькулятор|ツールを選ぶ|Chọn công cụ|選擇計算器
 compareDesc|Compare supported inputs and output sizes. Use the same settings before comparing costs.|对照支持的输入和输出尺寸。比较费用前，先统一生成条件。|Comparez les entrées et tailles de sortie. Utilisez les mêmes réglages avant de comparer les coûts.|Сверьте входные данные и размеры выхода. Для сравнения цен задайте одинаковые параметры.|入力形式と出力サイズを比較。費用比較では生成条件をそろえてください。|So sánh đầu vào và kích thước đầu ra. Dùng cùng thiết lập khi so sánh chi phí.|對照支援的輸入和輸出尺寸。比較費用前，先統一生成條件。
 catalogDesc|Browse EVA API models with one recommended quote per model. Check the linked model details before integration.|浏览 EVA API 模型，每个模型提供一条推荐报价。接入前请在官网核对参数。|Consultez les modèles EVA API et un tarif recommandé par modèle. Vérifiez la documentation avant l’intégration.|Изучите модели EVA API и рекомендованную цену каждой. Перед интеграцией проверьте условия.|EVA API の各モデルを推奨料金とともに確認できます。導入前に詳細をご確認ください。|Xem các mô hình EVA API, mỗi mô hình có một báo giá đề xuất. Kiểm tra tài liệu trước khi tích hợp.|瀏覽 EVA API 模型，每個模型提供一條推薦報價。接入前請在官網核對參數。
+from|From|起|À partir de|От|から|Từ|起
+scrollExplore|Scroll to explore|滚动探索|Faites défiler pour explorer|Прокрутите, чтобы смотреть|スクロールして探索|Cuộn để khám phá|捲動探索
 `;
 const messageMap = Object.fromEntries(rows.trim().split('\n').map(line => {
   const [key, ...values] = line.split('|');

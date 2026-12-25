@@ -33,7 +33,7 @@ const sample=groups[0].rows.find(r=>r.m.id===(page.kind==='image'?'gpt-image-2-f
 <p>假设每条 5 秒，交付 40 条，最多允许 4 条各重做一次。按示例价每秒 0.46 元，首轮要 92 元，重做预留 9.20 元。总计 101.20 元，超过 100 元预算。改为最多重做 3 条，预估 98.90 元。实际单价见下表。</p>
 <h2>在提交队列前先运行一次</h2>
 <p>下载 <a class="textlink" href="https://github.com/iMoooK/sundas-page/tree/main/examples/budgets">GitHub 示例所在仓库</a>，在仓库根目录用 Node.js 22 或更高版本运行。只请求公开报价，无需密钥，不会生成图片或视频。</p>
-<pre><code>{'curl -fsS https://lonemade.cn/datasets/pricing.json -o .sundas-rates.json\nnode examples/budgets/limit.mjs .sundas-rates.json seedance-2-5 720p 5 100 40 4\nnode examples/budgets/limit.mjs .sundas-rates.json gpt-image-2-fast 1024x1024 0 100 100 10'}</code></pre>
+<pre data-code-kind="shell"><code>{'curl -fsS https://lonemade.cn/datasets/pricing.json -o .sundas-rates.json\nnode examples/budgets/limit.mjs .sundas-rates.json seedance-2-5 720p 5 100 40 4\nnode examples/budgets/limit.mjs .sundas-rates.json gpt-image-2-fast 1024x1024 0 100 100 10'}</code></pre>
 <p>模型和规格后面依次填每条秒数、预算、首轮数量、额外重做数量。图片秒数填 0。两条命令各自使用独立预算。退出码 0 表示预估通过，2 表示超额，其他错误也应停止提交。</p>
 <p>尚未确定任务数量时，可以先<a class="textlink" href="https://t2do.cc/zh-cn/tools/budget-limit/">用预算反推可生成数量</a>。</p>
 <p>只适用于无参考素材的按秒视频和按张图片。多个工作进程共享余额时，提交前还要在同一个数据库事务内扣减可用预算。遇到超时先查原任务，避免重复扣费。</p>
