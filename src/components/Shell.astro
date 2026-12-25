@@ -8,6 +8,7 @@ import instrumentRegular from '@fontsource/instrument-serif/files/instrument-ser
 import instrumentItalic from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
 import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import plexMonoLatin from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
 import '../styles.css';
 import '../design.css';
 import 'virtual:sundas-site.css';
@@ -88,6 +89,11 @@ const json = (value) => JSON.stringify(value).replaceAll('<','\\u003c');
       <link rel="preload" as="font" type="font/woff2" href={instrumentItalic} crossorigin/>
       <link rel="preload" as="font" type="font/woff2" href={dmSansLatin} crossorigin/>
       <link rel="preload" as="font" type="font/woff2" href={manropeLatin} media="(min-width: 901px)" crossorigin/>
+    </>}
+    {home && site.type!=='studio' && <>
+      <link rel="preload" as="font" type="font/woff2" href={manropeLatin} crossorigin/>
+      <link rel="preload" as="font" type="font/woff2" href={dmSansLatin} crossorigin/>
+      <link rel="preload" as="font" type="font/woff2" href={plexMonoLatin} crossorigin/>
     </>}
     <script type="application/ld+json" set:html={json(schema)}/>
     {breadcrumbs && <script type="application/ld+json" set:html={json(breadcrumbs)}/>}
