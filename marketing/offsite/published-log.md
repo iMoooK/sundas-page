@@ -4,11 +4,11 @@ Add a row each time a draft is published. Keep the exact live URL and the tracke
 
 | Date (UTC) | Channel | Account | Live URL | Tracked link | Notes |
 | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — |
+| 2026-12-25 | dev.to | aiden_0611 | https://dev.to/aiden_0611/seedance-26-vs-25-api-cost-a-worked-10-clip-budget-42i2 | — | article id `5368595`; canonical → https://lonemade.com/en/insights/seedance-2-6/ |
 
 ## Drafts awaiting confirmation
 
-- 2026-12-25 · dev.to · article id `5368595` · “Seedance 2.6 vs 2.5 API cost: a worked 10-clip budget” · created as unpublished draft (`published: false`) · review in the dev.to dashboard before publishing.
+- None.
 
 ## Suggested 30-day follow-up
 
