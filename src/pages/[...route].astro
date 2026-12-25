@@ -126,7 +126,13 @@ const motionVideos = realPromptExamples.filter(example => example.media === 'vid
   mobileSrc: example.id === 'seedance-fashion-594' ? '/media/studio/seedance-couture-1280.mp4' : null,
 }));
 const heroVideo = motionVideos.find(example => example.id === 'seedance-fashion-594') || motionVideos[0];
-const reelVideo = motionVideos.find(example => example.id === 'seedance-rural-288') || motionVideos[1] || motionVideos[0];
+// Real route cases published on the EVA model plaza, one per video series
+// that currently has a public showcase clip.
+const evaCases = {
+  seedance: { badge: 'Seedance 2.6', src: '/media/eva-cases/seedance.mp4', poster: '/media/eva-cases/seedance.jpg' },
+  wan: { badge: 'Wan 3.0', src: '/media/eva-cases/wan.mp4', poster: '/media/eva-cases/wan.jpg' },
+  minimax: { badge: 'MiniMax H3', src: '/media/eva-cases/minimax.mp4', poster: '/media/eva-cases/minimax.jpg' },
+};
 const promptHref = example => `https://t2do.cc/${encodeURIComponent(lang)}/tools/prompts/?model=seedance-2-0&scenario=${encodeURIComponent(example.scenario)}&collection=real#prompt-examples`;
 const titleSeries = page.type === 'model' ? seriesStats.find(item => item.slug === page.model) : null;
 const guideAt = page.type === 'guide' ? guides.findIndex(guide => guide.slug === page.guide?.slug) : -1;
@@ -195,21 +201,21 @@ const year = new Date().getFullYear();
                   <h3>{t(slide.kind)}</h3>
                   <span class="reel-group-count">{slide.count} {t('routes')}</span>
                 </div>
-              : <article class:list={['reel-card', { 'has-video': slide.slug === 'seedance' && Boolean(reelVideo) }]} data-kind={slide.kind} data-tone={slide.tone}>
+              : <article class:list={['reel-card', { 'has-video': Boolean(evaCases[slide.slug]) }]} data-kind={slide.kind} data-tone={slide.tone}>
                   <a class="reel-card-link" href={href('models/'+slide.slug)}>
                     <div class="reel-card-top">
                       <span class="reel-kind"><Icon name={slide.kind === 'video' ? 'film' : 'image'} size={16}/>{t(slide.kind)}</span>
                       <span class="reel-count">{String(slide.index).padStart(2,'0')}</span>
                     </div>
                     <div class="reel-card-art" aria-hidden="true">
-                      {slide.slug === 'seedance' && reelVideo && <video class="reel-video" data-hover-video muted loop playsinline preload="none" poster={reelVideo.poster} tabindex="-1"><source data-src={reelVideo.src} type="video/mp4"/></video>}
+                      {evaCases[slide.slug] && <video class="reel-video" data-hover-video muted loop playsinline preload="none" poster={evaCases[slide.slug].poster} tabindex="-1"><source data-src={evaCases[slide.slug].src} type="video/mp4"/></video>}
                       <span class="reel-aura"></span>
                       <span class="reel-arc reel-arc-a"></span>
                       <span class="reel-arc reel-arc-b"></span>
                       <span class="reel-arc reel-arc-c"></span>
                       <span class="reel-ghost">{String(slide.index).padStart(2,'0')}</span>
                       <span class="reel-wordmark">{slide.label}</span>
-                      {slide.slug === 'seedance' && reelVideo && <span class="reel-video-badge">{t('realExample')} · Seedance 2.0</span>}
+                      {evaCases[slide.slug] && <span class="reel-video-badge">{t('evaCase')} · {evaCases[slide.slug].badge}</span>}
                       <span class="reel-sheen"></span>
                     </div>
                     <div class="reel-card-body">

@@ -110,6 +110,7 @@ realExample|Real example|真实示例|Exemple réel|Реальный приме�
 playVideo|Play video|播放视频|Lire la vidéo|Воспроизвести видео|動画を再生|Phát video|播放影片
 pauseVideo|Pause video|暂停视频|Mettre en pause|Приостановить видео|動画を一時停止|Tạm dừng video|暫停影片
 watchPrompt|Read the source prompt|查看原始提示词|Voir le prompt source|Открыть исходный промпт|元のプロンプトを見る|Xem prompt gốc|查看原始提示詞
+evaCase|EVA case|EVA 案例|Cas EVA|Кейс EVA|EVA ケース|Ca EVA|EVA 案例
 `;
 const messageMap = Object.fromEntries(rows.trim().split('\n').map(line => {
   const [key, ...values] = line.split('|');
