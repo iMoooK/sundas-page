@@ -70,6 +70,7 @@ export function titleFor(page, site, lang) {
   if (page.type === 'docsHome') return '生视频与生图 API 开发实战';
   return translate(lang, page.key);
 }
+const firstSentence = text => text.split(/(?<=[.!?。！？])\s*/u)[0];
 export function descFor(page, site, lang) {
   if(page.summary)return fromRow(lang,page.summary);
   if (page.desc) return page.desc;
@@ -78,8 +79,11 @@ export function descFor(page, site, lang) {
   if (page.type==='studioHome') return translate(lang,'heroDesc');
   if (page.type==='toolHome') return translate(lang,'toolDesc');
   if (page.type==='promptLibrary') return translate(lang,'promptLibraryDesc');
-  if (page.type==='docsHome'||page.type==='docIndex') return '文生图、图生视频、参考素材、异步轮询与失败恢复。通过可复制的示例接入 EVA API。';
-  if (page.type==='calculator') return titleFor(page,site,lang)+' · '+translate(lang,page.mode==='usage'?'usageNote':'assumptions');
+  if (page.type==='docsHome') return '文生图、图生视频、参考素材、异步轮询与失败恢复。通过可复制的示例接入 EVA API。';
+  if (page.type==='docIndex') return page.kind==='video'
+    ? '视频模型接入教程：Seedance 文生视频、图生视频与首尾帧、异步任务轮询与超时恢复，以及计费排查。含可复制的 Python、Node.js 与 cURL 示例。'
+    : '图像模型接入教程：GPT Image 文生图、参考图与局部修改、电商商品图批量生成，以及报价排查。含可复制的请求示例与参数说明。';
+  if (page.type==='calculator') return titleFor(page,site,lang)+' · '+(page.mode==='usage'?translate(lang,'usageNote'):firstSentence(translate(lang,'assumptions')));
   return titleFor(page,site,lang)+' · '+translate(lang,page.type==='compare'?'compareDesc':'catalogDesc');
 }
 
@@ -96,8 +100,7 @@ export function shareImageFor(page,site) {
   const topic=page.mode || page.guide?.slug;
   if(topic==='comic'||topic==='ai-comics') return '/media/storyboard.webp';
   if(topic==='commerce'||topic==='ecommerce'||topic==='image'||page.kind==='image'||page.guide?.kind==='image') return '/media/studio.webp';
-  if(page.kind==='video'||page.guide?.kind==='video'||site.type==='studio') return '/media/canyon.webp';
-  return '/brand/'+site.domain+'/apple-touch-icon.png';
+  return '/media/canyon.webp';
 }
 
 export function targetFor(page, data) {

@@ -42,7 +42,7 @@ async function addSearchFiles(site,root) {
   await prepareDiscovery(site,root,paths);
   await feeds(site,root,paths);
   const sitemap=isLocal?'sitemap.xml':'sitemap-index.xml';
-  await writeFile(resolve(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /_events/\n\nUser-agent: OAI-SearchBot\nAllow: /\nDisallow: /_events/\n\nSitemap: '+origin+'/'+sitemap+'\n');
+  await writeFile(resolve(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /_events/\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n\nUser-agent: OAI-SearchBot\nAllow: /\nDisallow: /_events/\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n\nSitemap: '+origin+'/'+sitemap+'\n');
   if (!isLocal) {
     await writeFile(resolve(root,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/en/"><link rel="canonical" href="'+origin+'/en/"><title>'+site+'</title></head><body><a href="/en/">Continue to English</a></body></html>\n');
   }

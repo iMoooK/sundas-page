@@ -36,12 +36,13 @@ const menu = site.type === 'studio' ? [
 ] : site.type === 'tool' ? [
   ['tools/video-cost','videoTool'], ['tools/image-cost','imageTool'], ['tools/prompts','promptLibrary'], ['tools/compare','compare'], ['tools/ai-comic-cost','comic'],
 ] : [['video','video'],['image','image'],['guides/ai-comics','comic'],['guides/ecommerce','commerce']];
-const schema = home ? { '@context':'https://schema.org','@type':'WebSite',url:base + path(),name:site.brand,inLanguage:locales[lang][1] }
- : { '@context':'https://schema.org','@type':article?'Article':'WebPage',url:canonical,name:title,headline:searchTitle,description,inLanguage:locales[lang][1],publisher:{'@type':'Organization',name:site.brand},
-    ...(article?{image,mainEntityOfPage:canonical,author:{'@type':'Organization',name:site.brand,url:base+path()}}:{}),
+const siteHome = base + pathFor(site,site.defaultLang,'');
+const org = {'@type':'Organization','@id':base+'/#publisher',name:site.brand,url:siteHome,logo:base+brandAssets+'/apple-touch-icon.png',
+  parentOrganization:{'@type':'Organization',name:'EVA API',url:'https://www.eveapis.com/'}};
+const schema = home ? { '@context':'https://schema.org','@type':'WebSite','@id':base+'/#website',url:base + path(),name:site.brand,inLanguage:locales[lang][1],publisher:org }
+ : { '@context':'https://schema.org','@type':article?'Article':'WebPage',url:canonical,name:title,headline:searchTitle,description,inLanguage:locales[lang][1],publisher:org,
+    ...(article?{image,mainEntityOfPage:canonical,author:{'@type':'Organization',name:site.brand,url:siteHome}}:{}),
     ...(page.published?{datePublished:page.published}:{}), ...(page.modified?{dateModified:page.modified}:{}) };
-const org={'@type':'Organization','@id':base+'/#publisher',name:site.brand,url:base+path(),logo:base+brandAssets+'/apple-touch-icon.png'};
-schema.publisher=org;
 if(page.type==='calculator'||(page.type==='offer'&&site.type==='tool'))Object.assign(schema,{'@type':'WebApplication',applicationCategory:'FinanceApplication',operatingSystem:'Web',isAccessibleForFree:true});
 if(page.type==='question')schema.abstract=description;
 const breadcrumbs = page.slug ? {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
@@ -66,6 +67,12 @@ const json = (value) => JSON.stringify(value).replaceAll('<','\\u003c');
     <meta property="og:title" content={searchTitle}/><meta property="og:description" content={description}/>
     <meta property="og:site_name" content={site.brand}/><meta property="og:url" content={canonical}/>
     <meta property="og:image" content={image}/>
+    <meta property="og:image:alt" content={searchTitle}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" content={searchTitle}/>
+    <meta name="twitter:description" content={description}/>
+    <meta name="twitter:image" content={image}/>
+    <meta name="twitter:image:alt" content={searchTitle}/>
     {page.published&&<meta property="article:published_time" content={page.published}/>}
     {page.modified&&<meta property="article:modified_time" content={page.modified}/>}
     <link rel="icon" href={brandAssets+'/favicon.ico'} type="image/x-icon" sizes="16x16 32x32 48x48 64x64"/>

@@ -64,6 +64,28 @@ export function recordPrices(db,catalog,now=Date.now()){
 }
 
 const csvCell=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
+function pricingMarkdown(current,meta,validUntil){
+  const field=current.currency==='USD'?'usd':'cny';
+  const lines=[
+    '# AI video and image generation API pricing','',
+    `Snapshot checked: ${current.checkedAt}. Valid until: ${validUntil}.`,
+    `Currency: ${current.currency}. Source: ${meta.source}.`,
+    `Basis: ${meta.basis}`,
+    'Markdown prices are rounded to 6 decimals. Use pricing.json for exact values.','',
+    'Machine-readable copies: [pricing.json](/datasets/pricing.json), [video-pricing.csv](/datasets/video-pricing.csv), [image-pricing.csv](/datasets/image-pricing.csv).','',
+  ];
+  for(const [kind,title] of [['video','Video models'],['image','Image models']]){
+    const rows=current.rates.filter(r=>r.kind===kind);
+    if(!rows.length) continue;
+    lines.push(`## ${title}`,'','| Model | Size or tier | Unit | Price per unit | Min seconds | Max seconds | Source |','| --- | --- | --- | ---: | ---: | ---: | --- |');
+    for(const r of rows){
+      const unit=r.unit+(r.outputs>1?` (${r.outputs} outputs)`:'');
+      lines.push(`| ${r.id} | ${r.size} | ${unit} | ${Number(r[field].toFixed(6))} ${current.currency} | ${r.minSeconds??''} | ${r.maxSeconds??''} | ${r.source} |`);
+    }
+    lines.push('');
+  }
+  return lines.join('\n');
+}
 export async function datasets(root,config,currency='USD'){
   if(!['CNY','USD'].includes(currency))throw Error('Unsupported dataset currency');
   const folder=resolve(root,'datasets');
@@ -77,7 +99,9 @@ export async function datasets(root,config,currency='USD'){
     return !route || (rate.id===modelKey(rate.id) && rate.source===links.pricing+'/'+route);
   })}));
   const meta={currency,basis:'Default group, no reference inputs. Only directly calculable models. Per-request rates cover the indicated outputs. Check source for terms.',source:'https://www.eveapis.com/pricing'};
-  await writeFile(resolve(folder,'pricing.json'),JSON.stringify({...meta,...current,validUntil:new Date(Date.parse(current.checkedAt)+MAX_AGE_MS).toISOString()})+'\n');
+  const validUntil=new Date(Date.parse(current.checkedAt)+MAX_AGE_MS).toISOString();
+  await writeFile(resolve(folder,'pricing.json'),JSON.stringify({...meta,...current,validUntil})+'\n');
+  await writeFile(resolve(root,'pricing.md'),pricingMarkdown(current,meta,validUntil));
   await writeFile(resolve(folder,'history.json'),JSON.stringify({...meta,period:'Last observation per Asia/Shanghai day, up to 90 observations',days:publicHistory})+'\n');
   for(const kind of ['image','video']){
     const field=currency==='USD'?'usd':'cny';

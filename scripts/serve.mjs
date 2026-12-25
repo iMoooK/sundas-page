@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { domains, languageCodes } from './build.mjs';
 
-const types={'.csv':'text/csv; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.ico':'image/x-icon','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.mp4':'video/mp4','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff'};
+const types={'.csv':'text/csv; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.md':'text/markdown; charset=utf-8','.svg':'image/svg+xml','.ico':'image/x-icon','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.mp4':'video/mp4','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff'};
 const values = /^[a-zA-Z0-9_./-]{1,155}$/;
 const hosts = /^(?:[a-z0-9](?:[a-z0-9.-]{0,180}[a-z0-9])?)?$/i;
 
@@ -38,7 +38,7 @@ function rangeFor(header,size){
 
 export function staticFileResponse({file,size,name,method,rangeHeader,success=true}){
   const extension=extname(file).toLowerCase();
-  const noCache=extension==='.html'||name.startsWith('/datasets/');
+  const noCache=extension==='.html'||name.startsWith('/datasets/')||name==='/pricing.md';
   const rangeable=success&&extension==='.mp4';
   const range=rangeable?rangeFor(rangeHeader,size):null;
   const headers={
@@ -77,6 +77,9 @@ export async function serve({ domain, port, host='127.0.0.1', root, events, live
   const server=createServer(async (req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+    res.setHeader('Strict-Transport-Security','max-age=31536000');
+    res.setHeader('X-Frame-Options','SAMEORIGIN');
+    res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
     try{
       const url=new URL(req.url,'http://localhost');
       if(url.pathname==='/healthz'&&req.method==='GET') {

@@ -103,7 +103,11 @@ test('HTTP serves canonical routes, real 404, and click collection',async()=>{
   try{
     const url='http://127.0.0.1:'+server.address().port;
     assert.equal((await fetch(url,{redirect:'manual'})).headers.get('location'),'/en/');
-    assert.equal(await (await fetch(url+'/en/')).text(),'English');
+    const home=await fetch(url+'/en/');
+    assert.equal(home.headers.get('strict-transport-security'),'max-age=31536000');
+    assert.equal(home.headers.get('x-frame-options'),'SAMEORIGIN');
+    assert.equal(home.headers.get('permissions-policy'),'camera=(), microphone=(), geolocation=()');
+    assert.equal(await home.text(),'English');
     assert.equal((await fetch(url+'/does-not-exist/')).status,404);
     assert.equal((await fetch(url+'/healthz')).status,200);
     assert.equal((await fetch(url+'/datasets/pricing.json')).headers.get('cache-control'),'no-cache');

@@ -21,8 +21,13 @@ export async function feeds(site,root,paths){
    const date=html.match(/property="article:published_time" content="([^"]+)"/)?.[1];
    groups.get(lang).push({url:base+path,title,desc,date,facts:[...new Set(facts)].filter(x=>x!==desc)});
  }
- const brief=['# '+site,'','- [Sitemap]('+base+'/sitemap.xml)','- [Full index]('+base+'/llms-full.txt)'];
- const full=['# '+site,'','Source: '+base+' · EVA API prices are dated estimates in '+currency+'. Check current terms before use.'];
+ const intro={
+  'lonemade.com':'Compare AI video and image generation APIs by input, resolution, pricing, and workflow, with verified EVA API quotes.',
+  't2do.cc':'Free cost calculators and public pricing datasets for AI video and image generation APIs, using verified EVA API quotes.',
+  'lonemade.cn':'简体中文 AI 生视频与生图 API 接入教程与实战指南，示例基于 EVA API 公开目录与报价。'
+ }[site];
+ const brief=['# '+site,'',...(intro?['> '+intro,'']:[]),'- [Sitemap]('+base+'/sitemap.xml)','- [Full index]('+base+'/llms-full.txt)','- [Pricing snapshot]('+base+'/pricing.md)'];
+ const full=['# '+site,'',...(intro?['> '+intro,'']:[]),'Source: '+base+' · EVA API prices are dated estimates in '+currency+'. Check current terms before use.'];
  if(!cn) for(const list of [brief,full]){
    list.push('- [Default rates, no reference inputs](https://t2do.cc/datasets/pricing.json)',
      '- [Daily rates in '+currency+'](https://t2do.cc/datasets/history.json)');
