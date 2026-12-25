@@ -18,6 +18,20 @@ function prepare(video: HTMLVideoElement) {
   video.preload = 'auto';
   video.load();
   video.dataset.videoReady = '1';
+  // Optional loop window: the couture hero skips its soft-focus close-up and
+  // loops the sharper scenic / ink-vortex section instead.
+  const loopStart = Number(video.dataset.loopStart || 0);
+  const loopEnd = Number(video.dataset.loopEnd || 0);
+  if (loopEnd > loopStart && video.dataset.loopBound !== '1') {
+    video.dataset.loopBound = '1';
+    let primed = false;
+    video.addEventListener('loadedmetadata', () => {
+      if (!primed) { primed = true; video.currentTime = loopStart; }
+    }, { once: true });
+    video.addEventListener('timeupdate', () => {
+      if (primed && video.currentTime >= loopEnd) video.currentTime = loopStart;
+    });
+  }
   return true;
 }
 
