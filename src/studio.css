@@ -484,3 +484,127 @@
   [data-site="studio"] .site-footer .brand-logo { height: 26px; }
   [data-site="studio"] .reference-list { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ==========================================================================
+   Real video layers · licensed Seedance 2.0 community examples
+   The hero clip is desktop-only and lazily fetched after idle; showcase clips
+   autoplay only in view with a pause control; the Seedance reel card previews
+   on hover/focus. Every moving layer has a static, honest fallback.
+   ========================================================================== */
+[data-site="studio"] .hero-media { position: absolute; inset: 0; z-index: 0; transform: scale(1.07); will-change: transform; }
+[data-site="studio"] .hero-art img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 45%;
+  transform: none; will-change: auto;
+}
+[data-site="studio"] .hero-video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%;
+  transform: scale(1.26); transform-origin: 0% 50%; opacity: 0; pointer-events: none;
+  transition: opacity 1.1s var(--ease-out);
+}
+[data-site="studio"] .studio-stage.video-live .hero-video { opacity: 1; }
+[data-site="studio"] .studio-stage.video-live .hero-art::after {
+  background:
+    linear-gradient(90deg, rgba(4, 17, 15, .94) 0%, rgba(4, 17, 15, .74) 34%, rgba(4, 17, 15, .16) 66%, rgba(4, 17, 15, .46) 100%),
+    linear-gradient(0deg, rgba(4, 17, 15, .9) 0%, rgba(4, 17, 15, .14) 44%, rgba(4, 17, 15, .56) 100%);
+}
+.hero-credit-video { display: none; }
+.studio-stage.video-live .hero-credit-art { display: none; }
+.studio-stage.video-live .hero-credit-video { display: inline; }
+.hero-credit-video a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(219, 231, 224, .36); }
+.hero-credit-video a:hover { color: #fff; text-decoration-color: #fff; }
+
+.hero-video-toggle {
+  position: absolute; right: var(--gutter); bottom: 46px; z-index: 5;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 7px 12px;
+  border: 1px solid rgba(245, 247, 240, .28); border-radius: 999px;
+  background: rgba(8, 27, 23, .74); color: #f2f6ef; font: 500 .66rem/1 var(--mono); letter-spacing: .05em; cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .16s var(--ease-out);
+}
+.hero-video-toggle:hover { background: #f4f6ef; color: #0d2a22; border-color: #f4f6ef; }
+.hero-video-toggle:active { transform: scale(.96); }
+.hero-video-toggle:focus-visible { outline-color: #fff; }
+.video-toggle-icon {
+  display: inline-block; flex: none; width: 0; height: 0; border-style: solid;
+  border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor;
+}
+[aria-pressed="true"] > .video-toggle-icon {
+  width: 9px; height: 10px; border: 0;
+  background: linear-gradient(90deg, currentColor 0 35%, transparent 35% 65%, currentColor 65% 100%);
+}
+
+/* Reel card hover preview ------------------------------------------------- */
+.reel-card.has-video .reel-card-link::after {
+  background: linear-gradient(180deg, rgba(6, 14, 12, .36) 0%, rgba(6, 14, 12, .2) 34%, rgba(6, 14, 12, .9) 100%);
+}
+.reel-video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
+  transform: scale(1.07); transition: opacity .7s var(--ease-out), transform 1.4s var(--ease-out);
+}
+.reel-card-link.is-video-live .reel-video { opacity: .78; transform: scale(1.01); }
+.reel-video-badge {
+  position: absolute; left: 20px; top: 56px; z-index: 2; display: inline-flex; align-items: center; min-height: 24px; padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; background: rgba(6, 20, 17, .64); color: #fff;
+  font: 500 .61rem/1 var(--mono); letter-spacing: .04em; opacity: 0; transform: translateY(-4px);
+  transition: opacity .4s ease, transform .4s var(--ease-out);
+}
+.reel-card-link.is-video-live .reel-video-badge { opacity: 1; transform: none; }
+
+/* Real outputs, in motion ------------------------------------------------- */
+[data-site="studio"] .studio-motion .section-head h2 { font-size: clamp(1.9rem, 3.6vw, 3.1rem); font-weight: 650; letter-spacing: -.05em; }
+[data-site="studio"] .studio-motion .section-head h2:lang(en), [data-site="studio"] .studio-motion .section-head h2:lang(fr) {
+  font-family: var(--display); font-weight: 400; font-size: clamp(2.5rem, 4.6vw, 4.2rem); letter-spacing: -.02em; line-height: .98;
+}
+[data-site="studio"] .studio-motion .section-head p { max-width: 64ch; margin-top: 10px; font-size: .94rem; line-height: 1.66; }
+.motion-grid { display: grid; grid-template-columns: minmax(0, 1.26fr) minmax(0, .74fr); gap: clamp(18px, 3vw, 38px); align-items: start; }
+.motion-card { min-width: 0; }
+.motion-card:nth-child(2) { margin-top: clamp(22px, 5vw, 64px); }
+.motion-media {
+  position: relative; margin: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #081c18;
+  box-shadow: 0 26px 54px -36px rgba(6, 24, 20, .7);
+}
+.motion-media video { display: block; width: 100%; height: 100%; object-fit: cover; background: #081c18; transition: transform 1s var(--ease-out); }
+.motion-card:hover .motion-media video { transform: scale(1.025); }
+.motion-media::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 18, 15, .38) 0%, transparent 30%, transparent 64%, rgba(5, 18, 15, .6) 100%);
+}
+.motion-badge {
+  position: absolute; left: 14px; top: 14px; z-index: 2; display: inline-flex; align-items: center; min-height: 26px; padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; background: rgba(6, 20, 17, .62); color: #f6faf6;
+  font: 500 .63rem/1 var(--mono); letter-spacing: .05em; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.motion-toggle {
+  position: absolute; left: 14px; bottom: 14px; z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; background: rgba(6, 20, 17, .72); color: #fff;
+  font: 500 .68rem/1 var(--mono); letter-spacing: .04em; cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .16s var(--ease-out);
+}
+.motion-toggle:hover { background: #f4f6ef; color: #0d2a22; border-color: #f4f6ef; }
+.motion-toggle:active { transform: scale(.96); }
+.motion-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.motion-caption { display: grid; gap: 9px; padding: 15px 2px 0; }
+.motion-copy h3 { color: var(--ink); font-family: var(--head); font-size: clamp(1.15rem, 1.8vw, 1.5rem); font-weight: 640; line-height: 1.18; letter-spacing: -.035em; }
+.motion-copy h3:lang(en), .motion-copy h3:lang(fr) {
+  font-family: var(--display); font-weight: 400; font-size: clamp(1.5rem, 2.4vw, 2.15rem); letter-spacing: -.02em; line-height: 1.08;
+}
+.motion-copy p { margin-top: 5px; color: var(--muted); font: 400 .69rem/1.55 var(--mono); }
+.motion-credit {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 14px; padding-top: 10px; border-top: 1px solid var(--line);
+  color: var(--muted); font: 400 .67rem/1.6 var(--mono);
+}
+.motion-credit a:not(.textlink) { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(76, 98, 91, .36); }
+.motion-credit a:not(.textlink):hover { color: var(--primary); }
+.motion-credit .textlink { margin-left: auto; font: 600 .72rem/1.5 var(--font); }
+
+@media (max-width: 900px) {
+  [data-site="studio"] .hero-video-toggle { display: none; }
+  .motion-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .motion-card:nth-child(2) { margin-top: 0; }
+}
+@media (max-width: 600px) {
+  .motion-credit .textlink { margin-left: 0; flex-basis: 100%; }
+  .motion-toggle { min-height: 36px; }
+  .reel-video-badge { left: 16px; top: 52px; font-size: .58rem; }
+}

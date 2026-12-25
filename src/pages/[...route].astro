@@ -29,6 +29,8 @@ import { notes, scenarios } from '../../content/editorial.mjs';
 import { guides } from '../../content/guides.mjs';
 import { guideDetails, imageVideoRequest } from '../../content/workflows.mjs';
 import { exampleCopy, scenarioDecisions } from '../../content/search-content.mjs';
+import { promptCopy } from '../../content/prompt-library-copy.mjs';
+import { realPromptExamples } from '../../content/prompt-examples.mjs';
 
 export function getStaticPaths() {
   const site=currentSite();
@@ -118,6 +120,13 @@ const docsEndpoints = [
 ];
 const heroJsonLines = JSON.stringify(heroRequest, null, 2).split('\n');
 const heroWords = splitWords(title, lang);
+const motionVideos = realPromptExamples.filter(example => example.media === 'video').map(example => ({
+  ...example,
+  caption: promptCopy[lang].gallery[example.captionKey],
+}));
+const heroVideo = motionVideos.find(example => example.id === 'seedance-fashion-594') || motionVideos[0];
+const reelVideo = motionVideos.find(example => example.id === 'seedance-rural-288') || motionVideos[1] || motionVideos[0];
+const promptHref = example => `https://t2do.cc/${encodeURIComponent(lang)}/tools/prompts/?model=seedance-2-0&scenario=${encodeURIComponent(example.scenario)}&collection=real#prompt-examples`;
 const titleSeries = page.type === 'model' ? seriesStats.find(item => item.slug === page.model) : null;
 const guideAt = page.type === 'guide' ? guides.findIndex(guide => guide.slug === page.guide?.slug) : -1;
 const previousGuide = guideAt > 0 ? guides[guideAt - 1] : null;
@@ -130,8 +139,14 @@ const year = new Date().getFullYear();
   {page.type==='studioHome' && <>
     <section class="studio-stage" data-studio-stage>
       <figure class="hero-art" data-hero-media>
-        <img src="/media/canyon.webp" srcset="/media/canyon-480.webp 480w, /media/canyon-768.webp 768w, /media/canyon.webp 1320w" sizes="100vw" alt="" width="1320" height="880" fetchpriority="high"/>
-        <figcaption>{t('illustration')}</figcaption>
+        <div class="hero-media">
+          <img src="/media/canyon.webp" srcset="/media/canyon-480.webp 480w, /media/canyon-768.webp 768w, /media/canyon.webp 1320w" sizes="100vw" alt="" width="1320" height="880" fetchpriority="high"/>
+          {heroVideo && <video class="hero-video" data-hero-video muted loop playsinline preload="none" poster={heroVideo.poster} aria-hidden="true" tabindex="-1"><source data-src={heroVideo.src} type="video/mp4"/></video>}
+        </div>
+        <figcaption>
+          <span class="hero-credit-art">{t('illustration')}</span>
+          {heroVideo && <span class="hero-credit-video"><a href={heroVideo.source.original.url} target="_blank" rel="noopener">{t('realExample')} · Seedance 2.0 · {heroVideo.source.author.label}</a> · <a href={heroVideo.source.license.url} target="_blank" rel="noopener">{heroVideo.source.license.label}</a></span>}
+        </figcaption>
       </figure>
       <div class="studio-atmosphere" aria-hidden="true"></div>
       <div class="studio-frame-marks" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
@@ -156,6 +171,7 @@ const year = new Date().getFullYear();
         </div>
       </div>
       <div class="studio-scroll-cue" aria-hidden="true"><span></span>{t('scrollExplore')}</div>
+      {heroVideo && <button type="button" class="hero-video-toggle" data-video-toggle data-hero-toggle data-play-label={t('playVideo')} data-pause-label={t('pauseVideo')} aria-pressed="true" hidden><span class="video-toggle-icon" aria-hidden="true"></span><span data-video-toggle-label>{t('pauseVideo')}</span></button>}
     </section>
 
     <div class="studio-ticker" aria-hidden="true">
@@ -178,18 +194,20 @@ const year = new Date().getFullYear();
                   <h3>{t(slide.kind)}</h3>
                   <span class="reel-group-count">{slide.count} {t('routes')}</span>
                 </div>
-              : <article class="reel-card" data-kind={slide.kind} data-tone={slide.tone}>
+              : <article class:list={['reel-card', { 'has-video': slide.slug === 'seedance' && Boolean(reelVideo) }]} data-kind={slide.kind} data-tone={slide.tone}>
                   <a class="reel-card-link" href={href('models/'+slide.slug)}>
                     <div class="reel-card-top">
                       <span class="reel-kind"><Icon name={slide.kind === 'video' ? 'film' : 'image'} size={16}/>{t(slide.kind)}</span>
                       <span class="reel-count">{String(slide.index).padStart(2,'0')}</span>
                     </div>
                     <div class="reel-card-art" aria-hidden="true">
+                      {slide.slug === 'seedance' && reelVideo && <video class="reel-video" data-hover-video muted loop playsinline preload="none" poster={reelVideo.poster} tabindex="-1"><source data-src={reelVideo.src} type="video/mp4"/></video>}
                       <span class="reel-arc reel-arc-a"></span>
                       <span class="reel-arc reel-arc-b"></span>
                       <span class="reel-arc reel-arc-c"></span>
                       <span class="reel-ghost">{String(slide.index).padStart(2,'0')}</span>
                       <span class="reel-wordmark">{slide.label}</span>
+                      {slide.slug === 'seedance' && reelVideo && <span class="reel-video-badge">{t('realExample')} · Seedance 2.0</span>}
                     </div>
                     <div class="reel-card-body">
                       <h3>{slide.label}</h3>
@@ -206,6 +224,37 @@ const year = new Date().getFullYear();
         </div>
       </div>
     </section>
+
+    {motionVideos.length > 0 && <section class="shell section studio-motion" data-motion-gallery>
+      <div class="section-head">
+        <div><h2>{t('motionTitle')}</h2><p>{t('motionNote')}</p></div>
+        <span class="section-note">Seedance 2.0 · CC BY 4.0</span>
+      </div>
+      <div class="motion-grid">
+        {motionVideos.map((video, index) => <article class:list={['motion-card', { 'motion-card-primary': index === 0 }]}>
+          <figure class="motion-media">
+            <video data-lazy-video muted loop playsinline preload="none" poster={video.poster} aria-label={video.caption}>
+              <source data-src={video.src} type="video/mp4"/>
+              {promptCopy[lang].videoFallback}
+            </video>
+            <span class="motion-badge">{t('realExample')} · Seedance 2.0</span>
+            <button type="button" class="motion-toggle" data-video-toggle data-play-label={t('playVideo')} data-pause-label={t('pauseVideo')} aria-pressed="false"><span class="video-toggle-icon" aria-hidden="true"></span><span data-video-toggle-label>{t('playVideo')}</span></button>
+          </figure>
+          <div class="motion-caption">
+            <div class="motion-copy">
+              <h3>{video.caption}</h3>
+              <p>Seedance 2.0 · {t('realExample')} · {video.source.license.label}</p>
+            </div>
+            <div class="motion-credit">
+              <span>{promptCopy[lang].author}: <a href={video.source.author.url} target="_blank" rel="noopener">{video.source.author.label}</a></span>
+              <span><a href={video.source.original.url} target="_blank" rel="noopener">{promptCopy[lang].originalPost}</a></span>
+              <span><a href={video.source.license.url} target="_blank" rel="noopener">{video.source.license.label}</a></span>
+              <a class="textlink" href={promptHref(video)}>{t('watchPrompt')} <Icon name="diagonal" size={14}/></a>
+            </div>
+          </div>
+        </article>)}
+      </div>
+    </section>}
 
     <section class="shell section studio-workflows">
       <div class="section-head">

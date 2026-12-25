@@ -104,6 +104,12 @@ compareDesc|Compare supported inputs and output sizes. Use the same settings bef
 catalogDesc|Browse EVA API models with one recommended quote per model. Check the linked model details before integration.|浏览 EVA API 模型，每个模型提供一条推荐报价。接入前请在官网核对参数。|Consultez les modèles EVA API et un tarif recommandé par modèle. Vérifiez la documentation avant l’intégration.|Изучите модели EVA API и рекомендованную цену каждой. Перед интеграцией проверьте условия.|EVA API の各モデルを推奨料金とともに確認できます。導入前に詳細をご確認ください。|Xem các mô hình EVA API, mỗi mô hình có một báo giá đề xuất. Kiểm tra tài liệu trước khi tích hợp.|瀏覽 EVA API 模型，每個模型提供一條推薦報價。接入前請在官網核對參數。
 from|From|起|À partir de|От|から|Từ|起
 scrollExplore|Scroll to explore|滚动探索|Faites défiler pour explorer|Прокрутите, чтобы смотреть|スクロールして探索|Cuộn để khám phá|捲動探索
+motionTitle|Real outputs, in motion|真实生成，动态呈现|Résultats réels en mouvement|Реальные результаты в движении|実出力を、動きで|Kết quả thật, trong chuyển động|真實生成，動態呈現
+motionNote|Licensed Seedance 2.0 community examples, shown as generated. Silent loops play when in view.|来自社区提示词库的 Seedance 2.0 授权示例，按原始生成结果展示。静音循环会在进入视口时播放。|Exemples Seedance 2.0 sous licence issus de la communauté, affichés tels quels. Les boucles silencieuses démarrent à l’affichage.|Лицензированные примеры Seedance 2.0 из сообщества, показаны как сгенерированы. Беззвучные циклы запускаются при появлении на экране.|コミュニティの Seedance 2.0 実例（ライセンス済み）を生成時のまま表示します。画面内に入ると無音ループが再生されます。|Ví dụ Seedance 2.0 có giấy phép từ cộng đồng, hiển thị nguyên bản. Vòng lặp im lặng phát khi xuất hiện trên màn hình.|來自社群提示詞庫的 Seedance 2.0 授權範例，依原始生成結果呈現。靜音循環會於進入視窗時播放。
+realExample|Real example|真实示例|Exemple réel|Реальный пример|実例|Ví dụ thực tế|真實範例
+playVideo|Play video|播放视频|Lire la vidéo|Воспроизвести видео|動画を再生|Phát video|播放影片
+pauseVideo|Pause video|暂停视频|Mettre en pause|Приостановить видео|動画を一時停止|Tạm dừng video|暫停影片
+watchPrompt|Read the source prompt|查看原始提示词|Voir le prompt source|Открыть исходный промпт|元のプロンプトを見る|Xem prompt gốc|查看原始提示詞
 `;
 const messageMap = Object.fromEntries(rows.trim().split('\n').map(line => {
   const [key, ...values] = line.split('|');

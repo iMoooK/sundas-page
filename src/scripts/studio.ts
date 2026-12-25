@@ -15,7 +15,7 @@ export function initStudio() {
   const stage = document.querySelector<HTMLElement>('[data-studio-stage]');
   if (stage) {
     mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
-      const image = stage.querySelector<HTMLElement>('.hero-art img');
+      const image = stage.querySelector<HTMLElement>('.hero-art .hero-media');
       const content = stage.querySelector<HTMLElement>('.studio-stage-content');
       if (!image) return;
       const cleanups: Array<() => void> = [];
