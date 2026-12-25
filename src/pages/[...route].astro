@@ -123,6 +123,7 @@ const heroWords = splitWords(title, lang);
 const motionVideos = realPromptExamples.filter(example => example.media === 'video').map(example => ({
   ...example,
   caption: promptCopy[lang].gallery[example.captionKey],
+  mobileSrc: example.id === 'seedance-fashion-594' ? '/media/studio/seedance-couture-1280.mp4' : null,
 }));
 const heroVideo = motionVideos.find(example => example.id === 'seedance-fashion-594') || motionVideos[0];
 const reelVideo = motionVideos.find(example => example.id === 'seedance-rural-288') || motionVideos[1] || motionVideos[0];
@@ -234,7 +235,10 @@ const year = new Date().getFullYear();
         {motionVideos.map((video, index) => <article class:list={['motion-card', { 'motion-card-primary': index === 0 }]}>
           <figure class="motion-media">
             <video data-lazy-video muted loop playsinline preload="none" poster={video.poster} aria-label={video.caption}>
-              <source data-src={video.src} type="video/mp4"/>
+              {video.mobileSrc ? <>
+                <source data-src={video.src} media="(min-width: 901px)" type="video/mp4"/>
+                <source data-src={video.mobileSrc} media="(max-width: 900px)" type="video/mp4"/>
+              </> : <source data-src={video.src} type="video/mp4"/>}
               {promptCopy[lang].videoFallback}
             </video>
             <span class="motion-badge">{t('realExample')} · Seedance 2.0</span>

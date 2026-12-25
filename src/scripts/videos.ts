@@ -7,7 +7,9 @@ const finePointer = window.matchMedia('(pointer: fine)').matches;
 
 function prepare(video: HTMLVideoElement) {
   if (video.dataset.videoReady === '1') return true;
-  const source = video.querySelector<HTMLSourceElement>('source[data-src]');
+  // Gallery clips may offer a 1600px desktop encode and a lighter mobile one.
+  const sources = [...video.querySelectorAll<HTMLSourceElement>('source[data-src]')];
+  const source = sources.find(item => !item.media || window.matchMedia(item.media).matches) || sources[0];
   const src = source?.dataset.src;
   if (!source || !src) return false;
   source.src = src;
