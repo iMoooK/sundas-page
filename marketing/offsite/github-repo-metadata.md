@@ -2,7 +2,7 @@
 
 Current public metadata (read 2026-12-25):
 
-- **Description:** AI video & image generation API pricing calculators, model comparisons and integration guides for Seedance, Veo, GPT Image and Nano Banana. Powered by EVA API. AI 生视频与生图 API 模型选型、成本计算及接入教程。
+- **Description (updated 2026-12-25 via API):** AI video & image generation API pricing calculators, model comparisons and integration guides for Seedance, Veo, GPT Image, Seedream and Nano Banana. Public pricing data: t2do.cc/datasets/pricing.json. Powered by EVA API. AI 生视频与生图 API 模型选型、成本计算及接入教程。
 - **Homepage:** https://www.eveapis.com/
 - **Topics:** ai-api, ai-image-generator, ai-tools, ai-video, api-pricing, cost-calculator, eva-api, generative-ai, gpt-image, image-api, image-generation, image-to-video, nano-banana, seedance, seedream, text-to-image, text-to-video, veo, video-api, video-generation
 
