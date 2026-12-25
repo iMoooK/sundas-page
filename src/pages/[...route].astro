@@ -87,8 +87,10 @@ const seriesStats = Object.entries(series).map(([slug, info]) => {
     .sort((a, b) => a.quote.amount - b.quote.amount);
   return { slug, ...info, count: models.length, quoted: priced.length, cheapest: priced[0] || null };
 });
-const reelItems = picks.map(([slug, item], index) => ({
-  slug, ...item, tone: index % 8, stats: seriesStats.find(entry => entry.slug === slug) || { count: 0, quoted: 0, cheapest: null },
+// Veo 3.1 has no public EVA showcase case, so it is omitted from the homepage
+// reel while its model, catalog and comparison pages remain published.
+const reelItems = picks.filter(([slug]) => slug !== 'veo').map(([slug, item]) => ({
+  slug, ...item, tone: picks.findIndex(([entry]) => entry === slug) % 8, stats: seriesStats.find(entry => entry.slug === slug) || { count: 0, quoted: 0, cheapest: null },
 }));
 const reelSlides = [];
 for (const item of reelItems) {
