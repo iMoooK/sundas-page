@@ -89,10 +89,12 @@ function setupHeroVideo() {
     if (inView) start(); else video.pause();
   }, { threshold: 0.12 }).observe(stage);
   document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); else start(); });
-  // Keep the initial paint light: let LCP/text settle before fetching ~1 MB.
-  const idle = () => start();
-  if ('requestIdleCallback' in window) (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback(idle, { timeout: 1800 });
-  else window.setTimeout(idle, 900);
+  // The element already shows its real video poster from first paint. Fetch
+  // and play immediately so the poster hands off to live video seamlessly.
+  const fail = () => stage.classList.add('video-failed');
+  video.addEventListener('error', fail);
+  for (const source of video.querySelectorAll('source')) source.addEventListener('error', fail);
+  start();
   // Keep the button state accurate if narration or OS pauses playback.
   video.addEventListener('pause', () => { if (!userPaused) paint(); });
 }

@@ -142,7 +142,7 @@ const year = new Date().getFullYear();
       <figure class="hero-art" data-hero-media>
         <div class="hero-media">
           <img src="/media/canyon.webp" srcset="/media/canyon-480.webp 480w, /media/canyon-768.webp 768w, /media/canyon.webp 1320w" sizes="100vw" alt="" width="1320" height="880" fetchpriority="high"/>
-          {heroVideo && <video class="hero-video" data-hero-video data-loop-start="5.6" data-loop-end="14.95" muted loop playsinline preload="none" poster={heroVideo.poster} aria-hidden="true" tabindex="-1"><source data-src={heroVideo.src} type="video/mp4"/></video>}
+          {heroVideo && <video class="hero-video" data-hero-video data-loop-start="8" data-loop-end="14.95" muted loop playsinline preload="none" poster={heroVideo.poster} aria-hidden="true" tabindex="-1"><source data-src={heroVideo.src} type="video/mp4"/></video>}
         </div>
         <figcaption>
           <span class="hero-credit-art">{t('illustration')}</span>
@@ -234,7 +234,7 @@ const year = new Date().getFullYear();
       <div class="motion-grid">
         {motionVideos.map((video, index) => <article class:list={['motion-card', { 'motion-card-primary': index === 0 }]}>
           <figure class="motion-media">
-            <video data-lazy-video muted loop playsinline preload="none" poster={video.poster} aria-label={video.caption}>
+            <video data-lazy-video muted loop playsinline preload="none" poster={video.poster} aria-label={video.caption} data-loop-start={video.id === 'seedance-fashion-594' ? '8' : undefined} data-loop-end={video.id === 'seedance-fashion-594' ? '14.95' : undefined}>
               {video.mobileSrc ? <>
                 <source data-src={video.src} media="(min-width: 901px)" type="video/mp4"/>
                 <source data-src={video.mobileSrc} media="(max-width: 900px)" type="video/mp4"/>
