@@ -65,6 +65,8 @@ const imageSize = ['512','1K','1.5K','2K','3K','4K'];
     </form>
   </div>
   <aside class="calc-result" aria-live="polite">
+    <span class="result-aura" aria-hidden="true"></span>
+    <span class="result-beam" aria-hidden="true"></span>
     <div class="result-head">
       <span class="result-label">{t('total')}</span>
       <span class="result-badge"><i aria-hidden="true"></i>{t('estimate')}</span>
@@ -132,10 +134,19 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-calculator]')) 
         echo.style.fontSize=getComputedStyle(target as HTMLElement).fontSize;
         echo.classList.remove('is-rolling'); void echo.offsetWidth; echo.classList.add('is-rolling');
       }
-      target.classList.remove('is-settling'); void (target as HTMLElement).offsetWidth; target.classList.add('is-settling');
       if (panel) { panel.classList.remove('is-updated'); void panel.offsetWidth; panel.classList.add('is-updated'); }
+      // Keep the final accessible text intact while each glyph rolls in.
+      // textContent concatenates the spans, so tests/readers still see the final value.
+      const valueChars=Array.from(value);
+      target.textContent='';
+      valueChars.forEach((char,index)=>{
+        const span=document.createElement('span');
+        span.className='digit'; span.textContent=char; span.style.setProperty('--d',String(index));
+        target.append(span);
+      });
+    } else {
+      target.textContent=value;
     }
-    target.textContent=value;
     if (target.matches('[data-total]')) fitOutput(target as HTMLElement);
   };
   const fitOutput = (target:HTMLElement|null) => {

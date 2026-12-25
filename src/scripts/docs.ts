@@ -43,7 +43,16 @@ function setupFlow() {
   let timer: number | undefined;
   let inView = false;
   const paint = () => {
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    buttons.forEach((button, i) => {
+      const active = i === index;
+      button.setAttribute('aria-pressed', String(active));
+      button.classList.remove('is-ticking');
+      if (active) {
+        // Restart the progress bar on every step so it stays in sync with the timer.
+        void button.offsetWidth;
+        button.classList.add('is-ticking');
+      }
+    });
     links.forEach((link, i) => link.classList.toggle('is-live', i === index));
   };
   const stop = () => {

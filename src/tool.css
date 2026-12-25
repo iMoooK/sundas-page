@@ -530,3 +530,129 @@
   .prompt-more button { width: 100%; }
   .calc-result .budget-links { gap: 8px 14px; }
 }
+
+/* ==========================================================================
+   t2do · high-impact instrument pass
+   Real-rate tape, cursor spotlight, rolling result digits, moving tool pill.
+   ========================================================================== */
+.tool-masthead { --spot-x: 50%; }
+.tool-spotlight {
+  position: absolute; left: 0; top: 0; z-index: 0; width: 640px; height: 640px; margin: -320px 0 0 -320px;
+  border-radius: 50%; pointer-events: none; opacity: 0; will-change: transform;
+  background: radial-gradient(circle, rgba(124, 92, 220, .24) 0%, rgba(124, 92, 220, .1) 38%, transparent 70%);
+  transition: opacity .35s ease;
+}
+.tool-masthead.is-lit .tool-spotlight { opacity: 1; }
+[data-site="tool"] .tool-glyph { color: color-mix(in srgb, var(--primary) 7%, transparent); }
+.tool-glyph-a { animation: toolGlyphA 12s var(--ease-in-out) infinite alternate; }
+.tool-glyph-b { animation: toolGlyphB 14s var(--ease-in-out) infinite alternate; }
+@keyframes toolGlyphA { from { transform: translate3d(0, 0, 0) rotate(-6deg); } to { transform: translate3d(18px, 22px, 0) rotate(6deg); } }
+@keyframes toolGlyphB { from { transform: translate3d(0, 0, 0) rotate(4deg); } to { transform: translate3d(-22px, -16px, 0) rotate(-5deg); } }
+
+/* Quote ribbon: active row sweep + pulsing live signal. */
+.rate-signal { animation: toolSignal 2.4s var(--ease-out) infinite; }
+@keyframes toolSignal { 0% { box-shadow: 0 0 0 0 rgba(84, 183, 104, .48); } 70%, 100% { box-shadow: 0 0 0 8px rgba(84, 183, 104, 0); } }
+.rate-ribbon-list a { position: relative; }
+.rate-ribbon-list a::before {
+  content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--primary); transform: scaleY(0); transition: transform .34s var(--ease-out);
+}
+.rate-ribbon-list a.is-hot { background: linear-gradient(90deg, rgba(124, 92, 220, .14), rgba(124, 92, 220, .02) 76%); }
+.rate-ribbon-list a.is-hot::before { transform: scaleY(1); }
+.rate-ribbon-list a.is-hot .rate-price { color: var(--ink); transform: scale(1.07); }
+.rate-price { transform-origin: right center; transition: transform .3s var(--ease-out), color .3s ease; }
+
+/* Real verified-rate tape directly under the masthead. */
+.tool-tape {
+  position: relative; z-index: 1; overflow: hidden; border-top: 1px solid var(--line);
+  background: linear-gradient(90deg, #ebe7f5, #f5f2fb 50%, #ebe7f5);
+}
+.tool-tape:hover .tool-tape-track { animation-play-state: paused; }
+.tool-tape-track { display: flex; width: max-content; animation: toolTape 44s linear infinite; will-change: transform; }
+@keyframes toolTape { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+.tape-item {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; margin-left: 20px; padding: 10px 20px 10px 0;
+  border-right: 1px solid var(--line); color: var(--muted); font: 400 .71rem/1.25 var(--mono); white-space: nowrap;
+}
+.tape-item i { width: 5px; height: 5px; border-radius: 50%; background: #54b768; box-shadow: 0 0 0 3px rgba(84, 183, 104, .14); flex: none; }
+.tape-item strong { color: var(--ink); font: 650 .78rem/1.25 var(--font); }
+.tape-item small { color: var(--muted); font-size: .66rem; }
+.tape-item b { color: var(--primary); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Desktop boot sequence: title, copy, ribbon and workspace arrive in order. */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  [data-site="tool"] .tool-intro h1 { animation: toolTitleIn .9s var(--ease-out) both; }
+  [data-site="tool"] .tool-intro p { animation: toolFadeUp .8s .17s var(--ease-out) both; }
+  [data-site="tool"] .tool-intro .actions { animation: toolFadeUp .8s .25s var(--ease-out) both; }
+  [data-site="tool"] .rate-ribbon { animation: toolRibbonIn 1s .2s var(--ease-out) both; }
+  [data-site="tool"] .tool-workspace { animation: toolWorkspaceIn 1.05s .28s var(--ease-out) both; }
+}
+@keyframes toolTitleIn { from { opacity: 0; transform: translate3d(0, 28px, 0); } to { opacity: 1; transform: none; } }
+@keyframes toolFadeUp { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+@keyframes toolRibbonIn { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes toolWorkspaceIn { from { opacity: 0; transform: translate3d(0, 26px, 0) scale(.992); } to { opacity: 1; transform: none; } }
+
+/* Fluid rail pill ---------------------------------------------------------- */
+.tool-rail { position: relative; }
+.tool-rail-pill {
+  position: absolute; left: 0; top: 0; z-index: 0; border-radius: 8px; background: var(--ink); opacity: 0; pointer-events: none;
+  box-shadow: 0 12px 26px -16px rgba(23, 18, 43, .72);
+  transition: transform 300ms var(--ease-out), width 300ms var(--ease-out), height 300ms var(--ease-out), opacity 180ms ease;
+  will-change: transform, width, height;
+}
+[data-site="tool"] .tool-rail.rail-ready a { position: relative; z-index: 1; background: transparent; }
+[data-site="tool"] .tool-rail.rail-ready a:hover { background: transparent; color: var(--muted); }
+[data-site="tool"] .tool-rail.rail-ready a.tool-current { background: transparent; color: var(--muted); font-weight: 550; }
+[data-site="tool"] .tool-rail.rail-ready a.is-pill-target { color: #fff; font-weight: 620; }
+[data-site="tool"] .tool-rail.rail-ready a.is-pill-target:hover { color: #fff; }
+[data-site="tool"] .tool-rail.rail-ready a.is-pill-target .tool-rail-icon { background: rgba(255, 255, 255, .1); color: var(--signal); }
+
+/* Result panel: drifting aurora, update light sweep and rolling digits. ------- */
+.calc-result > :not(.result-aura):not(.result-beam) { position: relative; z-index: 1; }
+.result-aura {
+  position: absolute; inset: -28%; z-index: -2; pointer-events: none; will-change: transform;
+  background:
+    radial-gradient(34% 38% at 24% 28%, rgba(124, 92, 255, .62), transparent 70%),
+    radial-gradient(38% 42% at 80% 76%, rgba(214, 120, 255, .38), transparent 72%),
+    radial-gradient(30% 34% at 62% 8%, rgba(110, 231, 213, .2), transparent 70%);
+  animation: resultAura 15s var(--ease-in-out) infinite alternate;
+}
+@keyframes resultAura {
+  0% { transform: translate3d(-5%, -4%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(4%, 3%, 0) rotate(8deg) scale(1.08); }
+  100% { transform: translate3d(-2%, 5%, 0) rotate(-6deg) scale(1.03); }
+}
+.result-beam {
+  position: absolute; top: -35%; bottom: -35%; left: 0; z-index: 0; width: 36%; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .27), transparent);
+  transform: translate3d(-180%, 0, 0) skewX(-18deg); will-change: transform, opacity;
+}
+.calc-result.is-updated .result-beam { animation: resultSweep .85s var(--ease-out); }
+@keyframes resultSweep {
+  0% { transform: translate3d(-180%, 0, 0) skewX(-18deg); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate3d(390%, 0, 0) skewX(-18deg); opacity: 0; }
+}
+.calc-result [data-total] .digit {
+  display: inline-block; white-space: pre; transform-origin: center bottom;
+  animation: digitRoll .5s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 15ms);
+  will-change: transform, opacity;
+}
+@keyframes digitRoll {
+  0% { opacity: 0; transform: translate3d(0, 48%, 0) rotateX(-50deg) scale(.86); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+@media (max-width: 700px) {
+  .tool-tape { display: none; }
+  .tool-spotlight { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-spotlight { display: none; }
+  .tool-glyph-a, .tool-glyph-b, .rate-signal, .result-aura, .tool-tape-track { animation: none !important; }
+  .rate-ribbon-list a::before { transition: none !important; }
+  .calc-result [data-total] .digit { animation: none !important; }
+  .result-beam { display: none; }
+  .tool-rail-pill { transition: none !important; }
+}

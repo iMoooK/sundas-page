@@ -104,6 +104,8 @@ const ribbonSecond = ['veo3.1-fast', 'happywan'].map(id => data.models.find(mode
 const ribbon = [...new Map([ribbonVideo, ribbonImage, ribbonSecond].filter(Boolean).map(model => [model.id, model])).values()].slice(0, 3);
 const heroRequest = { ...imageVideoRequest, prompt: '保持 @图片1 中的商品外观，镜头缓慢向前' };
 const displaySize = value => /^(?:image|video)$/i.test(value || '') ? null : value;
+// One verified entry quote per model series keeps the ticker varied and real.
+const quoteTape = seriesStats.filter(item => item.cheapest).map(item => ({ model: item.cheapest.model, quote: item.cheapest.quote }));
 const docsEndpoints = [
   { method: 'POST', path: '/v1/videos' },
   { method: 'GET', path: '/v1/videos/{task_id}' },
@@ -220,7 +222,8 @@ const year = new Date().getFullYear();
   </>}
 
   {page.type==='toolHome' && <>
-    <section class="tool-masthead">
+    <section class="tool-masthead" data-tool-masthead>
+      <span class="tool-spotlight" aria-hidden="true"></span>
       <span class="tool-glyph tool-glyph-a" aria-hidden="true">×</span>
       <span class="tool-glyph tool-glyph-b" aria-hidden="true">=</span>
       <div class="shell tool-intro">
@@ -244,6 +247,15 @@ const year = new Date().getFullYear();
           </div>
         </aside>}
       </div>
+      {quoteTape.length > 0 && <div class="tool-tape" aria-hidden="true">
+        <div class="tool-tape-track">
+          {[...quoteTape, ...quoteTape].map(({ model, quote }) => <span class="tape-item">
+            <i></i><strong>{model.name}</strong>
+            <small>{displaySize(quote.size) && <>{displaySize(quote.size).toUpperCase()} · </>}{quoteUnit(model, quote)}</small>
+            <b>{money(quote.amount, 4)}</b>
+          </span>)}
+        </div>
+      </div>}
     </section>
     <section class="shell tool-workspace" id="calculators">
       <div class="tool-workbench">
@@ -267,13 +279,16 @@ const year = new Date().getFullYear();
         <path class="trace-line trace-a" d="M-60 600 C 180 600 220 430 470 430 S 760 240 1010 240 S 1320 300 1500 130"/>
         <path class="trace-line trace-b" d="M-40 700 C 240 700 340 560 600 560 S 960 470 1160 470 S 1350 420 1500 380"/>
         <path class="trace-line trace-c" d="M 520 -20 C 540 120 680 140 760 140 S 980 90 1120 -20"/>
+        <path class="trace-glint trace-glint-a" d="M-60 600 C 180 600 220 430 470 430 S 760 240 1010 240 S 1320 300 1500 130"/>
+        <path class="trace-glint trace-glint-b" d="M-40 700 C 240 700 340 560 600 560 S 960 470 1160 470 S 1350 420 1500 380"/>
+        <path class="trace-glint trace-glint-c" d="M 520 -20 C 540 120 680 140 760 140 S 980 90 1120 -20"/>
         <circle class="trace-node" cx="470" cy="430" r="4"/>
         <circle class="trace-node trace-node-b" cx="1010" cy="240" r="3.5"/>
         <circle class="trace-node trace-node-c" cx="1160" cy="470" r="3"/>
       </svg>
       <div class="shell docs-cover">
         <div class="docs-cover-copy">
-          <h1><span class="docs-title-line">生视频与生图 <span class="nb">API</span></span> <span class="docs-title-line">开发实战<span class="docs-cursor" aria-hidden="true"></span></span></h1>
+          <h1><span class="docs-title-line"><span class="docs-title-in">生视频与生图 <span class="nb">API</span></span></span> <span class="docs-title-line"><span class="docs-title-in">开发实战<span class="docs-cursor" aria-hidden="true"></span></span></span></h1>
           <p>{description}</p>
           <div class="docs-cover-meta">
             <span><b>{guides.length}</b> 篇接入教程</span>
