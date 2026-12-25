@@ -619,3 +619,82 @@
   .motion-toggle { min-height: 36px; }
   .reel-video-badge { left: 16px; top: 52px; font-size: .58rem; }
 }
+
+/* ==========================================================================
+   Model reel · living editorial cards
+   Only Seedance can carry a real licensed video. Every other series gets a
+   clearly abstract, non-representational light/scan/type loop instead of a
+   borrowed clip that would imply another model's output.
+   ========================================================================== */
+.reel-card[data-tone="0"] { --reel-glow: #ffb377; }
+.reel-card[data-tone="1"] { --reel-glow: #62d3aa; }
+.reel-card[data-tone="2"] { --reel-glow: #79a8e8; }
+.reel-card[data-tone="3"] { --reel-glow: #e38ab0; }
+.reel-card[data-tone="4"] { --reel-glow: #f1cf8a; }
+.reel-card[data-tone="5"] { --reel-glow: #a8d778; }
+.reel-card[data-tone="6"] { --reel-glow: #b6c5d3; }
+.reel-card[data-tone="7"] { --reel-glow: #e8de84; }
+
+.reel-aura {
+  position: absolute; inset: -28%; pointer-events: none; mix-blend-mode: screen; opacity: .72; will-change: transform;
+  background:
+    radial-gradient(36% 40% at 72% 28%, color-mix(in srgb, var(--reel-glow, #fff) 58%, transparent), transparent 72%),
+    radial-gradient(30% 34% at 20% 82%, color-mix(in srgb, var(--reel-glow, #fff) 22%, transparent), transparent 72%);
+  animation: reelAura 11s var(--ease-in-out) infinite alternate;
+}
+.reel-card.has-video .reel-aura { opacity: .34; }
+.reel-card[data-tone="1"] .reel-aura { animation-duration: 13s; animation-delay: -3.2s; }
+.reel-card[data-tone="2"] .reel-aura { animation-duration: 12s; animation-delay: -5.4s; }
+.reel-card[data-tone="3"] .reel-aura { animation-duration: 14s; animation-delay: -1.8s; }
+.reel-card[data-tone="4"] .reel-aura { animation-duration: 12.5s; animation-delay: -7s; }
+.reel-card[data-tone="5"] .reel-aura { animation-duration: 13.5s; animation-delay: -4.6s; }
+.reel-card[data-tone="6"] .reel-aura { animation-duration: 11.5s; animation-delay: -8.2s; }
+.reel-card[data-tone="7"] .reel-aura { animation-duration: 14.5s; animation-delay: -6.1s; }
+@keyframes reelAura {
+  0% { transform: translate3d(-11%, -8%, 0) scale(1) rotate(0deg); }
+  50% { transform: translate3d(5%, 2%, 0) scale(1.14) rotate(7deg); }
+  100% { transform: translate3d(11%, 9%, 0) scale(1.05) rotate(-5deg); }
+}
+
+.reel-sheen {
+  position: absolute; top: -40%; bottom: -40%; left: 0; z-index: 2; width: 44%; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .17) 45%, rgba(255, 255, 255, .28) 50%, rgba(255, 255, 255, .17) 55%, transparent);
+  transform: translate3d(-190%, 0, 0) skewX(-18deg); will-change: transform, opacity;
+  animation: reelSheen 8.2s var(--ease-in-out) infinite;
+}
+.reel-card[data-tone="1"] .reel-sheen { animation-delay: -1.6s; }
+.reel-card[data-tone="2"] .reel-sheen { animation-delay: -3.2s; }
+.reel-card[data-tone="3"] .reel-sheen { animation-delay: -4.8s; }
+.reel-card[data-tone="4"] .reel-sheen { animation-delay: -0.8s; }
+.reel-card[data-tone="5"] .reel-sheen { animation-delay: -2.4s; }
+.reel-card[data-tone="6"] .reel-sheen { animation-delay: -4s; }
+.reel-card[data-tone="7"] .reel-sheen { animation-delay: -5.6s; }
+@keyframes reelSheen {
+  0%, 54% { transform: translate3d(-190%, 0, 0) skewX(-18deg); opacity: 0; }
+  62% { opacity: 1; }
+  100% { transform: translate3d(350%, 0, 0) skewX(-18deg); opacity: 0; }
+}
+
+.reel-ghost { animation: reelGhost 9s var(--ease-in-out) infinite alternate; will-change: translate; }
+.reel-card[data-tone="1"] .reel-ghost { animation-duration: 11s; animation-delay: -2.4s; }
+.reel-card[data-tone="2"] .reel-ghost { animation-duration: 10s; animation-delay: -4.2s; }
+.reel-card[data-tone="3"] .reel-ghost { animation-duration: 12s; animation-delay: -1.5s; }
+.reel-card[data-tone="4"] .reel-ghost { animation-duration: 9.5s; animation-delay: -6s; }
+.reel-card[data-tone="5"] .reel-ghost { animation-duration: 11.5s; animation-delay: -3.4s; }
+.reel-card[data-tone="6"] .reel-ghost { animation-duration: 10.5s; animation-delay: -7.2s; }
+.reel-card[data-tone="7"] .reel-ghost { animation-duration: 12.5s; animation-delay: -5.1s; }
+@keyframes reelGhost { from { translate: 0 8px; } to { translate: 0 -16px; } }
+
+.reel-card-body h3 { transition: transform .45s var(--ease-out); }
+.reel-card-link:hover .reel-card-body h3, .reel-card-link:focus-visible .reel-card-body h3 { transform: translateY(-4px); }
+.reel-card-stat { transition: border-color .35s ease; }
+.reel-card-link:hover .reel-card-stat { border-top-color: rgba(255, 255, 255, .44); }
+
+@media (max-width: 900px) {
+  .reel-sheen, .reel-ghost { animation: none; }
+  .reel-aura { opacity: .55; animation-duration: 14s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-aura, .reel-sheen, .reel-ghost { animation: none !important; }
+  .reel-body h3, .reel-card-body h3 { transition: none !important; }
+}

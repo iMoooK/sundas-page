@@ -203,12 +203,14 @@ const year = new Date().getFullYear();
                     </div>
                     <div class="reel-card-art" aria-hidden="true">
                       {slide.slug === 'seedance' && reelVideo && <video class="reel-video" data-hover-video muted loop playsinline preload="none" poster={reelVideo.poster} tabindex="-1"><source data-src={reelVideo.src} type="video/mp4"/></video>}
+                      <span class="reel-aura"></span>
                       <span class="reel-arc reel-arc-a"></span>
                       <span class="reel-arc reel-arc-b"></span>
                       <span class="reel-arc reel-arc-c"></span>
                       <span class="reel-ghost">{String(slide.index).padStart(2,'0')}</span>
                       <span class="reel-wordmark">{slide.label}</span>
                       {slide.slug === 'seedance' && reelVideo && <span class="reel-video-badge">{t('realExample')} · Seedance 2.0</span>}
+                      <span class="reel-sheen"></span>
                     </div>
                     <div class="reel-card-body">
                       <h3>{slide.label}</h3>
