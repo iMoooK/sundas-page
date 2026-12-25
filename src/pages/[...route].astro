@@ -135,6 +135,35 @@ const evaCases = {
   wan: { badge: 'Wan 3.0', src: '/media/eva-cases/wan.mp4', poster: '/media/eva-cases/wan.jpg' },
   minimax: { badge: 'MiniMax H3', src: '/media/eva-cases/minimax.mp4', poster: '/media/eva-cases/minimax.jpg' },
 };
+// Real, explicitly licensed image-model outputs used as editorial card art.
+// EVA has no public image showcase videos for these series, so each uses a
+// verified external example with visible source credit.
+const reelImages = {
+  midjourney: {
+    badge: 'Midjourney',
+    src: '/media/model-cases/midjourney.webp',
+    credit: "Night 898 · Dennis Sylvester Hurd · CC0",
+    href: "https://commons.wikimedia.org/wiki/File:%27Night_898%27_fantasy_past_city_by_Midjourney.jpg",
+  },
+  seedream: {
+    badge: 'Seedream 4.0',
+    src: '/media/model-cases/seedream.webp',
+    credit: '@OdysseAI_ · CC BY 4.0',
+    href: 'https://x.com/OdysseAI_/status/1965740244386631715',
+  },
+  'gpt-image': {
+    badge: 'GPT Image 2.5',
+    src: '/media/model-cases/gpt-image.webp',
+    credit: 'Steampunk airship market · CC0 · zenlee123',
+    href: 'https://github.com/zenlee123/awesome-ai-image-prompts#steampunk-airship-market',
+  },
+  'nano-banana': {
+    badge: 'Nano Banana Pro',
+    src: '/media/model-cases/nano-banana.webp',
+    credit: 'Tokyo rain night · CC0 · zenlee123',
+    href: 'https://github.com/zenlee123/awesome-ai-image-prompts#tokyo-rain-night',
+  },
+};
 const promptHref = example => `https://t2do.cc/${encodeURIComponent(lang)}/tools/prompts/?model=seedance-2-0&scenario=${encodeURIComponent(example.scenario)}&collection=real#prompt-examples`;
 const titleSeries = page.type === 'model' ? seriesStats.find(item => item.slug === page.model) : null;
 const guideAt = page.type === 'guide' ? guides.findIndex(guide => guide.slug === page.guide?.slug) : -1;
@@ -203,13 +232,14 @@ const year = new Date().getFullYear();
                   <h3>{t(slide.kind)}</h3>
                   <span class="reel-group-count">{slide.count} {t('routes')}</span>
                 </div>
-              : <article class:list={['reel-card', { 'has-video': Boolean(evaCases[slide.slug]) }]} data-kind={slide.kind} data-tone={slide.tone}>
+              : <article class:list={['reel-card', { 'has-video': Boolean(evaCases[slide.slug]), 'has-image': Boolean(reelImages[slide.slug]) }]} data-kind={slide.kind} data-tone={slide.tone}>
                   <a class="reel-card-link" href={href('models/'+slide.slug)}>
                     <div class="reel-card-top">
                       <span class="reel-kind"><Icon name={slide.kind === 'video' ? 'film' : 'image'} size={16}/>{t(slide.kind)}</span>
                       <span class="reel-count">{String(slide.index).padStart(2,'0')}</span>
                     </div>
                     <div class="reel-card-art" aria-hidden="true">
+                      {reelImages[slide.slug] && <img class="reel-image" src={reelImages[slide.slug].src} alt="" width="960" height="1124" loading="lazy" decoding="async"/>}
                       {evaCases[slide.slug] && <video class="reel-video" data-hover-video muted loop playsinline preload="none" poster={evaCases[slide.slug].poster} tabindex="-1"><source data-src={evaCases[slide.slug].src} type="video/mp4"/></video>}
                       <span class="reel-aura"></span>
                       <span class="reel-arc reel-arc-a"></span>
@@ -218,6 +248,7 @@ const year = new Date().getFullYear();
                       <span class="reel-ghost">{String(slide.index).padStart(2,'0')}</span>
                       <span class="reel-wordmark">{slide.label}</span>
                       {evaCases[slide.slug] && <span class="reel-video-badge">{t('evaCase')} · {evaCases[slide.slug].badge}</span>}
+                      {reelImages[slide.slug] && <span class="reel-video-badge">{t('realExample')} · {reelImages[slide.slug].badge}</span>}
                       <span class="reel-sheen"></span>
                     </div>
                     <div class="reel-card-body">
@@ -226,6 +257,7 @@ const year = new Date().getFullYear();
                     </div>
                     <span class="reel-card-go">{t('start')} <Icon name="diagonal" size={16}/></span>
                   </a>
+                  {reelImages[slide.slug] && <a class="reel-credit-link" href={reelImages[slide.slug].href} target="_blank" rel="noopener" title={reelImages[slide.slug].credit}>{reelImages[slide.slug].credit}</a>}
                 </article>)}
           </div>
         </div>
